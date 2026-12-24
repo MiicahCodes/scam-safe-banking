@@ -25,11 +25,14 @@ Pauses risky payments and asks Margaret plain-language yes/no scam questions bef
 
 **Questions:** 3–5 plain-language yes/no questions (contacted first, urgency, secrecy, gift cards/crypto). No free-text note field.
 
+**Linking to Check a message:** if Margaret answers yes to "Did someone contact you first?", she is offered the option to check that message inline, without leaving the payment flow. If the message check finds the message looks like a scam (no reference code, unrecognised code, or flagged URL), the payment is kept on hold regardless of her other answers. Scammers coach people on what to say, but cannot fake a valid reference code.
+
 **Outcomes:**
 - No warning signs → payment proceeds.
-- One or more warning signs → payment held. Options: release anyway, cancel, call the bank.
+- One or more warning signs → payment held.
+- Message checked and looks like a scam → payment kept on hold regardless of other answers.
 
-The customer always has the final say. We never silently block a payment.
+Options on a held payment: release anyway, cancel, call the bank. The customer always has the final say.
 
 ## Feature 2 — Check a message (secondary — cut if time runs short)
 
@@ -42,6 +45,8 @@ Every real Harborlight message includes a reference code. A message with no code
 
 Additional signals only (not the core verdict): URL check via Google Safe Browsing; phone number check via FTC reported-call data.
 
+**Linking back to Safe send:** if the result looks like a scam, the results screen shows a way to call the bank, and if Margaret has a payment on hold she can cancel it directly from this screen.
+
 **The app never says a message is "safe."** It reports what it found.
 
 ## Deferred
@@ -50,6 +55,7 @@ Additional signals only (not the core verdict): URL check via Google Safe Browsi
 - Sign-in / authentication — not needed.
 - Automatic hold expiry — not needed for the prototype.
 - Check a message — built only if time allows after Safe send is complete.
+- Remember checked messages to catch later payments — if a message is flagged, store it and auto-hold payments referencing the same contact. Useful in production; not needed for the prototype.
 
 ## Accessibility
 

@@ -39,12 +39,19 @@ When Margaret makes a payment, the app checks whether it looks risky. If it does
 
 No free-text note field — yes/no only keeps the interaction simple and focused.
 
+**Linking Safe send to Check a message:**
+
+If Margaret answers yes to "Did someone contact you first?", she is offered the option to check that message right there, without leaving the payment flow. This is the most natural moment to use Check a message — the question surfaces the exact scenario it is designed for.
+
+If Margaret checks the message and it looks like a scam (no reference code present, a code that is not in Harborlight's sent-message log, or a URL flagged by Safe Browsing), the payment is kept on hold regardless of her other answers. Scammers coach people on what to say, but they cannot fake a valid reference code from Harborlight's log. A clean set of answers is not enough to release the payment when the message itself is suspicious.
+
 **Outcomes:**
 
-| Answers | Outcome |
+| Situation | Outcome |
 |---|---|
-| No warning signs | Payment proceeds |
-| One or more warning signs | Payment is held; customer sees a plain-language warning and three options |
+| No warning signs in questions | Payment proceeds |
+| One or more warning signs in questions | Payment held |
+| Message checked and looks like a scam | Payment kept on hold regardless of other answers |
 
 Held payments stay held until the customer acts. No automatic expiry in the prototype. Options: release anyway, cancel, or call the bank.
 
@@ -82,6 +89,10 @@ As supporting checks only (not the core verdict):
 
 The app never says a message is "safe." It reports what it found. If the reference code matches, it confirms the message was sent. If nothing is flagged by the additional checks, it still notes that some scam messages contain no detectable links or numbers.
 
+**Linking Check a message back to Safe send:**
+
+If the result looks like a scam, the results screen prominently shows a way to call Harborlight Bank. If Margaret has a payment currently on hold, she can cancel it directly from this screen — she does not need to navigate back to the payment flow. This matters because she may have arrived at Check a message from Safe send mid-flow, or she may check a message independently after already being targeted.
+
 **Demo and testing:**
 
 Pre-loaded example messages — one that matches the sent-message log, one with a known-bad URL, one whose code is not in the log — let reviewers see all outcomes without real messages.
@@ -96,6 +107,7 @@ Pre-loaded example messages — one that matches the sent-message log, one with 
 | Sign-in / authentication | One sample customer (Margaret). Demo opens directly on her account. |
 | Multiple customers or accounts | Not needed to demonstrate the core features. |
 | Automatic hold expiry | Useful in production; not needed for the demo. |
+| Remember checked messages to catch later payments | If a message is flagged as suspicious, the app could store it and automatically hold payments that reference the same contact. Useful in production but not needed for the prototype. |
 
 ---
 
@@ -103,14 +115,14 @@ Pre-loaded example messages — one that matches the sent-message log, one with 
 
 1. **Dashboard** — Margaret's account summary and recent transactions. Entry point for the demo.
 2. **New payment form** — payee, amount, memo.
-3. **Scam check questions** — shown when the pause rule fires. Plain-language yes/no questions.
-4. **Payment held** — shown when one or more warning signs are present. Three options: release, cancel, call.
+3. **Scam check questions** — shown when the pause rule fires. Plain-language yes/no questions. If she answers yes to "Did someone contact you first?", an inline option to check that message appears.
+4. **Payment held** — shown when one or more warning signs are present, or when a message check flags the payment. Three options: release, cancel, call.
 5. **Payment sent** — confirmation when no warning signs are found, or when the customer releases a hold.
 
 ## Screens (Check a message, if built)
 
 6. **Check a message** — reference code entry, paste area for the message text.
-7. **Results** — log lookup result (sent / no record), plus any URL/phone findings.
+7. **Results** — log lookup result (sent / no record), plus any URL/phone findings. If result looks like a scam: call bank option, and cancel held payment button if one exists.
 
 ---
 
@@ -162,8 +174,8 @@ API results are cached in the database after the first call. The cached value is
 
 | Spec | Contents | Priority |
 |---|---|---|
-| `safe-send` | Pause rule, scam questions, outcomes, held payment flow | P1 |
-| `check-message` | Reference code lookup, URL/phone checks, results display | P2 — cut if time runs short |
+| `safe-send` | Pause rule, scam questions, inline message check offer, outcomes, held payment flow | P1 |
+| `check-message` | Reference code lookup, URL/phone checks, results display, cancel held payment from results | P2 — cut if time runs short |
 
 Each spec gets `requirements.md`, `design.md`, and `tasks.md` with requirement IDs (`SS-xx`, `CM-xx`).
 
@@ -175,7 +187,8 @@ Each spec gets `requirements.md`, `design.md`, and `tasks.md` with requirement I
 2. **Payment form and low-risk flow** — new payment, known payee, amount under threshold. Payment completes without triggering the check.
 3. **Pause rule and scam questions** — trigger on new payee ≥ $500 or keyword; show questions; proceed on no warning signs.
 4. **Hold flow** — one or more yes answers holds the payment; show options; release or cancel.
-5. **Check a message** (if time allows) — sent-message log, reference code lookup, URL/phone checks.
+5. **Check a message** (if time allows) — sent-message log, reference code lookup, URL/phone checks, cancel held payment from results.
+6. **Link Safe send → Check a message** (if time allows) — inline offer to check a message when "contacted first" is yes; keep payment on hold if message is suspicious.
 
 ---
 

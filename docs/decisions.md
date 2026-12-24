@@ -104,3 +104,31 @@
 **Alternatives:** Shell command hook — tried first; cannot access the prompt text so cannot log it.
 
 ---
+
+**Date:** 2026-12-24
+**Decision:** When Margaret answers yes to "Did someone contact you first?", offer to check that message inline within the Safe send flow.
+**Reason:** This is the most natural moment to use Check a message — the question surfaces the exact scenario the feature is designed for. Keeping her in the payment flow reduces friction and makes the connection between the two features obvious.
+**Alternatives:** Separate entry point only — requires the customer to navigate away and remember to come back; likely too much friction.
+
+---
+
+**Date:** 2026-12-24
+**Decision:** If a message check during Safe send finds the message looks like a scam (no reference code, unrecognised code, or flagged URL), keep the payment on hold regardless of the customer's other answers.
+**Reason:** Scammers coach victims on what to say, so a clean set of yes/no answers is not enough to release a payment when the message itself is suspicious. A valid reference code cannot be faked; it is a stronger signal than self-reported answers.
+**Alternatives:** Treat message check as advisory only and let other answers determine the outcome — weaker protection; undermines the purpose of the reference code log.
+
+---
+
+**Date:** 2026-12-24
+**Decision:** If Check a message results look like a scam, show a call-the-bank option and a cancel-held-payment button on the results screen.
+**Reason:** The customer may have arrived at Check a message from Safe send mid-flow, or independently after already being targeted. Either way, the moment she discovers a message is suspicious is exactly when she needs to act on a held payment — not navigate back through the app to find it.
+**Alternatives:** Require navigation back to the payment flow — creates unnecessary steps at a high-stress moment.
+
+---
+
+**Date:** 2026-12-24
+**Decision:** Defer "remember checked messages to auto-hold later payments" to "with more time".
+**Reason:** Useful in production but adds significant complexity (persistent message store, matching logic against future payments). Not needed to demonstrate the core protection story.
+**Alternatives:** Build now — out of scope for the prototype timeline.
+
+---
