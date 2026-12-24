@@ -3,6 +3,7 @@ import {
   CSSVariablesResolver,
   DEFAULT_THEME,
   MantineColorsTuple,
+  rem,
 } from "@mantine/core";
 import { ERROR_RED, SECONDARY_TEXT_COLOR } from "../lib/colors";
 
@@ -98,6 +99,19 @@ export const theme = createTheme({
     Badge: {
       styles: {
         root: { fontSize: "var(--mantine-font-size-md)" },
+      },
+    },
+    // The Yes/No answers are the main thing a customer taps on the questions screen.
+    // Mantine's default is about 30px tall with 16px text, so make each option 44px and 18px.
+    SegmentedControl: {
+      styles: {
+        label: {
+          minHeight: rem(44),
+          fontSize: "var(--mantine-font-size-md)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        },
       },
     },
   },
