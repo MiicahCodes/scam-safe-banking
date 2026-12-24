@@ -165,7 +165,7 @@ Found in the 7.1 pass. Each fix has a test step and a code step, committed separ
   _Requirements: UP-01, UP-05_
 - [x] 10.6 Code: give back links a 44px minimum height
   _Requirements: UP-01, UP-05_
-- [ ] 10.7 Test: each Yes/No group is named by its question text for screen readers; confirm it fails and commit
+- [x] 10.7 Test: each Yes/No group is named by its question text for screen readers; confirm it fails and commit
   _Requirements: UP-09_
 - [ ] 10.8 Code: name each Yes/No group with its question
   _Requirements: UP-09_
