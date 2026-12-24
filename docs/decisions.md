@@ -69,3 +69,31 @@
 **Alternatives:** Jest — more widely used but requires additional transform setup for TypeScript and ESM.
 
 ---
+
+**Date:** 2026-12-24
+**Decision:** Safe send pause rule: new payee AND amount ≥ $500, OR memo contains a scam keyword (gift card, crypto, Bitcoin, urgent, emergency, iTunes).
+**Reason:** New-payee-only would fire too often on small routine payments. Keywords alone are a weak signal (scammers tell victims what to write), so they are paired with an amount floor for the new-payee path and kept keyword-only for memo signals. "Wire" was excluded because it is a normal banking term that would cause too many false positives.
+**Alternatives:** Amount-only threshold — misses scam payments to known payees. Keyword-only — too noisy and gameable. ML risk scoring — out of scope for this prototype.
+
+---
+
+**Date:** 2026-12-24
+**Decision:** Scam questions are yes/no only — no free-text note field.
+**Reason:** Keeps the interaction simple and focused. A note field adds complexity for the customer and is not needed to determine the outcome.
+**Alternatives:** Optional note field — rejected; adds UI and DB complexity without changing the hold/proceed decision.
+
+---
+
+**Date:** 2026-12-24
+**Decision:** Check a message is built around a sent-message log with reference codes, not sender ID or domain matching.
+**Reason:** Sender IDs and email domains can be spoofed; checking them gives false confidence. The only reliable signal is whether Harborlight has a record of actually sending the message, which a reference-code log provides.
+**Alternatives:** Sender ID / domain matching — rejected; spoofable and misleading. Full message authentication (DKIM etc.) — out of scope and not demoable in a prototype.
+
+---
+
+**Date:** 2026-12-24
+**Decision:** Use Google Safe Browsing (free tier) for URL checks in the prototype; note that production would require Google Web Risk.
+**Reason:** Safe Browsing's free tier is non-commercial use only, which is fine for a demo. Web Risk is the commercial API a real bank would use.
+**Alternatives:** Web Risk now — costs money; unnecessary for a prototype.
+
+---
