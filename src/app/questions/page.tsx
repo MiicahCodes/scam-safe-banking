@@ -4,6 +4,7 @@ import {
   Alert,
   Button,
   Container,
+  List,
   Paper,
   SegmentedControl,
   Stack,
@@ -15,7 +16,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePrototype } from "../../lib/prototypeState";
-import { isSuspiciousResult } from "../../lib/fakeDecisions";
+import { fakePauseRule, isSuspiciousResult } from "../../lib/fakeDecisions";
+import { describePauseReason } from "../../lib/pauseReasonText";
 
 type Answer = "yes" | "no" | null;
 
@@ -41,6 +43,8 @@ export default function QuestionsPage() {
   }, [currentPayment, router]);
 
   if (!currentPayment) return null;
+
+  const pauseReasons = fakePauseRule(currentPayment).reasons;
 
   function setAnswer(index: number, value: Answer) {
     setAnswers((prev) => {
@@ -80,6 +84,18 @@ export default function QuestionsPage() {
       <Stack gap="lg">
         <Title order={2}>Before you send</Title>
         <Text size="md">We just want to check a few things. It only takes a moment.</Text>
+
+        {pauseReasons.length > 0 && (
+          <Stack gap="xs">
+            <Text size="md" fw={600}>Why we&apos;re asking</Text>
+            <List size="md" spacing="xs">
+              {pauseReasons.map((reason) => {
+                const text = describePauseReason(reason);
+                return <List.Item key={text}>{text}</List.Item>;
+              })}
+            </List>
+          </Stack>
+        )}
 
         <Paper p="lg" withBorder>
           <Stack gap="lg">

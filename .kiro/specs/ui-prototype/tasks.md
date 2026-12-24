@@ -107,7 +107,7 @@ Findings from the prototype review. Each fix has a test step and a code step. Th
   _Requirements: UP-06, UP-26_
 - [x] 8.7 Test: set up render testing (jsdom helpers, Mantine and router test wrappers); render the Scam questions screen and expect the pause reasons in plain language; confirm it fails and commit
   _Requirements: UP-09a_
-- [ ] 8.8 Code: show the pause reasons on the Scam questions screen
+- [x] 8.8 Code: show the pause reasons on the Scam questions screen
   _Requirements: UP-09a_
 - [ ] 8.9 Test: on the Scam questions screen, Q1 Yes shows a "Paste the message here" box and a "Check this message" button with no link to `/check`; checking a suspicious message shows the result inline, keeps the answers selected, and Continue goes to `/held`; unit tests for the hold decision with a stub; confirm they fail and commit
   _Requirements: UP-12, UP-13, UP-14_
