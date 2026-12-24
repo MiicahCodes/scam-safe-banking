@@ -3,16 +3,28 @@ import { render } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { cssVariablesResolver, theme } from "../app/theme";
 import { PrototypeProvider } from "../lib/prototypeState";
-import type { CurrentPayment } from "../types/payment";
+import type { CurrentPayment, HoldReason } from "../types/payment";
+
+interface RenderOptions {
+  /** Start with a payment in progress, as if the Send money form had run. */
+  payment?: CurrentPayment | null;
+  /** Start on a held payment, as if the scam questions had held it. */
+  holdReason?: HoldReason;
+}
 
 /**
  * Renders one screen inside the real theme and the real shared prototype state.
- * Pass a payment to start with one in progress, as if the Send money form had run.
+ * Mantine's test mode turns off transitions and portals so dropdowns work in jsdom.
  */
-export function renderScreen(screen: ReactElement, payment: CurrentPayment | null = null) {
+export function renderScreen(screen: ReactElement, payment: CurrentPayment | null = null, options: RenderOptions = {}) {
   const wrap = (ui: ReactElement) => (
-    <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver}>
-      <PrototypeProvider initialPayment={payment}>{ui}</PrototypeProvider>
+    <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} env="test">
+      <PrototypeProvider
+        initialPayment={options.payment ?? payment}
+        initialHoldReason={options.holdReason ?? null}
+      >
+        {ui}
+      </PrototypeProvider>
     </MantineProvider>
   );
   const result = render(wrap(screen));

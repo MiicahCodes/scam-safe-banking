@@ -9,29 +9,15 @@ import {
   Text,
 } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
-import { useRouter } from "next/navigation";
-import { usePrototype } from "../../lib/prototypeState";
+import { usePaymentActions } from "../../lib/usePaymentActions";
 import { useRequirePayment } from "../../lib/useRequirePayment";
 import { CallUsCard } from "../../components/CallUsCard";
 
 export default function ConfirmReleasePage() {
-  const router = useRouter();
-  const { setPaymentStatus, clearPayment } = usePrototype();
-
+  const { sendAnyway, cancel } = usePaymentActions();
   const currentPayment = useRequirePayment();
 
   if (!currentPayment) return null;
-
-  function handleSendAnyway() {
-    setPaymentStatus("sent");
-    router.push("/sent");
-  }
-
-  function handleCancel() {
-    setPaymentStatus("cancelled");
-    clearPayment();
-    router.push("/cancelled");
-  }
 
   return (
     <Container size="xs" py="xl">
@@ -58,10 +44,10 @@ export default function ConfirmReleasePage() {
         </Paper>
 
         <Stack gap="sm">
-          <Button variant="filled" size="lg" fullWidth onClick={handleSendAnyway}>
+          <Button variant="filled" size="lg" fullWidth onClick={sendAnyway}>
             Send the payment anyway
           </Button>
-          <Button variant="outline" color="red" size="lg" fullWidth onClick={handleCancel}>
+          <Button variant="outline" color="red" size="lg" fullWidth onClick={cancel}>
             Cancel payment
           </Button>
           <CallUsCard title="Call us first" />

@@ -11,15 +11,11 @@ import {
   Title,
 } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { usePrototype } from "../../lib/prototypeState";
 import { useRequirePayment } from "../../lib/useRequirePayment";
-import { fakeHoldDecision, fakePauseRule } from "../../lib/fakeDecisions";
+import { useScamQuestions } from "../../lib/useScamQuestions";
 import { describePauseReason } from "../../lib/pauseReasonText";
 import { MessageChecker } from "../../components/MessageChecker";
 import { YesNoQuestion } from "../../components/YesNoQuestion";
-import type { Answer } from "../../types/payment";
 
 const QUESTIONS: { id: string; text: string }[] = [
   { id: "q1", text: "Did someone contact you first asking you to make this payment?" },
@@ -29,44 +25,10 @@ const QUESTIONS: { id: string; text: string }[] = [
 ];
 
 export default function QuestionsPage() {
-  const router = useRouter();
-  const {
-    answers,
-    setAnswers,
-    messageCheckResult,
-    setPaymentStatus,
-    setHoldReason,
-  } = usePrototype();
-
-  const [showError, setShowError] = useState(false);
-
   const currentPayment = useRequirePayment();
+  const { answers, pauseReasons, showError, setAnswer, submit } = useScamQuestions(currentPayment);
 
   if (!currentPayment) return null;
-
-  const pauseReasons = fakePauseRule(currentPayment).reasons;
-
-  function setAnswer(index: number, value: Answer) {
-    setAnswers(answers.map((existing, i) => (i === index ? value : existing)));
-    setShowError(false);
-  }
-
-  function handleContinue() {
-    if (answers.some((a) => a === null)) {
-      setShowError(true);
-      return;
-    }
-
-    const hold = fakeHoldDecision(answers, messageCheckResult);
-    if (hold.outcome === "hold") {
-      setPaymentStatus("held");
-      setHoldReason(hold.reason);
-      router.push("/held");
-    } else {
-      setPaymentStatus("sent");
-      router.push("/sent");
-    }
-  }
 
   return (
     <Container size="xs" py="xl">
@@ -124,7 +86,7 @@ export default function QuestionsPage() {
               variant="filled"
               size="lg"
               fullWidth
-              onClick={handleContinue}
+              onClick={submit}
             >
               Continue
             </Button>
