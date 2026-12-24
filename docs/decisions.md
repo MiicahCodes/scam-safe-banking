@@ -146,3 +146,42 @@
 **Alternatives:** No confirmation — simpler but loses the last-moment pause at the highest-risk point. Multiple confirmations — excessive friction; one is enough.
 
 ---
+
+**Date:** 2026-12-24
+**Decision:** Use `@tabler/icons-react` for UI icons.
+**Reason:** Mantine's documentation recommends Tabler Icons as the companion icon set; they're the most commonly used icons with Mantine and cover all the icons needed (check, warning triangle, X). The alternative (Heroicons or custom SVGs) would require more setup with no benefit.
+**Alternatives:** Heroicons, Lucide, inline SVGs.
+
+---
+
+**Date:** 2026-12-24
+**Decision:** The prompt hook stopped running after the account switch, so no prompts were logged after the 11:53 entry. The gap was handled by hand. The exact messages still in the chat were copied into `docs/ai-log/2026-12-24.md` under the 12:15 and 15:55 entries and the two outcome blocks after them, each with the line "(Added by hand afterwards because the prompt hook didn't run.)". No prompt was reconstructed or guessed. Outcome entries kept being written, and the commit history covers the same stretch.
+**Reason:** The log is the record of what was asked, so a missing prompt should show as a gap, not be filled in from memory. The cause of the hook stopping is not confirmed beyond the timing. The 12:15 and 15:55 headings were written by Kiro, not the hook, so their times are approximate; the commit times for that stretch are 15:49 to 16:56.
+**Alternatives:** Leave the gap unmarked, which loses the prompts we still have. Rebuild prompts from the commit history, which would be guesses. Add a new time heading for every turn, which would invent times.
+---
+
+**Date:** 2026-12-24
+**Decision:** A clean message check does not release a held payment (UP-14). The check is only offered when the first answer is Yes, and any Yes holds the payment. The customer can still release it herself.
+**Reason:** The customer always has the final say, and a clean check proves one message is genuine, not that the payment is safe. UP-14 now says so.
+**Alternatives:** Let a clean check clear the first Yes and release the payment automatically.
+---
+**Date:** 2026-12-24
+**Decision:** A zero or negative amount shows "Please enter an amount greater than zero." This is built in the safe-send spec. The prototype keeps its `min={0.01}` clamp.
+**Reason:** UP-08 requires the error. The prototype is a throwaway, and `validatePayment` already has the rule and its tests.
+**Alternatives:** Fix the prototype's amount field now.
+---
+**Date:** 2026-12-24
+**Decision:** Changing the first answer back to No clears the stored message check result. This is built in the safe-send spec. The prototype keeps the result.
+**Reason:** A result for a message the customer no longer says contacted her should not keep deciding whether the payment is held.
+**Alternatives:** Keep the result until a new payment starts, which is what the prototype does.
+---
+**Date:** 2026-12-24
+**Decision:** The balance and recent payments stay fixed in the prototype. In the safe-send spec they come from the database.
+**Reason:** UP-23 and UP-24 say the prototype data is fixed, and real balances belong with the database.
+**Alternatives:** Update the fixed balance and payments in the prototype after a send.
+---
+**Date:** 2026-12-24
+**Decision:** The bank number in the held and confirm-release cards is a `tel:` link. This is built in the safe-send spec. The prototype keeps plain text there.
+**Reason:** A customer on a phone can tap to call. The "Call us" button in the check result is already a `tel:` link.
+**Alternatives:** Leave the number as plain text.
+---

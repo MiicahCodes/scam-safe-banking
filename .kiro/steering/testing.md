@@ -32,3 +32,16 @@ it("SS-03: returns 400 when amount is missing from the request", async () => { â
 // External API down
 it("SS-07: falls back to cached result when the fraud API is unreachable", async () => { â€¦ });
 ```
+
+## Test step and code step
+
+Every task that changes code has a test step before the code step.
+
+1. **Test step:** write the test that shows the problem. Run it and confirm it fails for the right reason. Commit the failing test on its own (`test(scope): ID summary`).
+2. **Code step:** make the fix, run the tests until they pass, and commit the fix separately (`fix(scope): ID summary`).
+
+The failing-test commit must still pass `npm run lint` and `npm run build`; only the new test fails. If the test needs a function or type that does not exist yet, add a minimal stub in the test commit so the build still compiles.
+
+The "done" rule above applies to the code step: build, lint, and tests all pass.
+
+**Exception:** a test of behavior that already works (a characterization test) cannot fail first. In that case, show it can fail by breaking the code temporarily, then restore the code and commit the test.

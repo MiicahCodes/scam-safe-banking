@@ -34,7 +34,7 @@ Pauses risky payments and asks Margaret plain-language yes/no scam questions bef
 - One or more warning signs → payment held.
 - Message checked and suspicious → payment kept on hold regardless of other answers.
 
-Options on a held payment: release anyway, cancel, call the bank. The customer always has the final say. If she releases anyway after a suspicious message check, she sees one confirmation first — stating that Harborlight has no record of sending that message — before the payment goes through.
+Options on a held payment: release anyway, cancel, call the bank. The customer always has the final say. If she releases anyway after a suspicious message check, she sees one confirmation first — saying what the check found, such as that Harborlight has no record of sending that message — before the payment goes through.
 
 ## Feature 2 — Check a message (secondary — cut if time runs short)
 

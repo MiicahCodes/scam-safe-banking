@@ -1,0 +1,108 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
+import { answerQuestion } from "./answerQuestion";
+import { choosePayee, submitSendForm, typeAmount } from "./sendFormSteps";
+import SendPage from "../app/send/page";
+import QuestionsPage from "../app/questions/page";
+import HeldPage from "../app/held/page";
+import ConfirmReleasePage from "../app/confirm-release/page";
+import SentPage from "../app/sent/page";
+
+// UP-08c and UP-18b: once a payment is sent or cancelled it is no longer in progress,
+// so the screens that need a payment in progress send the customer back to /send.
+// /sent still shows the payee and amount.
+
+const calls = vi.hoisted(() => [] as string[]);
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: (path: string) => calls.push(`push ${path}`),
+    replace: (path: string) => calls.push(`replace ${path}`),
+  }),
+}));
+
+const user = userEvent.setup();
+
+beforeEach(() => {
+  calls.length = 0;
+});
+
+describe("After a payment is sent", () => {
+  it("UP-08c: after a quick send, /questions sends the customer back to /send", async () => {
+    const { showScreen } = renderScreen(<SendPage />);
+    await choosePayee("Dr. Patel");
+    await typeAmount("89");
+    await submitSendForm();
+    calls.length = 0;
+
+    showScreen(<QuestionsPage />);
+
+    expect(calls).toEqual(["replace /send"]);
+  });
+
+  it("UP-18b: after a quick send, /sent shows the payee and amount", async () => {
+    const { showScreen } = renderScreen(<SendPage />);
+    await choosePayee("Dr. Patel");
+    await typeAmount("89");
+    await submitSendForm();
+
+    showScreen(<SentPage />);
+
+    expect(screen.getByText("Your payment of $89.00 to Dr. Patel has been sent.")).toBeInTheDocument();
+  });
+
+  it("UP-08c: after the questions are all No, /held sends the customer back to /send", async () => {
+    const { showScreen } = renderScreen(<QuestionsPage />, NEW_PAYEE_PAYMENT);
+    for (let i = 0; i < 4; i++) await answerQuestion(i, "No");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    calls.length = 0;
+
+    showScreen(<HeldPage />);
+
+    expect(calls).toEqual(["replace /send"]);
+  });
+
+  it("UP-08c: after Release anyway, /confirm-release sends the customer back to /send", async () => {
+    const { showScreen } = renderScreen(<HeldPage />, NEW_PAYEE_PAYMENT, { holdReason: "questions" });
+    await user.click(screen.getByRole("button", { name: "Release anyway" }));
+    calls.length = 0;
+
+    showScreen(<ConfirmReleasePage />);
+
+    expect(calls).toEqual(["replace /send"]);
+  });
+
+  it("UP-18b: after Release anyway, /sent shows the payee and amount", async () => {
+    const { showScreen } = renderScreen(<HeldPage />, NEW_PAYEE_PAYMENT, { holdReason: "questions" });
+    await user.click(screen.getByRole("button", { name: "Release anyway" }));
+
+    showScreen(<SentPage />);
+
+    expect(screen.getByText("Your payment of $600.00 to Alex Rivera has been sent.")).toBeInTheDocument();
+  });
+
+  it("UP-08c: after Send the payment anyway, /questions sends the customer back to /send", async () => {
+    const { showScreen } = renderScreen(<ConfirmReleasePage />, NEW_PAYEE_PAYMENT, {
+      holdReason: "suspicious-message",
+    });
+    await user.click(screen.getByRole("button", { name: "Send the payment anyway" }));
+    calls.length = 0;
+
+    showScreen(<QuestionsPage />);
+
+    expect(calls).toEqual(["replace /send"]);
+  });
+});
+
+describe("After a payment is cancelled", () => {
+  it("UP-08c: after Cancel payment, /confirm-release sends the customer back to /send", async () => {
+    const { showScreen } = renderScreen(<HeldPage />, NEW_PAYEE_PAYMENT, { holdReason: "questions" });
+    await user.click(screen.getByRole("button", { name: "Cancel payment" }));
+    calls.length = 0;
+
+    showScreen(<ConfirmReleasePage />);
+
+    expect(calls).toEqual(["replace /send"]);
+  });
+});
