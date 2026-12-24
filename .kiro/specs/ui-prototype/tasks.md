@@ -226,7 +226,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-06, UP-09a_
 - [x] 11.19 Test: render tests for `/check` that no test covers today: the text for each code result, the flagged link text, the warning alert for a suspicious result, the clean-result note with no alert, the cancel button shown only while a payment is held, and the empty message error. These describe behavior that already works, so they cannot fail first; show each can fail by breaking the code temporarily, then restore it and commit
   _Requirements: UP-19, UP-20, UP-21, UP-22_
-- [ ] 11.20 Test: a `useMessageChecker` hook shows the empty message error, stores a result after a check, and cancels a held payment; confirm it fails on the missing module and commit
+- [x] 11.20 Test: a `useMessageChecker` hook shows the empty message error, stores a result after a check, and cancels a held payment; confirm it fails on the missing module and commit
   _Requirements: UP-19, UP-20, UP-21_
 - [ ] 11.21 Code: move the form state, validation, and handlers out of `MessageChecker` into `src/lib/useMessageChecker.ts`, so the component only reads state and renders
   _Requirements: UP-19, UP-20, UP-21_
