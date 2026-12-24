@@ -153,3 +153,9 @@
 **Alternatives:** Heroicons, Lucide, inline SVGs.
 
 ---
+
+**Date:** 2026-12-24
+**Decision:** The prompt hook stopped running after the account switch, so no prompts were logged after the 11:53 entry. The gap was handled by hand. The exact messages still in the chat were copied into `docs/ai-log/2026-12-24.md` under the 12:15 and 15:55 entries and the two outcome blocks after them, each with the line "(Added by hand afterwards because the prompt hook didn't run.)". No prompt was reconstructed or guessed. Outcome entries kept being written, and the commit history covers the same stretch.
+**Reason:** The log is the record of what was asked, so a missing prompt should show as a gap, not be filled in from memory. The cause of the hook stopping is not confirmed beyond the timing. The 12:15 and 15:55 headings were written by Kiro, not the hook, so their times are approximate; the commit times for that stretch are 15:49 to 16:56.
+**Alternatives:** Leave the gap unmarked, which loses the prompts we still have. Rebuild prompts from the commit history, which would be guesses. Add a new time heading for every turn, which would invent times.
+---
