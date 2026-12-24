@@ -26,3 +26,6 @@ export function contrastRatio(a: string, b: string): number {
 
 /** WCAG AA for normal-size text. */
 export const AA_NORMAL_TEXT = 4.5;
+
+/** WCAG AA for icons and other meaningful graphics. */
+export const AA_NON_TEXT = 3;

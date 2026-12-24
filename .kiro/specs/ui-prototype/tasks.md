@@ -169,7 +169,7 @@ Found in the 7.1 pass. Each fix has a test step and a code step, committed separ
   _Requirements: UP-09_
 - [x] 10.8 Code: name each Yes/No group with its question
   _Requirements: UP-09_
-- [ ] 10.9 Test: the icon in an amber alert is dark and passes 3:1 against the alert background; confirm it fails and commit
+- [x] 10.9 Test: the icon in an amber alert is dark and passes 3:1 against the alert background; confirm it fails and commit
   _Requirements: UP-02_
 - [ ] 10.10 Code: use a dark icon color in amber alerts
   _Requirements: UP-02_
