@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderScreen } from "./renderScreen";
+import { choosePayee, submitSendForm as submit, typeAmount } from "./sendFormSteps";
 import SendPage from "../app/send/page";
 
 // UP-06, UP-07, UP-08, UP-08a, UP-08b: the Send money form.
@@ -10,20 +11,6 @@ const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const user = userEvent.setup();
-
-async function choosePayee(name: string) {
-  // Mantine's Select labels both its input and its option list, so take the input.
-  await user.click(screen.getAllByLabelText("Who are you paying?")[0]);
-  await user.click(await screen.findByRole("option", { name }));
-}
-
-async function typeAmount(amount: string) {
-  await user.type(screen.getByLabelText("Amount"), amount);
-}
-
-async function submit() {
-  await user.click(screen.getByRole("button", { name: "Continue" }));
-}
 
 beforeEach(() => {
   router.push.mockClear();

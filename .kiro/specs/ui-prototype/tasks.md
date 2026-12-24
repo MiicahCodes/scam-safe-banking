@@ -216,7 +216,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-03_
 - [x] 11.14 Code: use a greeting that is right at any time, such as "Welcome back, Margaret", unless you prefer one that follows the time of day
   _Requirements: UP-03_
-- [ ] 11.15 Test: after a payment is sent or cancelled, `/questions`, `/held`, and `/confirm-release` send the user back to `/send`, while `/sent` still shows the payee and amount; confirm it fails and commit
+- [x] 11.15 Test: after a payment is sent or cancelled, `/questions`, `/held`, and `/confirm-release` send the user back to `/send`, while `/sent` still shows the payee and amount; confirm it fails and commit
   _Requirements: UP-08c, UP-18b_
 - [ ] 11.16 Code: stop treating a finished payment as in progress, in `useRequirePayment` or by clearing it, and keep what `/sent` needs to show
   _Requirements: UP-08c, UP-18b_
