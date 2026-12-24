@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Log outcome",
+      "trigger": "Stop",
+      "description": "After each agent turn, appends a structured outcome entry to today's AI log",
+      "action": {
+        "type": "agent",
+        "prompt": "Append to the latest entry in today's docs/ai-log/YYYY-MM-DD.md (use today's date in YYYY-MM-DD format; the last ## HH:MM section). Add exactly these four sections after the ### Prompt section:\n\n### What Kiro did\n- 2–4 short bullets describing what was actually done this turn\n\n### Files changed\n- List each file created or modified, one per line. Write \"none\" if nothing changed.\n\n### Decisions\n- Each decision made and the reason for it. If a decision had alternatives, note them.\n- Only append a decision to docs/decisions.md if it affects the app's product or technical design. Small or incidental choices stay in the log only. Use this format for docs/decisions.md:\n  **Date:** YYYY-MM-DD  \n  **Decision:** …  \n  **Reason:** …  \n  **Alternatives:** …  \n  ---\n\n### Iteration\n- Where the user corrected or rejected output this turn, and why. Write \"none\" if there were no corrections.\n\nRules: keep every bullet short and factual. Never include secrets, credentials, or personal data. Do not modify any other file or section."
+      }
+    }
+  ]
+}

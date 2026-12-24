@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Log prompt",
+      "trigger": "UserPromptSubmit",
+      "timeout": 10,
+      "description": "Appends each user prompt to today's AI log file",
+      "action": {
+        "type": "command",
+        "command": "mkdir -p docs/ai-log; printf '\\n## %s\\n\\n### Prompt\\n\\n%s\\n' \"$(date +%H:%M)\" \"$USER_PROMPT\" >> \"docs/ai-log/$(date +%F).md\"; exit 0"
+      }
+    }
+  ]
+}
