@@ -19,8 +19,7 @@ import { IconAlertTriangle } from "@tabler/icons-react";
 import { BADGE_COLORS } from "../lib/colors";
 import { fakeMessageCheck, isSuspiciousResult } from "../lib/fakeDecisions";
 import { usePrototype } from "../lib/prototypeState";
-
-const BANK_PHONE = "1-800-555-0199";
+import { BANK_PHONE_NUMBER } from "../lib/bank";
 
 export function MessageChecker() {
   const { paymentStatus, setPaymentStatus, messageCheckResult, setMessageCheckResult, clearPayment } =
@@ -136,7 +135,7 @@ export function MessageChecker() {
                 }}
               >
                 <Stack gap="sm" mt="xs">
-                  <Text size="md" fw={700}>{BANK_PHONE}</Text>
+                  <Text size="md" fw={700}>{BANK_PHONE_NUMBER}</Text>
                   <Text size="md">Or use the number on the back of your card.</Text>
                   <Button variant="filled" size="lg" color="harbor-navy">
                     Call us
@@ -157,7 +156,7 @@ export function MessageChecker() {
 
             {!isSuspicious && (
               <Text size="md" c="dimmed">
-                If something still doesn&apos;t feel right, call us on {BANK_PHONE}.
+                If something still doesn&apos;t feel right, call us on {BANK_PHONE_NUMBER}.
               </Text>
             )}
           </Stack>

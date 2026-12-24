@@ -14,8 +14,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { usePrototype } from "../../lib/prototypeState";
 import { formatCents } from "../../lib/format";
-
-const BANK_PHONE = "1-800-555-0199";
+import { BANK_PHONE_NUMBER } from "../../lib/bank";
 
 export default function HeldPage() {
   const router = useRouter();
@@ -92,7 +91,7 @@ export default function HeldPage() {
           <Paper p="md" withBorder>
             <Stack gap="xs">
               <Title order={3} size="md">Call us</Title>
-              <Text size="lg" fw={700}>{BANK_PHONE}</Text>
+              <Text size="lg" fw={700}>{BANK_PHONE_NUMBER}</Text>
               <Text size="md" c="dimmed">
                 Or use the number on the back of your card.
               </Text>
