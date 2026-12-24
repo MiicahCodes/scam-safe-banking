@@ -1,4 +1,10 @@
-import { createTheme, CSSVariablesResolver, MantineColorsTuple } from "@mantine/core";
+import {
+  createTheme,
+  CSSVariablesResolver,
+  DEFAULT_THEME,
+  MantineColorsTuple,
+} from "@mantine/core";
+import { ERROR_RED, SECONDARY_TEXT_COLOR } from "../lib/colors";
 
 // Ten-shade ramp for harbor-navy (#1B3A5C).
 // Shade 6 is the base; shades 0–5 lighten toward white, 7–9 darken toward black.
@@ -31,19 +37,24 @@ const harborAmber: MantineColorsTuple = [
   "#7c4e10", // 9
 ];
 
-// Colors for text that Mantine styles through CSS variables ("dimmed" grey text).
-// STUB for the failing-test commit: these are Mantine's defaults, which fail 4.5:1 on white.
+// Mantine's default dimmed grey (#868e96) is only 3.3:1 on white, so use a darker one.
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
-  light: { "--mantine-color-dimmed": "#868e96" },
+  light: { "--mantine-color-dimmed": SECONDARY_TEXT_COLOR },
   dark: {},
 });
+
+// Mantine's red shade 6 (#fa5252) is only 3.3:1 on white. It styles error text and
+// red outline buttons, so darken that one shade.
+const [red0, red1, red2, red3, red4, red5, , red7, red8, red9] = DEFAULT_THEME.colors.red;
+const red: MantineColorsTuple = [red0, red1, red2, red3, red4, red5, ERROR_RED, red7, red8, red9];
 
 export const theme = createTheme({
   primaryColor: "harbor-navy",
   colors: {
     "harbor-navy": harborNavy,
     "harbor-amber": harborAmber,
+    red,
   },
   fontFamily: "var(--font-geist-sans), sans-serif",
   fontSizes: {

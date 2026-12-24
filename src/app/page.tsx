@@ -12,6 +12,7 @@ import {
   Title,
 } from "@mantine/core";
 import Link from "next/link";
+import { BADGE_COLORS } from "../lib/colors";
 import { AVAILABLE_BALANCE_CENTS, RECENT_PAYMENTS } from "../lib/prototypeData";
 
 function formatCents(cents: number): string {
@@ -44,7 +45,7 @@ export default function DashboardPage() {
           <Stack gap="xs">
             <Group justify="space-between" align="baseline">
               <Title order={2}>Good morning, Margaret</Title>
-              <Badge color="gray" variant="light">Demo</Badge>
+              <Badge style={BADGE_COLORS.neutral}>Demo</Badge>
             </Group>
             <Text size="md" c="dimmed">Harborlight Bank — demo account</Text>
             <Title order={1} mt="sm">{formatCents(AVAILABLE_BALANCE_CENTS)}</Title>

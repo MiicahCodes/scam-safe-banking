@@ -1,0 +1,21 @@
+// Text and badge colors chosen to pass WCAG AA (4.5:1). The contrast test checks each pair.
+// Amber is a background only, with dark text on top (see ui.md).
+
+/** Secondary (dimmed) grey text on white. 6.09:1. */
+export const SECONDARY_TEXT_COLOR = "#5c636a";
+
+/** Mantine's red shade 6 darkened for error text and red outline buttons. 5.46:1 on white. */
+export const ERROR_RED = "#c92a2a";
+
+interface BadgeColors {
+  color: string;
+  backgroundColor: string;
+}
+
+/** Dark text on a light or amber background, so a badge never relies on white text. */
+export const BADGE_COLORS = {
+  sent: { color: "#14532d", backgroundColor: "#d3f9d8" },
+  noRecord: { color: "#0c1c30", backgroundColor: "#E8A838" },
+  neutral: { color: "#343a40", backgroundColor: "#e9ecef" },
+  danger: { color: "#8a1c1c", backgroundColor: "#ffe3e3" },
+} satisfies Record<string, BadgeColors>;

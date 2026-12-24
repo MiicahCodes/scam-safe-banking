@@ -16,6 +16,7 @@ import {
   Title,
 } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
+import { BADGE_COLORS } from "../lib/colors";
 import { fakeMessageCheck, isSuspiciousResult } from "../lib/fakeDecisions";
 import { usePrototype } from "../lib/prototypeState";
 
@@ -88,7 +89,7 @@ export function MessageChecker() {
 
             {result.codeVerdict === "sent" && (
               <Stack gap="xs">
-                <Badge color="green" size="lg">We sent this</Badge>
+                <Badge size="lg" style={BADGE_COLORS.sent}>We sent this</Badge>
                 <Text size="md">
                   We sent this on {result.date}: &ldquo;{result.subject}&rdquo;
                 </Text>
@@ -96,13 +97,13 @@ export function MessageChecker() {
             )}
             {result.codeVerdict === "no-record" && (
               <Stack gap="xs">
-                <Badge color="harbor-amber" size="lg">No record</Badge>
+                <Badge size="lg" style={BADGE_COLORS.noRecord}>No record</Badge>
                 <Text size="md">We have no record of this message.</Text>
               </Stack>
             )}
             {result.codeVerdict === "no-code" && (
               <Stack gap="xs">
-                <Badge color="gray" size="lg">No reference code</Badge>
+                <Badge size="lg" style={BADGE_COLORS.neutral}>No reference code</Badge>
                 <Text size="md">
                   No reference code — real Harborlight messages always include one.
                 </Text>
@@ -111,7 +112,7 @@ export function MessageChecker() {
 
             {result.linkVerdict === "flagged" && (
               <Stack gap="xs">
-                <Badge color="red" size="lg">Dangerous link found</Badge>
+                <Badge size="lg" style={BADGE_COLORS.danger}>Dangerous link found</Badge>
                 <Text size="md">
                   The message contains a link that has been flagged as dangerous.
                 </Text>

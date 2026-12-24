@@ -125,7 +125,7 @@ Findings from the prototype review. Each fix has a test step and a code step. Th
   _Requirements: UP-01_
 - [x] 8.16 Test: the secondary text, error text, and badge colors each have a 4.5:1 contrast ratio against white; export the current colors from the theme so the test compiles; confirm it fails and commit
   _Requirements: UP-02_
-- [ ] 8.17 Code: darker grey for secondary text, a darker red for errors, and badge colors that pass 4.5:1
+- [x] 8.17 Code: darker grey for secondary text, a darker red for errors, and badge colors that pass 4.5:1
   _Requirements: UP-02_
 
 ### 9. Refactor

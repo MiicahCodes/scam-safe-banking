@@ -6,7 +6,6 @@ import {
   AppShellMain,
   ColorSchemeScript,
   Group,
-  MantineProvider,
   Text,
   Title,
   mantineHtmlProps,
@@ -15,7 +14,6 @@ import { Notifications } from "@mantine/notifications";
 import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
 import "./globals.css";
-import { theme } from "./theme";
 import { Providers } from "./providers";
 
 const geistSans = Geist({
@@ -44,7 +42,7 @@ export default function RootLayout({
         <ColorSchemeScript />
       </head>
       <body>
-        <MantineProvider theme={theme}>
+        <Providers>
           <Notifications />
           <AppShell header={{ height: 60 }}>
             <AppShellHeader px="lg">
@@ -53,13 +51,9 @@ export default function RootLayout({
                 <Text size="md" c="dimmed">Margaret Chen</Text>
               </Group>
             </AppShellHeader>
-            <AppShellMain>
-              <Providers>
-                {children}
-              </Providers>
-            </AppShellMain>
+            <AppShellMain>{children}</AppShellMain>
           </AppShell>
-        </MantineProvider>
+        </Providers>
       </body>
     </html>
   );

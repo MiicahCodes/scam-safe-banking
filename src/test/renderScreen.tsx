@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { render } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
-import { theme } from "../app/theme";
+import { cssVariablesResolver, theme } from "../app/theme";
 import { PrototypeProvider } from "../lib/prototypeState";
 import type { CurrentPayment } from "../types/payment";
 
@@ -11,7 +11,7 @@ import type { CurrentPayment } from "../types/payment";
  */
 export function renderScreen(screen: ReactElement, payment: CurrentPayment | null = null) {
   const wrap = (ui: ReactElement) => (
-    <MantineProvider theme={theme}>
+    <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver}>
       <PrototypeProvider initialPayment={payment}>{ui}</PrototypeProvider>
     </MantineProvider>
   );
