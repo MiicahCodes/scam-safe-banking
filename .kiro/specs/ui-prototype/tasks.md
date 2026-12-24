@@ -157,7 +157,7 @@ Found in the 7.1 pass. Each fix has a test step and a code step, committed separ
   _Requirements: UP-01_
 - [x] 10.2 Code: make the Yes/No control larger
   _Requirements: UP-01_
-- [ ] 10.3 Test: alert titles and alert text on the held, confirm-release, questions, and check screens are 18px; confirm it fails and commit
+- [x] 10.3 Test: alert titles and alert text on the held, confirm-release, questions, and check screens are 18px; confirm it fails and commit
   _Requirements: UP-01_
 - [ ] 10.4 Code: set the alert title and message size in the theme
   _Requirements: UP-01_
