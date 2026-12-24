@@ -208,7 +208,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-02_
 - [x] 11.10 Code: define the badge colors in the theme and remove `style={BADGE_COLORS...}` from the badges
   _Requirements: UP-02_
-- [ ] 11.11 Test: the inline check shows under the "contacted first" question even when that question is not first in the list, and the answers are stored by question id, not position; confirm it fails and commit
+- [x] 11.11 Test: the inline check shows under the "contacted first" question even when that question is not first in the list, and the answers are stored by question id, not position; confirm it fails and commit
   _Requirements: UP-12, UP-13_
 - [ ] 11.12 Code: give each question a stable id and a named constant for the contacted-first question, key the answers by id, and update `useScamQuestions` and `fakeHoldDecision`
   _Requirements: UP-12, UP-13_
