@@ -101,7 +101,7 @@ Findings from the prototype review. Each fix has a test step and a code step. Th
   _Requirements: UP-19, UP-25_
 - [x] 8.4 Code: trim and upper-case the reference code before the lookup in `fakeMessageCheck`
   _Requirements: UP-19, UP-25_
-- [ ] 8.5 Test: `fakePauseRule` returns `{ decision, reasons }` with every reason that applies (new payee and amount, keyword, both, neither); update the existing pause rule tests to the new shape; add a stub that returns empty reasons so the build still compiles; confirm the reason tests fail and commit
+- [x] 8.5 Test: `fakePauseRule` returns `{ decision, reasons }` with every reason that applies (new payee and amount, keyword, both, neither); update the existing pause rule tests to the new shape; add a stub that returns empty reasons so the build still compiles; confirm the reason tests fail and commit
   _Requirements: UP-06, UP-26_
 - [ ] 8.6 Code: return the reasons from `fakePauseRule`
   _Requirements: UP-06, UP-26_

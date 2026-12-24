@@ -68,12 +68,7 @@ export default function SendPage() {
     };
     setCurrentPayment(payment);
 
-    const decision = fakePauseRule({
-      payeeId: payeeId ?? "",
-      amountCents,
-      memo,
-      isNewPayee,
-    });
+    const { decision } = fakePauseRule(payment);
 
     router.push(decision === "pause" ? "/questions" : "/sent");
   }

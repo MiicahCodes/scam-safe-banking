@@ -13,9 +13,13 @@ export type PaymentStatus = "none" | "held" | "sent" | "cancelled";
 
 export type HoldReason = "questions" | "suspicious-message" | null;
 
-export interface PauseRuleInput {
-  payeeId: string;
-  amountCents: number;
-  memo: string;
-  isNewPayee: boolean;
+/** Why the pause rule paused a payment. Copy for these lives in the UI, not here. */
+export type PauseReason =
+  | { kind: "new-payee-large-amount" }
+  | { kind: "memo-keyword"; keyword: string };
+
+export interface PauseDecision {
+  decision: "pause" | "pass";
+  /** Every reason that applies. Empty when the payment passes. */
+  reasons: PauseReason[];
 }

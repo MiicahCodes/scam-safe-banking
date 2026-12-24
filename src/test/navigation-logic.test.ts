@@ -14,8 +14,8 @@ function routeAfterSend(
   amountCents: number,
   memo: string,
 ): "/questions" | "/sent" {
-  const result = fakePauseRule({ payeeId: "x", amountCents, memo, isNewPayee });
-  return result === "pause" ? "/questions" : "/sent";
+  const { decision } = fakePauseRule({ payee: "x", amountCents, memo, isNewPayee });
+  return decision === "pause" ? "/questions" : "/sent";
 }
 
 describe("Send money routing (UP-06)", () => {

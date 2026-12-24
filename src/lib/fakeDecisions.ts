@@ -8,7 +8,7 @@
 // behaviour, change the fake data in src/lib/prototypeData.ts instead.
 
 import { SENT_MESSAGES, SEEDED_BAD_URL } from "./prototypeData";
-import type { PauseRuleInput } from "../types/payment";
+import type { CurrentPayment, PauseDecision } from "../types/payment";
 import type { LinkVerdict, MessageCheckResult } from "../types/messageCheck";
 
 /** Scam keywords that trigger a pause when found in the payment memo. */
@@ -20,14 +20,13 @@ const SCAM_KEYWORDS = ["gift card", "crypto", "bitcoin", "urgent", "emergency", 
  *   1. New payee AND amount ≥ $500 (50_000 cents), OR
  *   2. Memo contains a scam keyword (case-insensitive).
  */
-export function fakePauseRule(payment: PauseRuleInput): "pause" | "pass" {
+export function fakePauseRule(payment: CurrentPayment): PauseDecision {
   const memoLower = payment.memo.toLowerCase();
   const hasKeyword = SCAM_KEYWORDS.some((kw) => memoLower.includes(kw));
-  if (hasKeyword) return "pause";
+  const isLargeNewPayee = payment.isNewPayee && payment.amountCents >= 50_000;
 
-  if (payment.isNewPayee && payment.amountCents >= 50_000) return "pause";
-
-  return "pass";
+  // STUB for the failing-test commit: the decision is right, the reasons are not filled in yet.
+  return { decision: hasKeyword || isLargeNewPayee ? "pause" : "pass", reasons: [] };
 }
 
 /**
