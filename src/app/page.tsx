@@ -37,7 +37,7 @@ export default function DashboardPage() {
         <Paper p="lg" withBorder>
           <Stack gap="xs">
             <Group justify="space-between" align="baseline">
-              <Title order={2}>Good morning, Margaret</Title>
+              <Title order={2}>Welcome back, Margaret</Title>
               <Badge variant="neutral">Demo</Badge>
             </Group>
             <Text size="md" c="dimmed">Harborlight Bank — demo account</Text>

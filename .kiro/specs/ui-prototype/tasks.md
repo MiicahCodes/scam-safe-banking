@@ -214,7 +214,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-12, UP-13_
 - [x] 11.13 Test: the Dashboard greeting does not say "Good morning" in the afternoon or evening; confirm it fails and commit
   _Requirements: UP-03_
-- [ ] 11.14 Code: use a greeting that is right at any time, such as "Welcome back, Margaret", unless you prefer one that follows the time of day
+- [x] 11.14 Code: use a greeting that is right at any time, such as "Welcome back, Margaret", unless you prefer one that follows the time of day
   _Requirements: UP-03_
 - [ ] 11.15 Test: after a payment is sent or cancelled, `/questions`, `/held`, and `/confirm-release` send the user back to `/send`, while `/sent` still shows the payee and amount; confirm it fails and commit
   _Requirements: UP-08c, UP-18b_
