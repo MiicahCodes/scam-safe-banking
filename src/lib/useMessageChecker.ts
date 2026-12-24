@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { fakeMessageCheck, isSuspiciousResult } from "./fakeDecisions";
+import { fakeMessageCheck } from "./fakeDecisions";
+import { isSuspiciousResult } from "./isSuspiciousResult";
 import { usePaymentActions } from "./usePaymentActions";
 import { usePrototype } from "./prototypeState";
 

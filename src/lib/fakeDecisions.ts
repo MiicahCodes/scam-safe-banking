@@ -8,6 +8,7 @@
 // behaviour, change the fake data in src/lib/prototypeData.ts instead.
 
 import { LARGE_NEW_PAYEE_AMOUNT_CENTS } from "./limits";
+import { isSuspiciousResult } from "./isSuspiciousResult";
 import { SENT_MESSAGES, SEEDED_BAD_URL } from "./prototypeData";
 import type {
   Answers,
@@ -74,14 +75,6 @@ export function fakeMessageCheck(code: string, body: string): MessageCheckResult
     date: match.date,
     subject: match.subject,
   };
-}
-
-/**
- * A message check counts as suspicious when there is no code, the code is not
- * in the log, or the link is flagged. An unflagged link alone does not count.
- */
-export function isSuspiciousResult(result: MessageCheckResult): boolean {
-  return result.codeVerdict !== "sent" || result.linkVerdict === "flagged";
 }
 
 /**

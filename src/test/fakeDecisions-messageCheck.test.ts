@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { fakeMessageCheck, isSuspiciousResult } from "../lib/fakeDecisions";
+import { fakeMessageCheck } from "../lib/fakeDecisions";
+import { isSuspiciousResult } from "../lib/isSuspiciousResult";
 import type { MessageCheckResult } from "../types/messageCheck";
 
 // These tests cover UP-19, UP-25 and UP-26.
