@@ -206,7 +206,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-01, UP-02_
 - [x] 11.9 Test: no `Badge` sets an inline color; badge colors come from the theme; the badge contrast test reads the theme colors and still requires 4.5:1; confirm it fails and commit
   _Requirements: UP-02_
-- [ ] 11.10 Code: define the badge colors in the theme and remove `style={BADGE_COLORS...}` from the badges
+- [x] 11.10 Code: define the badge colors in the theme and remove `style={BADGE_COLORS...}` from the badges
   _Requirements: UP-02_
 - [ ] 11.11 Test: the inline check shows under the "contacted first" question even when that question is not first in the list, and the answers are stored by question id, not position; confirm it fails and commit
   _Requirements: UP-12, UP-13_

@@ -1,4 +1,5 @@
 import {
+  Badge,
   createTheme,
   CSSVariablesResolver,
   DEFAULT_THEME,
@@ -6,6 +7,7 @@ import {
   rem,
 } from "@mantine/core";
 import {
+  BADGE_COLORS,
   ERROR_RED,
   ON_AMBER_COLOR,
   PLACEHOLDER_TEXT_COLOR,
@@ -104,11 +106,24 @@ export const theme = createTheme({
         error: { fontSize: "var(--mantine-font-size-md)" },
       },
     },
-    Badge: {
+    // Badge colors are chosen by variant name (sent, noRecord, neutral, danger), so screens
+    // never write colors themselves. Each pair is dark text on a light or amber background.
+    Badge: Badge.extend({
       styles: {
         root: { fontSize: "var(--mantine-font-size-md)" },
       },
-    },
+      vars: (_theme, props) => {
+        const colors = BADGE_COLORS[props.variant as keyof typeof BADGE_COLORS];
+        if (!colors) return { root: {} };
+        return {
+          root: {
+            "--badge-bg": colors.backgroundColor,
+            "--badge-color": colors.color,
+            "--badge-bd": "none",
+          },
+        };
+      },
+    }),
     // The back links are the only way out of a screen, so give them a 44px tap target.
     Anchor: {
       defaultProps: {
