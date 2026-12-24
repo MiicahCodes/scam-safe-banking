@@ -172,11 +172,12 @@ The pause rule and message check logic are **not** implemented here. Those belon
 - Hold reason is recorded as "suspicious-message" in prototype state.
 
 ### UP-14
-**When** a user accepts the inline offer and checks a message that the temporary fake marks as not suspicious, **the system shall** continue to evaluate the question answers normally.
+**When** a user checks a message that the temporary fake marks as not suspicious, **the system shall** keep evaluating the question answers as usual. A clean check does not release the payment: the check is only offered when the first answer is Yes, and any Yes holds the payment. The customer can still release it herself on the held screen.
 
 **Acceptance criteria:**
-- Fake-not-suspicious message + all answers no → navigates to `/sent`.
+- Fake-not-suspicious message + first answer yes, others no → navigates to `/held` with reason "questions".
 - Fake-not-suspicious message + one answer yes → navigates to `/held` with reason "questions".
+- Fake-not-suspicious message + all answers no (the first answer changed back to No) → navigates to `/sent`.
 
 ---
 
