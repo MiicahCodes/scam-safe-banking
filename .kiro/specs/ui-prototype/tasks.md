@@ -218,7 +218,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-03_
 - [x] 11.15 Test: after a payment is sent or cancelled, `/questions`, `/held`, and `/confirm-release` send the user back to `/send`, while `/sent` still shows the payee and amount; confirm it fails and commit
   _Requirements: UP-08c, UP-18b_
-- [ ] 11.16 Code: stop treating a finished payment as in progress, in `useRequirePayment` or by clearing it, and keep what `/sent` needs to show
+- [x] 11.16 Code: stop treating a finished payment as in progress, in `useRequirePayment` or by clearing it, and keep what `/sent` needs to show
   _Requirements: UP-08c, UP-18b_
 - [x] 11.17 Test: the $500 limit is one named constant and the pause reason text is built from it (change the constant in the test and the text changes); confirm it fails and commit
   _Requirements: UP-06, UP-09a_
