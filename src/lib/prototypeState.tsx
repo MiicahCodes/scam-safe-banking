@@ -37,6 +37,7 @@ export function PrototypeProvider({
   initialPayment = null,
   initialHoldReason = null,
   initialMessageCheckResult = null,
+  initialPaymentStatus = "none",
 }: {
   children: ReactNode;
   /** Lets a test start with a payment in progress, as if the Send money form had run. */
@@ -45,9 +46,11 @@ export function PrototypeProvider({
   initialHoldReason?: HoldReason;
   /** Lets a test start with a message already checked, as if the check had run. */
   initialMessageCheckResult?: MessageCheckResult | null;
+  /** Lets a test start with a payment already held. */
+  initialPaymentStatus?: PaymentStatus;
 }) {
   const [currentPayment, setCurrentPayment] = useState<CurrentPayment | null>(initialPayment);
-  const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("none");
+  const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>(initialPaymentStatus);
   const [holdReason, setHoldReason] = useState<HoldReason>(initialHoldReason);
   const [answers, setAnswers] = useState<Answer[]>(NO_ANSWERS);
   const [messageCheckResult, setMessageCheckResult] = useState<MessageCheckResult | null>(
