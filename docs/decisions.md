@@ -195,3 +195,9 @@
 **Reason:** The server cannot look up checks yet. A browser could claim a message was clean, so this is not safe for production.  
 **Alternatives:** Store checks on the server now, which belongs to the Check a message spec.  
 ---
+---
+**Date:** 2026-12-24
+**Decision:** Add `zod` (dependency) and `fast-check` (dev dependency) for the safe-send backend.
+**Reason:** `zod` validates request bodies at the API edge and gives typed results, so nothing in `src/server/` trusts raw input. `fast-check` runs property tests on the pause rule and hold decision across many inputs, which examples alone miss.
+**Alternatives:** Valibot, which is smaller but less familiar, and the size saving does not matter on the server. Hand-written checks, which repeat code and lose the inferred types. Example-only tests, which cover chosen cases but not the whole input space.
+---
