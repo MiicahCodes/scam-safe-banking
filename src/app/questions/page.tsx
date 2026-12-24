@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePrototype } from "../../lib/prototypeState";
+import { isSuspiciousResult } from "../../lib/fakeDecisions";
 
 type Answer = "yes" | "no" | null;
 
@@ -27,7 +28,7 @@ const QUESTIONS: { id: string; text: string }[] = [
 
 export default function QuestionsPage() {
   const router = useRouter();
-  const { currentPayment, messageCheckVerdict, setPaymentStatus, setHoldReason } = usePrototype();
+  const { currentPayment, messageCheckResult, setPaymentStatus, setHoldReason } = usePrototype();
 
   const [answers, setAnswers] = useState<Answer[]>([null, null, null, null]);
   const [showError, setShowError] = useState(false);
@@ -59,9 +60,7 @@ export default function QuestionsPage() {
 
     // A suspicious message check overrides all-no answers.
     const isSuspiciousMessage =
-      messageCheckVerdict === "no-record" ||
-      messageCheckVerdict === "no-code" ||
-      messageCheckVerdict === "suspicious-url";
+      messageCheckResult !== null && isSuspiciousResult(messageCheckResult);
 
     const hasYes = answers.some((a) => a === "yes");
 

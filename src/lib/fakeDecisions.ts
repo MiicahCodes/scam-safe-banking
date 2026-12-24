@@ -7,17 +7,12 @@
 // Do not add business logic here. If you need to adjust the prototype
 // behaviour, change the fake data in src/lib/prototypeData.ts instead.
 
-import { KNOWN_PAYEES, SENT_MESSAGES, SEEDED_BAD_URL } from "./prototypeData";
+import { SENT_MESSAGES, SEEDED_BAD_URL } from "./prototypeData";
+import type { PauseRuleInput } from "../types/payment";
+import type { LinkVerdict, MessageCheckResult } from "../types/messageCheck";
 
 /** Scam keywords that trigger a pause when found in the payment memo. */
 const SCAM_KEYWORDS = ["gift card", "crypto", "bitcoin", "urgent", "emergency", "itunes"];
-
-export interface PauseRuleInput {
-  payeeId: string;
-  amountCents: number;
-  memo: string;
-  isNewPayee: boolean;
-}
 
 /**
  * Fake pause rule.
@@ -35,48 +30,40 @@ export function fakePauseRule(payment: PauseRuleInput): "pause" | "pass" {
   return "pass";
 }
 
-// Keep the known payee list accessible for screens that need to look up names.
-export { KNOWN_PAYEES };
-
-// ── Message check ────────────────────────────────────────────────────────────
-
-export type MessageVerdict = "sent" | "no-record" | "no-code";
-export type UrlVerdict = "suspicious-url" | "ok";
-
-export interface MessageCheckResult {
-  verdict: MessageVerdict;
-  urlVerdict: UrlVerdict;
-  /** Only present when verdict is "sent". */
-  date?: string;
-  /** Only present when verdict is "sent". */
-  subject?: string;
-}
-
 /**
  * Fake message check.
  * Looks up the reference code in the in-memory sent-message log and
- * checks the message body for the seeded bad URL.
+ * checks the message body for the seeded bad URL. The two results are
+ * returned as separate fields.
  *
  * @param code     The reference code the user entered (e.g. "HBL-2026-0892").
  * @param body     The full message text the user pasted.
  */
 export function fakeMessageCheck(code: string, body: string): MessageCheckResult {
-  const urlVerdict: UrlVerdict = body.includes(SEEDED_BAD_URL) ? "suspicious-url" : "ok";
+  const linkVerdict: LinkVerdict = body.includes(SEEDED_BAD_URL) ? "flagged" : "not-flagged";
 
   const trimmed = code.trim();
   if (!trimmed) {
-    return { verdict: "no-code", urlVerdict };
+    return { codeVerdict: "no-code", linkVerdict };
   }
 
   const match = SENT_MESSAGES.find((m) => m.code === trimmed);
   if (!match) {
-    return { verdict: "no-record", urlVerdict };
+    return { codeVerdict: "no-record", linkVerdict };
   }
 
   return {
-    verdict: "sent",
-    urlVerdict,
+    codeVerdict: "sent",
+    linkVerdict,
     date: match.date,
     subject: match.subject,
   };
+}
+
+/**
+ * A message check counts as suspicious when there is no code, the code is not
+ * in the log, or the link is flagged. An unflagged link alone does not count.
+ */
+export function isSuspiciousResult(result: MessageCheckResult): boolean {
+  return result.codeVerdict !== "sent" || result.linkVerdict === "flagged";
 }

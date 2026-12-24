@@ -7,29 +7,18 @@
 // client boundary) so every page can read and update the payment state.
 
 import { createContext, useContext, useState, ReactNode } from "react";
-
-export interface CurrentPayment {
-  /** Display name of the payee. */
-  payee: string;
-  /** Amount in cents. */
-  amountCents: number;
-  memo: string;
-  isNewPayee: boolean;
-}
-
-export type PaymentStatus = "none" | "held" | "sent" | "cancelled";
-export type HoldReason = "questions" | "suspicious-message" | null;
-export type MessageCheckVerdict = "sent" | "no-record" | "no-code" | "suspicious-url" | null;
+import type { CurrentPayment, HoldReason, PaymentStatus } from "../types/payment";
+import type { MessageCheckResult } from "../types/messageCheck";
 
 interface PrototypeState {
   currentPayment: CurrentPayment | null;
   paymentStatus: PaymentStatus;
   holdReason: HoldReason;
-  messageCheckVerdict: MessageCheckVerdict;
+  messageCheckResult: MessageCheckResult | null;
   setCurrentPayment: (payment: CurrentPayment) => void;
   setPaymentStatus: (status: PaymentStatus) => void;
   setHoldReason: (reason: HoldReason) => void;
-  setMessageCheckVerdict: (verdict: MessageCheckVerdict) => void;
+  setMessageCheckResult: (result: MessageCheckResult | null) => void;
   /** Resets all payment-related state back to initial values. */
   clearPayment: () => void;
 }
@@ -40,13 +29,13 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const [currentPayment, setCurrentPayment] = useState<CurrentPayment | null>(null);
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("none");
   const [holdReason, setHoldReason] = useState<HoldReason>(null);
-  const [messageCheckVerdict, setMessageCheckVerdict] = useState<MessageCheckVerdict>(null);
+  const [messageCheckResult, setMessageCheckResult] = useState<MessageCheckResult | null>(null);
 
   function clearPayment() {
     setCurrentPayment(null);
     setPaymentStatus("none");
     setHoldReason(null);
-    setMessageCheckVerdict(null);
+    setMessageCheckResult(null);
   }
 
   return (
@@ -55,11 +44,11 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
         currentPayment,
         paymentStatus,
         holdReason,
-        messageCheckVerdict,
+        messageCheckResult,
         setCurrentPayment,
         setPaymentStatus,
         setHoldReason,
-        setMessageCheckVerdict,
+        setMessageCheckResult,
         clearPayment,
       }}
     >

@@ -16,14 +16,14 @@ import {
 import { IconAlertTriangle } from "@tabler/icons-react";
 import Link from "next/link";
 import { useState } from "react";
-import { fakeMessageCheck } from "../../lib/fakeDecisions";
-import type { MessageCheckResult } from "../../lib/fakeDecisions";
+import { fakeMessageCheck, isSuspiciousResult } from "../../lib/fakeDecisions";
+import type { MessageCheckResult } from "../../types/messageCheck";
 import { usePrototype } from "../../lib/prototypeState";
 
 const BANK_PHONE = "1-800-555-0199";
 
 export default function CheckPage() {
-  const { paymentStatus, setPaymentStatus, setMessageCheckVerdict, clearPayment } =
+  const { paymentStatus, setPaymentStatus, setMessageCheckResult, clearPayment } =
     usePrototype();
 
   const [code, setCode] = useState("");
@@ -44,11 +44,7 @@ export default function CheckPage() {
 
     const checkResult = fakeMessageCheck(code, body);
     setResult(checkResult);
-    setMessageCheckVerdict(
-      checkResult.urlVerdict === "suspicious-url"
-        ? "suspicious-url"
-        : checkResult.verdict,
-    );
+    setMessageCheckResult(checkResult);
   }
 
   function handleCancelPayment() {
@@ -56,11 +52,7 @@ export default function CheckPage() {
     clearPayment();
   }
 
-  const isSuspicious =
-    result !== null &&
-    (result.verdict === "no-record" ||
-      result.verdict === "no-code" ||
-      result.urlVerdict === "suspicious-url");
+  const isSuspicious = result !== null && isSuspiciousResult(result);
 
   return (
     <Container size="sm" py="xl">
@@ -108,7 +100,7 @@ export default function CheckPage() {
               <Title order={3}>What we found</Title>
 
               {/* Reference code verdict */}
-              {result.verdict === "sent" && (
+              {result.codeVerdict === "sent" && (
                 <Stack gap="xs">
                   <Badge color="green" size="lg">We sent this</Badge>
                   <Text size="md">
@@ -116,13 +108,13 @@ export default function CheckPage() {
                   </Text>
                 </Stack>
               )}
-              {result.verdict === "no-record" && (
+              {result.codeVerdict === "no-record" && (
                 <Stack gap="xs">
                   <Badge color="harbor-amber" size="lg">No record</Badge>
                   <Text size="md">We have no record of this message.</Text>
                 </Stack>
               )}
-              {result.verdict === "no-code" && (
+              {result.codeVerdict === "no-code" && (
                 <Stack gap="xs">
                   <Badge color="gray" size="lg">No reference code</Badge>
                   <Text size="md">
@@ -132,7 +124,7 @@ export default function CheckPage() {
               )}
 
               {/* URL findings */}
-              {result.urlVerdict === "suspicious-url" && (
+              {result.linkVerdict === "flagged" && (
                 <Stack gap="xs">
                   <Badge color="red" size="lg">Dangerous link found</Badge>
                   <Text size="md">
@@ -140,7 +132,7 @@ export default function CheckPage() {
                   </Text>
                 </Stack>
               )}
-              {result.urlVerdict === "ok" && (
+              {result.linkVerdict === "not-flagged" && (
                 <Text size="sm" c="dimmed">
                   No dangerous links were detected. This does not mean the message is safe.
                 </Text>
