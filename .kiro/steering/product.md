@@ -38,6 +38,8 @@ Margaret enters a reference code from a suspicious message; the app looks it up 
 - **We sent this** — code matches her log (date and subject shown).
 - **We have no record of this** — code not in her log.
 
+Every real Harborlight message includes a reference code. A message with no code is itself a warning sign — the app notes this.
+
 Additional signals only (not the core verdict): URL check via Google Safe Browsing; phone number check via FTC reported-call data.
 
 **The app never says a message is "safe."** It reports what it found.

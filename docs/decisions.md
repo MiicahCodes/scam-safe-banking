@@ -1,7 +1,7 @@
 # Decisions
 
 **Date:** 2026-12-23
-**Decision:** Use a shell `command` action (no agent) for the prompt-logging hook.
+**Decision:** ~~Use a shell `command` action (no agent) for the prompt-logging hook.~~ *(Superseded — see prompt hook decision at end of file.)*
 **Reason:** Runs without spending credits; exits 0 with no stdout so it never injects context or blocks a prompt.
 **Alternatives:** Agent action — would work but costs credits and could add unwanted context.
 
@@ -95,5 +95,12 @@
 **Decision:** Use Google Safe Browsing (free tier) for URL checks in the prototype; note that production would require Google Web Risk.
 **Reason:** Safe Browsing's free tier is non-commercial use only, which is fine for a demo. Web Risk is the commercial API a real bank would use.
 **Alternatives:** Web Risk now — costs money; unnecessary for a prototype.
+
+---
+
+**Date:** 2026-12-24
+**Decision:** Use an `agent` action for the prompt-logging hook (supersedes the shell command decision above).
+**Reason:** Command hooks do not receive the user's prompt text — `USER_PROMPT` is not passed to the hook environment. Debugged with Claude's help; confirmed stdin is empty and the env var is absent. An agent hook runs in a fresh context but can be given the prompt via `HOOK_INSTRUCTION` blocks included in each message, which is the current approach.
+**Alternatives:** Shell command hook — tried first; cannot access the prompt text so cannot log it.
 
 ---

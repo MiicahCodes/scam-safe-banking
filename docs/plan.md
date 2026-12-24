@@ -4,7 +4,7 @@
 
 Older bank customers use online banking, but they can't reliably tell a real bank message from a scam. When they receive a suspicious message or are pressured to make a payment, there is nothing in the app that makes them pause and check before money leaves their account.
 
-The scale is real: the FBI IC3 Elder Fraud Report recorded over $3.4 billion in losses to fraud for people over 60 in 2023 (https://www.ic3.gov). The CFPB's December 2024 complaint against Comerica Bank highlights how banks can fail customers at the moment they most need protection (https://files.consumerfinance.gov/f/documents/cfpb_CFPB-v.-Comerica-Bank__Complaint_2024_12.pdf). Common scam signals — urgency, secrecy, payment by gift card or crypto — are well-documented by the FTC and CFPB.
+The scale is real: the FBI IC3 2023 Elder Fraud Report recorded over $3.4 billion in reported losses for people over 60, with investment fraud and tech support scams the leading categories (https://www.ic3.gov/Media/PDF/AnnualReport/2023_IC3ElderFraudReport.pdf). Common scam signals — urgency, secrecy, payment by gift card or crypto — are well-documented by the FTC and CFPB.
 
 ## User
 
@@ -64,9 +64,11 @@ Margaret can enter a reference code from a suspicious message — a text, email,
 
 **Core mechanic — the sent-message log:**
 
-Harborlight keeps a record of every message it sends Margaret, each with a unique reference code. When Margaret enters a code, the app looks it up and reports:
+Harborlight keeps a record of every message it sends Margaret, each with a unique reference code. Every real Harborlight message includes one. When Margaret enters a code, the app looks it up and reports:
 - **We sent this** — the code matches a message in her log, with the date and subject shown.
 - **We have no record of this** — the code is not in her log; the message did not come from Harborlight.
+
+A message that contains no reference code at all is itself a warning sign — the app notes this explicitly.
 
 This is the only honest way to answer "did the bank send this?" — matching against what the bank actually recorded. Checking sender IDs or email domains does not work reliably (they can be spoofed) so sender ID checking is not included.
 
@@ -183,5 +185,5 @@ Each spec gets `requirements.md`, `design.md`, and `tasks.md` with requirement I
 - The pause rule fires correctly and does not trigger on clearly normal payments.
 - The UI reads naturally for an older customer — plain language, no jargon.
 - Build, lint, and all tests pass.
-- The app runs locally with `docker compose up -d && npx prisma migrate deploy && npm run dev`.
+- The app runs locally with `cp .env.example .env && docker compose up -d && npm run db:push && npm run dev`.
 - The README explains the demo and the product decisions clearly.
