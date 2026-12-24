@@ -34,6 +34,24 @@ describe("fakeMessageCheck — reference code lookup", () => {
   });
 });
 
+describe("fakeMessageCheck — reference code normalizing", () => {
+  it("UP-19: a lower-case code with spaces around it still matches the log", () => {
+    const result = fakeMessageCheck(" hbl-2026-0892 ", "Some message body");
+    expect(result.codeVerdict).toBe("sent");
+    expect(result.subject).toBe("Your statement is ready");
+  });
+
+  it("UP-19: a mixed-case code matches the log", () => {
+    const result = fakeMessageCheck("Hbl-2026-0892", "Some message body");
+    expect(result.codeVerdict).toBe("sent");
+  });
+
+  it("UP-19: an unknown code in lower case is still 'no-record'", () => {
+    const result = fakeMessageCheck("hbl-2026-9999", "Some message body");
+    expect(result.codeVerdict).toBe("no-record");
+  });
+});
+
 describe("fakeMessageCheck — link check", () => {
   it("UP-19: message body containing the seeded bad URL returns linkVerdict 'flagged'", () => {
     const result = fakeMessageCheck(KNOWN_CODE, `Click here: ${BAD_URL}`);

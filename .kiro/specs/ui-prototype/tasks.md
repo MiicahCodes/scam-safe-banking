@@ -97,7 +97,7 @@ Findings from the prototype review. Each fix has a test step and a code step. Th
   _Requirements: UP-19, UP-26_
 - [x] 8.2 Use US wording and dates in fake data, screens, and tests ("November 1, 2026", "Dec 10, 2026", "Dr. Patel", "automatic payment" instead of "direct debit")
   _Requirements: UP-24, UP-25_
-- [ ] 8.3 Test: `fakeMessageCheck(" hbl-2026-0892 ", body)` should match the sent-message log; confirm it fails and commit the test
+- [x] 8.3 Test: `fakeMessageCheck(" hbl-2026-0892 ", body)` should match the sent-message log; confirm it fails and commit the test
   _Requirements: UP-19, UP-25_
 - [ ] 8.4 Code: trim and upper-case the reference code before the lookup in `fakeMessageCheck`
   _Requirements: UP-19, UP-25_
