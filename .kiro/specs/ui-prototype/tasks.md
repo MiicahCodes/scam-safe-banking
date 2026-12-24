@@ -241,7 +241,7 @@ Shared state group. Tasks 12.1, 12.2, 12.3, 12.4, 12.5, 11.3, 11.4, 11.11, 11.12
 
 - [x] 12.1 Test: a probe component shows that `startPayment` and `clearPayment` reset the payment, status, hold reason, answers, and check result, and that a second payment starts with no old answers or check result. These describe behavior that already works, so they cannot fail first; show each can fail by removing a reset, then restore it and commit
   _Requirements: UP-12, UP-17_
-- [ ] 12.2 Test: after "Release anyway" or "Send the payment anyway" the hold reason is cleared, and a held payment always has its status and hold reason set together; confirm it fails and commit
+- [x] 12.2 Test: after "Release anyway" or "Send the payment anyway" the hold reason is cleared, and a held payment always has its status and hold reason set together; confirm it fails and commit
   _Requirements: UP-16, UP-17_
 - [ ] 12.3 Code: replace the raw `setCurrentPayment`, `setPaymentStatus`, and `setHoldReason` on the context with actions (`holdPayment(reason)`, `finishPayment()`, `startPayment`, `clearPayment`); build `startPayment` from `clearPayment`; drop status values that nothing reads
   _Requirements: UP-16, UP-17_
