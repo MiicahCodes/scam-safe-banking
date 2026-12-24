@@ -48,3 +48,17 @@
 **Alternatives:** No cache, fail on outage — simpler but poor user experience and potentially costly in API calls.
 
 ---
+
+**Date:** 2026-12-23
+**Decision:** Use Prisma 5 instead of Prisma 8.
+**Reason:** Node 26 breaks the Prisma 8 CLI; Prisma 5 is stable and fully compatible with the stack.
+**Alternatives:** Prisma 8 — latest but non-functional on the current Node version.
+
+---
+
+**Date:** 2026-12-23
+**Decision:** Use Vitest as the test runner.
+**Reason:** Integrates natively with the Vite/React ecosystem; no separate Jest config or Babel transform needed.
+**Alternatives:** Jest — more widely used but requires additional transform setup for TypeScript and ESM.
+
+---
