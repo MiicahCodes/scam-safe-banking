@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Anchor,
   Badge,
   Button,
   Container,
@@ -74,10 +73,16 @@ export default function DashboardPage() {
           </Stack>
         </Paper>
 
-        {/* Check a message link */}
-        <Anchor component={Link} href="/check" size="md">
-          ← Check a message
-        </Anchor>
+        {/* Check a message: a card, so it is easy to find. No arrow, which would read as "back". */}
+        <Paper p="lg" withBorder>
+          <Stack gap="md">
+            <Title order={3}>Check a message</Title>
+            <Text size="md">Got a message that says it&apos;s from us? Check it here.</Text>
+            <Button component={Link} href="/check" variant="outline" size="lg">
+              Check a message
+            </Button>
+          </Stack>
+        </Paper>
       </Stack>
     </Container>
   );

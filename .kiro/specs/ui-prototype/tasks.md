@@ -115,7 +115,7 @@ Findings from the prototype review. Each fix has a test step and a code step. Th
   _Requirements: UP-12, UP-13, UP-14_
 - [x] 8.11 Test: the Dashboard shows a "Check a message" card below the balance card with the line "Got a message that says it's from us? Check it here." and a "Check a message" button with no arrow that links to `/check`; confirm it fails and commit
   _Requirements: UP-04_
-- [ ] 8.12 Code: replace the "← Check a message" link with the card
+- [x] 8.12 Code: replace the "← Check a message" link with the card
   _Requirements: UP-04_
 - [ ] 8.13 Test: render tests that `/questions`, `/held`, and `/confirm-release` redirect to `/send` with no payment in progress; remove the copied routing logic from `navigation-logic.test.ts`. These guards already work, so the tests cannot fail first; show each can fail by removing its guard temporarily, then restore and commit
   _Requirements: UP-08c_
