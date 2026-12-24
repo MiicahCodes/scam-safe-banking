@@ -18,12 +18,13 @@ import {
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { CallUsCard } from "./CallUsCard";
 import { fakeMessageCheck, isSuspiciousResult } from "../lib/fakeDecisions";
+import { usePaymentActions } from "../lib/usePaymentActions";
 import { usePrototype } from "../lib/prototypeState";
 import { BANK_PHONE_HREF, BANK_PHONE_NUMBER } from "../lib/bank";
 
 export function MessageChecker() {
-  const { paymentStatus, setPaymentStatus, messageCheckResult, setMessageCheckResult, clearPayment } =
-    usePrototype();
+  const { paymentStatus, messageCheckResult, setMessageCheckResult } = usePrototype();
+  const { cancel } = usePaymentActions();
 
   const [code, setCode] = useState("");
   const [body, setBody] = useState("");
@@ -43,11 +44,6 @@ export function MessageChecker() {
     }
 
     setMessageCheckResult(fakeMessageCheck(code, body));
-  }
-
-  function handleCancelPayment() {
-    setPaymentStatus("cancelled");
-    clearPayment();
   }
 
   return (
@@ -144,7 +140,7 @@ export function MessageChecker() {
                       variant="outline"
                       color="red"
                       size="lg"
-                      onClick={handleCancelPayment}
+                      onClick={cancel}
                     >
                       Cancel my held payment
                     </Button>
