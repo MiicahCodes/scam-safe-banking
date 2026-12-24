@@ -45,3 +45,7 @@ One branch per spec or piece of work:
 Names are lowercase with hyphens. Merge into `main` via a pull request using a normal merge (not squash), so the full commit history is preserved.
 
 Keep the AI log on the same branch as the work and commit them together.
+
+## Review fixes
+
+Review findings become tasks in the spec's `tasks.md`, under a "Review fixes" section, before they are fixed. Each task gets its own commit, with the task ID in the commit message.
