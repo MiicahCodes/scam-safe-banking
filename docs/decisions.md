@@ -104,3 +104,45 @@
 **Alternatives:** Shell command hook — tried first; cannot access the prompt text so cannot log it.
 
 ---
+
+**Date:** 2026-12-24
+**Decision:** When Margaret answers yes to "Did someone contact you first?", offer to check that message inline within the Safe send flow.
+**Reason:** This is the most natural moment to use Check a message — the question surfaces the exact scenario the feature is designed for. Keeping her in the payment flow reduces friction and makes the connection between the two features obvious.
+**Alternatives:** Separate entry point only — requires the customer to navigate away and remember to come back; likely too much friction.
+
+---
+
+**Date:** 2026-12-24
+**Decision:** If a message check during Safe send finds the message looks like a scam (no reference code, unrecognised code, or flagged URL), keep the payment on hold regardless of the customer's other answers.
+**Reason:** Scammers coach victims on what to say, so a clean set of yes/no answers is not enough to release a payment when the message itself is suspicious. A valid reference code cannot be faked; it is a stronger signal than self-reported answers.
+**Alternatives:** Treat message check as advisory only and let other answers determine the outcome — weaker protection; undermines the purpose of the reference code log.
+
+---
+
+**Date:** 2026-12-24
+**Decision:** If Check a message results look like a scam, show a call-the-bank option and a cancel-held-payment button on the results screen.
+**Reason:** The customer may have arrived at Check a message from Safe send mid-flow, or independently after already being targeted. Either way, the moment she discovers a message is suspicious is exactly when she needs to act on a held payment — not navigate back through the app to find it.
+**Alternatives:** Require navigation back to the payment flow — creates unnecessary steps at a high-stress moment.
+
+---
+
+**Date:** 2026-12-24
+**Decision:** Defer "remember checked messages to auto-hold later payments" to "with more time".
+**Reason:** Useful in production but adds significant complexity (persistent message store, matching logic against future payments). Not needed to demonstrate the core protection story.
+**Alternatives:** Build now — out of scope for the prototype timeline.
+
+---
+
+**Date:** 2026-12-24
+**Decision:** "Suspicious message" is defined as: no reference code present, a reference code not in Harborlight's sent-message log, or a URL flagged as dangerous by Safe Browsing. An unflagged URL or a phone number in the FTC database alone does not count as suspicious.
+**Reason:** Unflagged URLs and FTC phone numbers are weak signals reported for context — treating them as holds would cause too many false positives. The reference-code log and Safe Browsing flags are stronger, more objective signals.
+**Alternatives:** Treat any URL or phone number finding as suspicious — too noisy; would hold payments on common legitimate messages that happen to contain a link.
+
+---
+
+**Date:** 2026-12-24
+**Decision:** If Margaret chooses "release anyway" after a suspicious message check, show one confirmation screen first stating that Harborlight has no record of sending that message, before the payment goes through.
+**Reason:** The customer always has the final say, but this is the highest-risk moment in the flow — she is overriding a strong signal. One confirmation gives her a last chance to reconsider without blocking her. It also makes the override a deliberate act rather than an accidental tap.
+**Alternatives:** No confirmation — simpler but loses the last-moment pause at the highest-risk point. Multiple confirmations — excessive friction; one is enough.
+
+---
