@@ -146,3 +146,10 @@
 **Alternatives:** No confirmation — simpler but loses the last-moment pause at the highest-risk point. Multiple confirmations — excessive friction; one is enough.
 
 ---
+
+**Date:** 2026-12-24
+**Decision:** Use `@tabler/icons-react` for UI icons.
+**Reason:** Mantine's documentation recommends Tabler Icons as the companion icon set; they're the most commonly used icons with Mantine and cover all the icons needed (check, warning triangle, X). The alternative (Heroicons or custom SVGs) would require more setup with no benefit.
+**Alternatives:** Heroicons, Lucide, inline SVGs.
+
+---
