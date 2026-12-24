@@ -128,6 +128,27 @@ Findings from the prototype review. Each fix has a test step and a code step. Th
 - [ ] 8.17 Code: darker grey for secondary text, a darker red for errors, and badge colors that pass 4.5:1
   _Requirements: UP-02_
 
+### 9. Refactor
+
+Move repeated code into shared places so pages only read state and arrange components. These tasks must not change anything on screen, so the existing tests stay green after each one. A refactor keeps behavior, so its tests describe what already works and cannot fail first (see `testing.md`); for a new component, the render test is written before the component and run once to see it fail on the missing module. Any new component gets a render test. Each task gets its own commit. Do these after the review fixes in section 8.
+
+- [ ] 9.1 Move `formatCents` into `src/lib/format.ts` with unit tests, and use it in every page that formats money (dashboard, held, sent)
+  _Requirements: UP-24, UP-15, UP-18b_
+- [ ] 9.2 Put the bank phone number in one shared constant in `src/lib/bank.ts` and use it in the held, confirm-release, and check screens
+  _Requirements: UP-15, UP-18, UP-21_
+- [ ] 9.3 Create a `useRequirePayment` hook in `src/lib` that redirects to `/send` when no payment is in progress and returns the payment; use it in the questions, held, and confirm-release pages
+  _Requirements: UP-08c_
+- [ ] 9.4 Create `src/components/CallUsCard.tsx` with a render test and use it on the held, confirm-release, and check screens
+  _Requirements: UP-15, UP-18, UP-21_
+- [ ] 9.5 Create `src/components/ResultScreen.tsx` with a render test and use it for the Payment sent and Payment cancelled screens
+  _Requirements: UP-17, UP-18a, UP-18b_
+- [ ] 9.6 Create `src/components/YesNoQuestion.tsx` with a render test and use it for the four scam questions
+  _Requirements: UP-09, UP-12_
+- [ ] 9.7 Move the remaining handlers out of the pages (release, cancel, send money submit, continue after the questions) into hooks in `src/lib`, so each page only reads state and arranges components
+  _Requirements: UP-06, UP-16, UP-17, UP-26_
+- [ ] 9.8 Update `.kiro/steering/structure.md` to say what goes in `app`, `components`, `lib`, `types`, `server`, and `test`, and update the file layout in `design.md`
+  _Requirements: UP-26_
+
 ## Notes
 
 Done means `npm run build`, `npm run lint`, and `npm test` all pass. A reviewer can click through:
@@ -166,7 +187,15 @@ Done means `npm run build`, `npm run lint`, and `npm test` all pass. A reviewer 
     { "id": 20, "tasks": ["8.15"] },
     { "id": 21, "tasks": ["8.16"] },
     { "id": 22, "tasks": ["8.17"] },
-    { "id": 23, "tasks": ["7.1"] }
+    { "id": 23, "tasks": ["9.1"] },
+    { "id": 24, "tasks": ["9.2"] },
+    { "id": 25, "tasks": ["9.3"] },
+    { "id": 26, "tasks": ["9.4"] },
+    { "id": 27, "tasks": ["9.5"] },
+    { "id": 28, "tasks": ["9.6"] },
+    { "id": 29, "tasks": ["9.7"] },
+    { "id": 30, "tasks": ["9.8"] },
+    { "id": 31, "tasks": ["7.1"] }
   ]
 }
 ```
