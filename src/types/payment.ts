@@ -13,6 +13,14 @@ export type PaymentStatus = "none" | "held" | "sent" | "cancelled";
 
 export type HoldReason = "questions" | "suspicious-message" | null;
 
+/** One scam question's answer. `null` means not answered yet. */
+export type Answer = "yes" | "no" | null;
+
+export interface HoldDecision {
+  outcome: "hold" | "proceed";
+  reason: HoldReason;
+}
+
 /** Why the pause rule paused a payment. Copy for these lives in the UI, not here. */
 export type PauseReason =
   | { kind: "new-payee-large-amount" }

@@ -10,11 +10,18 @@ import type { CurrentPayment } from "../types/payment";
  * Pass a payment to start with one in progress, as if the Send money form had run.
  */
 export function renderScreen(screen: ReactElement, payment: CurrentPayment | null = null) {
-  return render(
+  const wrap = (ui: ReactElement) => (
     <MantineProvider theme={theme}>
-      <PrototypeProvider initialPayment={payment}>{screen}</PrototypeProvider>
-    </MantineProvider>,
+      <PrototypeProvider initialPayment={payment}>{ui}</PrototypeProvider>
+    </MantineProvider>
   );
+  const result = render(wrap(screen));
+
+  return {
+    ...result,
+    /** Swaps the screen while keeping the same shared state, like moving between pages. */
+    showScreen: (next: ReactElement) => result.rerender(wrap(next)),
+  };
 }
 
 export const NEW_PAYEE_PAYMENT: CurrentPayment = {

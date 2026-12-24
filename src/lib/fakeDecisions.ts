@@ -8,7 +8,13 @@
 // behaviour, change the fake data in src/lib/prototypeData.ts instead.
 
 import { SENT_MESSAGES, SEEDED_BAD_URL } from "./prototypeData";
-import type { CurrentPayment, PauseDecision, PauseReason } from "../types/payment";
+import type {
+  Answer,
+  CurrentPayment,
+  HoldDecision,
+  PauseDecision,
+  PauseReason,
+} from "../types/payment";
 import type { LinkVerdict, MessageCheckResult } from "../types/messageCheck";
 
 /** Scam keywords that trigger a pause when found in the payment memo. */
@@ -75,4 +81,18 @@ export function fakeMessageCheck(code: string, body: string): MessageCheckResult
  */
 export function isSuspiciousResult(result: MessageCheckResult): boolean {
   return result.codeVerdict !== "sent" || result.linkVerdict === "flagged";
+}
+
+/**
+ * Fake hold decision, made after the scam questions.
+ * Holds when a message check was suspicious (even if every answer is no), or when any answer is yes.
+ */
+export function fakeHoldDecision(
+  answers: Answer[],
+  messageCheck: MessageCheckResult | null,
+): HoldDecision {
+  // STUB for the failing-test commit: the arguments are not used until the code step.
+  void answers;
+  void messageCheck;
+  return { outcome: "proceed", reason: null };
 }
