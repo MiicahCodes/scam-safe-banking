@@ -113,7 +113,7 @@ Findings from the prototype review. Each fix has a test step and a code step. Th
   _Requirements: UP-12, UP-13, UP-14_
 - [x] 8.10 Code: create `src/components/MessageChecker.tsx` (reference code, message box, "Check this message" button, inline result); show it under Q1 when the answer is Yes; keep the answers and check result in shared state; move the hold decision into `fakeDecisions.ts`; use `MessageChecker` on `/check` too
   _Requirements: UP-12, UP-13, UP-14_
-- [ ] 8.11 Test: the Dashboard shows a "Check a message" card below the balance card with the line "Got a message that says it's from us? Check it here." and a "Check a message" button with no arrow that links to `/check`; confirm it fails and commit
+- [x] 8.11 Test: the Dashboard shows a "Check a message" card below the balance card with the line "Got a message that says it's from us? Check it here." and a "Check a message" button with no arrow that links to `/check`; confirm it fails and commit
   _Requirements: UP-04_
 - [ ] 8.12 Code: replace the "← Check a message" link with the card
   _Requirements: UP-04_
