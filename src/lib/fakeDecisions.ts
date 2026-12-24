@@ -42,12 +42,13 @@ export function fakePauseRule(payment: PauseRuleInput): "pause" | "pass" {
 export function fakeMessageCheck(code: string, body: string): MessageCheckResult {
   const linkVerdict: LinkVerdict = body.includes(SEEDED_BAD_URL) ? "flagged" : "not-flagged";
 
-  const trimmed = code.trim();
-  if (!trimmed) {
+  // People type codes by hand from a message, so ignore spaces and letter case.
+  const normalized = code.trim().toUpperCase();
+  if (!normalized) {
     return { codeVerdict: "no-code", linkVerdict };
   }
 
-  const match = SENT_MESSAGES.find((m) => m.code === trimmed);
+  const match = SENT_MESSAGES.find((m) => m.code === normalized);
   if (!match) {
     return { codeVerdict: "no-record", linkVerdict };
   }
