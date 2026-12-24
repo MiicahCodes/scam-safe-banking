@@ -43,7 +43,14 @@ No free-text note field — yes/no only keeps the interaction simple and focused
 
 If Margaret answers yes to "Did someone contact you first?", she is offered the option to check that message right there, without leaving the payment flow. This is the most natural moment to use Check a message — the question surfaces the exact scenario it is designed for.
 
-If Margaret checks the message and it looks like a scam (no reference code present, a code that is not in Harborlight's sent-message log, or a URL flagged by Safe Browsing), the payment is kept on hold regardless of her other answers. Scammers coach people on what to say, but they cannot fake a valid reference code from Harborlight's log. A clean set of answers is not enough to release the payment when the message itself is suspicious.
+If Margaret checks the message and it is suspicious, the payment is kept on hold regardless of her other answers. Scammers coach people on what to say, but they cannot fake a valid reference code from Harborlight's log. A clean set of answers is not enough to release the payment when the message itself is suspicious.
+
+**What counts as a suspicious message:**
+- No reference code present in the message.
+- A reference code is present but is not in Harborlight's sent-message log.
+- A URL in the message is flagged as dangerous by Safe Browsing.
+
+An unflagged URL or a phone number found in the FTC database does not on its own count as suspicious — these signals are reported but do not trigger a hold.
 
 **Outcomes:**
 
@@ -51,11 +58,11 @@ If Margaret checks the message and it looks like a scam (no reference code prese
 |---|---|
 | No warning signs in questions | Payment proceeds |
 | One or more warning signs in questions | Payment held |
-| Message checked and looks like a scam | Payment kept on hold regardless of other answers |
+| Message checked and is suspicious | Payment kept on hold regardless of other answers |
 
 Held payments stay held until the customer acts. No automatic expiry in the prototype. Options: release anyway, cancel, or call the bank.
 
-The customer always has the final say. We never silently block a payment.
+The customer always has the final say. If she chooses "release anyway" after a suspicious message check, she is shown one confirmation screen first — stating that Harborlight has no record of sending that message — before the payment goes through. This is not a block; it is a last moment to reconsider.
 
 **How we would measure success in a real bank:**
 - Rate of held payments that are subsequently cancelled (genuine scam catches).

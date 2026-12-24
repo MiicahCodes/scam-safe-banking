@@ -25,14 +25,16 @@ Pauses risky payments and asks Margaret plain-language yes/no scam questions bef
 
 **Questions:** 3–5 plain-language yes/no questions (contacted first, urgency, secrecy, gift cards/crypto). No free-text note field.
 
-**Linking to Check a message:** if Margaret answers yes to "Did someone contact you first?", she is offered the option to check that message inline, without leaving the payment flow. If the message check finds the message looks like a scam (no reference code, unrecognised code, or flagged URL), the payment is kept on hold regardless of her other answers. Scammers coach people on what to say, but cannot fake a valid reference code.
+**Linking to Check a message:** if Margaret answers yes to "Did someone contact you first?", she is offered the option to check that message inline, without leaving the payment flow. If the message is suspicious, the payment is kept on hold regardless of her other answers. Scammers coach people on what to say, but cannot fake a valid reference code.
+
+**What counts as suspicious:** no reference code present, a code not in Harborlight's sent-message log, or a URL flagged as dangerous by Safe Browsing. An unflagged URL or a phone number in the FTC database alone does not count.
 
 **Outcomes:**
 - No warning signs → payment proceeds.
 - One or more warning signs → payment held.
-- Message checked and looks like a scam → payment kept on hold regardless of other answers.
+- Message checked and suspicious → payment kept on hold regardless of other answers.
 
-Options on a held payment: release anyway, cancel, call the bank. The customer always has the final say.
+Options on a held payment: release anyway, cancel, call the bank. The customer always has the final say. If she releases anyway after a suspicious message check, she sees one confirmation first — stating that Harborlight has no record of sending that message — before the payment goes through.
 
 ## Feature 2 — Check a message (secondary — cut if time runs short)
 
