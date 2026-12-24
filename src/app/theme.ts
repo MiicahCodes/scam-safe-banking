@@ -101,6 +101,14 @@ export const theme = createTheme({
         root: { fontSize: "var(--mantine-font-size-md)" },
       },
     },
+    // The back links are the only way out of a screen, so give them a 44px tap target.
+    Anchor: {
+      defaultProps: {
+        mih: rem(44),
+        display: "inline-flex",
+        style: { alignItems: "center" },
+      },
+    },
     // Mantine sets alert titles and text to 16px; body text must be 18px or larger (UP-01).
     Alert: {
       styles: {

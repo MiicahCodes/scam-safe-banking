@@ -163,7 +163,7 @@ Found in the 7.1 pass. Each fix has a test step and a code step, committed separ
   _Requirements: UP-01_
 - [x] 10.5 Test: the "Back to account" links on Send money and Check a message are at least 44px tall; confirm it fails and commit
   _Requirements: UP-01, UP-05_
-- [ ] 10.6 Code: give back links a 44px minimum height
+- [x] 10.6 Code: give back links a 44px minimum height
   _Requirements: UP-01, UP-05_
 - [ ] 10.7 Test: each Yes/No group is named by its question text for screen readers; confirm it fails and commit
   _Requirements: UP-09_
