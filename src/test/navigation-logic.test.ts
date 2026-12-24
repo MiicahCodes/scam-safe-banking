@@ -93,7 +93,7 @@ describe("Guard condition (UP-08c)", () => {
   });
 
   it("active payment present → should not redirect", () => {
-    const currentPayment = { payee: "Dr Patel", amountCents: 50_000, memo: "", isNewPayee: true };
+    const currentPayment = { payee: "Dr. Patel", amountCents: 50_000, memo: "", isNewPayee: true };
     const shouldRedirect = currentPayment === null;
     expect(shouldRedirect).toBe(false);
   });

@@ -16,7 +16,7 @@ const harborNavy: MantineColorsTuple = [
 ];
 
 // Ten-shade ramp for harbor-amber (#E8A838).
-// Amber is used as a background/border colour only — not as text on white (#E8A838 fails WCAG AA).
+// Amber is used as a background/border color only — not as text on white (#E8A838 fails WCAG AA).
 // Always use dark text (navy or black) on top of an amber surface.
 const harborAmber: MantineColorsTuple = [
   "#fdf4e3", // 0

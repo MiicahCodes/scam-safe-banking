@@ -95,7 +95,7 @@ Findings from the prototype review. Each task gets its own commit.
 
 - [x] 8.1 Add shared types in `src/types` (`payment.ts`, `messageCheck.ts`) and use them in `src/lib`, the pages, and the tests in place of the duplicated interfaces; split the message check result into `codeVerdict` and `linkVerdict` so a flagged link no longer overwrites the code verdict in state
   _Requirements: UP-19, UP-26_
-- [ ] 8.2 Use US wording and dates in fake data, screens, and tests ("November 1, 2026", "Dec 10, 2026", "Dr. Patel", "automatic payment" instead of "direct debit")
+- [x] 8.2 Use US wording and dates in fake data, screens, and tests ("November 1, 2026", "Dec 10, 2026", "Dr. Patel", "automatic payment" instead of "direct debit")
   _Requirements: UP-24, UP-25_
 - [ ] 8.3 Trim and upper-case the reference code before the lookup in `fakeMessageCheck`; add tests for " hbl-2026-0892 "
   _Requirements: UP-19, UP-25_

@@ -26,15 +26,15 @@ export const AVAILABLE_BALANCE_CENTS = 1_245_000;
 /** Payees Margaret has paid before. "Someone new" is handled in the UI, not here. */
 export const KNOWN_PAYEES: KnownPayee[] = [
   { id: "water-board", name: "Water Board" },
-  { id: "dr-patel", name: "Dr Patel" },
+  { id: "dr-patel", name: "Dr. Patel" },
   { id: "corner-deli", name: "Corner Deli" },
 ];
 
 /** Three recent payments shown on the Dashboard (UP-24). All in 2026. */
 export const RECENT_PAYMENTS: RecentPayment[] = [
-  { payee: "Water Board", date: "10 Dec 2026", amountCents: 8_900 },
-  { payee: "Dr Patel", date: "5 Dec 2026", amountCents: 15_000 },
-  { payee: "Corner Deli", date: "1 Dec 2026", amountCents: 2_350 },
+  { payee: "Water Board", date: "Dec 10, 2026", amountCents: 8_900 },
+  { payee: "Dr. Patel", date: "Dec 5, 2026", amountCents: 15_000 },
+  { payee: "Corner Deli", date: "Dec 1, 2026", amountCents: 2_350 },
 ];
 
 /**
@@ -47,12 +47,12 @@ export const SENT_MESSAGES: SentMessage[] = [
   {
     code: "HBL-2026-0892",
     subject: "Your statement is ready",
-    date: "1 November 2026",
+    date: "November 1, 2026",
   },
   {
     code: "HBL-2026-0901",
-    subject: "Your direct debit was processed",
-    date: "15 November 2026",
+    subject: "Your automatic payment was processed",
+    date: "November 15, 2026",
   },
 ];
 
