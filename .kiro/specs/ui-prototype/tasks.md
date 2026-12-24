@@ -237,7 +237,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
 
 Found by running `#code-review` on `src/lib/prototypeState.tsx` and the code that uses it. Each fix has a test step and a code step, committed separately (see `testing.md`).
 
-Shared state group. Tasks 12.1, 12.2, 12.3, 11.3, 11.4, 11.11, 11.12, 11.15, and 11.16 all change the shared state, so they are done together, in this order, after the other tasks in sections 10 and 11. First 12.1, so the reset tests protect the refactor. Then 11.15 and 11.16, so a finished payment is no longer in progress. Then 11.3 and 11.4, so the cancel button goes to `/cancelled` (11.3 is the test step for 11.4). Then 11.11 and 11.12, so answers are keyed by question id (11.11 is the test step for 11.12). Last 12.2 and 12.3, to replace the raw setters with actions. Tasks 11.20 and 11.21 also use the cancel action, so they come after this group. Run all tests after every commit in the group.
+Shared state group. Tasks 12.1, 12.2, 12.3, 12.4, 12.5, 11.3, 11.4, 11.11, 11.12, 11.15, and 11.16 all change the shared state, so they are done together, in this order, after the other tasks in sections 10 and 11. First 12.1, so the reset tests protect the refactor. Then 12.4 and 12.5, so leaving a screen does not trigger a second redirect (this changes the same guard that 11.15 and 11.16 build on). Then 11.15 and 11.16, so a finished payment is no longer in progress. Then 11.3 and 11.4, so the cancel button goes to `/cancelled` (11.3 is the test step for 11.4). Then 11.11 and 11.12, so answers are keyed by question id (11.11 is the test step for 11.12). Last 12.2 and 12.3, to replace the raw setters with actions. Tasks 11.20 and 11.21 also use the cancel action, so they come after this group. Run all tests after every commit in the group.
 
 - [x] 12.1 Test: a probe component shows that `startPayment` and `clearPayment` reset the payment, status, hold reason, answers, and check result, and that a second payment starts with no old answers or check result. These describe behavior that already works, so they cannot fail first; show each can fail by removing a reset, then restore it and commit
   _Requirements: UP-12, UP-17_
@@ -245,6 +245,10 @@ Shared state group. Tasks 12.1, 12.2, 12.3, 11.3, 11.4, 11.11, 11.12, 11.15, and
   _Requirements: UP-16, UP-17_
 - [ ] 12.3 Code: replace the raw `setCurrentPayment`, `setPaymentStatus`, and `setHoldReason` on the context with actions (`holdPayment(reason)`, `finishPayment()`, `startPayment`, `clearPayment`); build `startPayment` from `clearPayment`; drop status values that nothing reads
   _Requirements: UP-16, UP-17_
+- [ ] 12.4 Test: after "Cancel payment" on the held and confirm-release screens, the only navigation is to `/cancelled`; the guard must not also send the user to `/send`. Also after "Release anyway", "Send the payment anyway", and Continue with all answers No. Found while writing 11.15: today `push("/cancelled")` is followed by `replace("/send")`, so the customer most likely ends up on `/send`; confirm it fails and commit
+  _Requirements: UP-17, UP-18, UP-08c_
+- [ ] 12.5 Code: make `useRequirePayment` check for a payment only when the screen opens, not every time the state changes, so clearing the payment while leaving a screen does not trigger a second redirect
+  _Requirements: UP-17, UP-18, UP-08c_
 
 ## Notes
 
@@ -320,16 +324,18 @@ Done means `npm run build`, `npm run lint`, and `npm test` all pass. A reviewer 
     { "id": 56, "tasks": ["11.19"] },
     { "id": 57, "tasks": ["11.22"] },
     { "id": 58, "tasks": ["12.1"] },
-    { "id": 59, "tasks": ["11.15"] },
-    { "id": 60, "tasks": ["11.16"] },
-    { "id": 61, "tasks": ["11.3"] },
-    { "id": 62, "tasks": ["11.4"] },
-    { "id": 63, "tasks": ["11.11"] },
-    { "id": 64, "tasks": ["11.12"] },
-    { "id": 65, "tasks": ["12.2"] },
-    { "id": 66, "tasks": ["12.3"] },
-    { "id": 67, "tasks": ["11.20"] },
-    { "id": 68, "tasks": ["11.21"] }
+    { "id": 59, "tasks": ["12.4"] },
+    { "id": 60, "tasks": ["12.5"] },
+    { "id": 61, "tasks": ["11.15"] },
+    { "id": 62, "tasks": ["11.16"] },
+    { "id": 63, "tasks": ["11.3"] },
+    { "id": 64, "tasks": ["11.4"] },
+    { "id": 65, "tasks": ["11.11"] },
+    { "id": 66, "tasks": ["11.12"] },
+    { "id": 67, "tasks": ["12.2"] },
+    { "id": 68, "tasks": ["12.3"] },
+    { "id": 69, "tasks": ["11.20"] },
+    { "id": 70, "tasks": ["11.21"] }
   ]
 }
 ```
