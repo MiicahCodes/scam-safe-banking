@@ -138,7 +138,7 @@ Move repeated code into shared places so pages only read state and arrange compo
   _Requirements: UP-15, UP-18, UP-21_
 - [x] 9.3 Create a `useRequirePayment` hook in `src/lib` that redirects to `/send` when no payment is in progress and returns the payment; use it in the questions, held, and confirm-release pages
   _Requirements: UP-08c_
-- [ ] 9.4 Create `src/components/CallUsCard.tsx` with a render test and use it on the held, confirm-release, and check screens
+- [x] 9.4 Create `src/components/CallUsCard.tsx` with a render test and use it on the held, confirm-release, and check screens
   _Requirements: UP-15, UP-18, UP-21_
 - [ ] 9.5 Create `src/components/ResultScreen.tsx` with a render test and use it for the Payment sent and Payment cancelled screens
   _Requirements: UP-17, UP-18a, UP-18b_

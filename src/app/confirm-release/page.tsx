@@ -7,13 +7,12 @@ import {
   Paper,
   Stack,
   Text,
-  Title,
 } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { usePrototype } from "../../lib/prototypeState";
 import { useRequirePayment } from "../../lib/useRequirePayment";
-import { BANK_PHONE_NUMBER } from "../../lib/bank";
+import { CallUsCard } from "../../components/CallUsCard";
 
 export default function ConfirmReleasePage() {
   const router = useRouter();
@@ -65,15 +64,7 @@ export default function ConfirmReleasePage() {
           <Button variant="outline" color="red" size="lg" fullWidth onClick={handleCancel}>
             Cancel payment
           </Button>
-          <Paper p="md" withBorder>
-            <Stack gap="xs">
-              <Title order={3} size="md">Call us first</Title>
-              <Text size="lg" fw={700}>{BANK_PHONE_NUMBER}</Text>
-              <Text size="md" c="dimmed">
-                Or use the number on the back of your card.
-              </Text>
-            </Stack>
-          </Paper>
+          <CallUsCard title="Call us first" />
         </Stack>
       </Stack>
     </Container>

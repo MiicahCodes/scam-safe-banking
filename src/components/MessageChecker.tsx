@@ -17,6 +17,7 @@ import {
 } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { BADGE_COLORS } from "../lib/colors";
+import { CallUsCard } from "./CallUsCard";
 import { fakeMessageCheck, isSuspiciousResult } from "../lib/fakeDecisions";
 import { usePrototype } from "../lib/prototypeState";
 import { BANK_PHONE_NUMBER } from "../lib/bank";
@@ -135,8 +136,7 @@ export function MessageChecker() {
                 }}
               >
                 <Stack gap="sm" mt="xs">
-                  <Text size="md" fw={700}>{BANK_PHONE_NUMBER}</Text>
-                  <Text size="md">Or use the number on the back of your card.</Text>
+                  <CallUsCard variant="plain" />
                   <Button variant="filled" size="lg" color="harbor-navy">
                     Call us
                   </Button>
