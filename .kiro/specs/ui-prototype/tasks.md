@@ -196,7 +196,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-17, UP-21_
 - [ ] 11.4 Code: use `cancel` from `usePaymentActions` in `MessageChecker` and remove its set-cancelled-then-clear handler, which changed nothing the user could see
   _Requirements: UP-17, UP-21_
-- [ ] 11.5 Test: the held and confirm-release screens say what was found. A real code with a flagged link names the link and does not say "no record"; no code names the missing code; a code with no record says "no record". Add an initial check result to the test helper so the screens can start from each case; confirm it fails and commit
+- [x] 11.5 Test: the held and confirm-release screens say what was found. A real code with a flagged link names the link and does not say "no record"; no code names the missing code; a code with no record says "no record". Add an initial check result to the test helper so the screens can start from each case; confirm it fails and commit
   _Requirements: UP-16, UP-18_
 - [ ] 11.6 Code: pick the held and confirm-release text from the stored check result; update UP-16, UP-18, and the matching line in `product.md` so "no record of sending that message" is only used when it is true
   _Requirements: UP-16, UP-18_

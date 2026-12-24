@@ -4,12 +4,15 @@ import { MantineProvider } from "@mantine/core";
 import { cssVariablesResolver, theme } from "../app/theme";
 import { PrototypeProvider } from "../lib/prototypeState";
 import type { CurrentPayment, HoldReason } from "../types/payment";
+import type { MessageCheckResult } from "../types/messageCheck";
 
 interface RenderOptions {
   /** Start with a payment in progress, as if the Send money form had run. */
   payment?: CurrentPayment | null;
   /** Start on a held payment, as if the scam questions had held it. */
   holdReason?: HoldReason;
+  /** Start with a message already checked, as if the check had run. */
+  messageCheckResult?: MessageCheckResult | null;
 }
 
 /**
@@ -22,6 +25,7 @@ export function renderScreen(screen: ReactElement, payment: CurrentPayment | nul
       <PrototypeProvider
         initialPayment={options.payment ?? payment}
         initialHoldReason={options.holdReason ?? null}
+        initialMessageCheckResult={options.messageCheckResult ?? null}
       >
         {ui}
       </PrototypeProvider>
