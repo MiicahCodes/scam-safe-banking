@@ -1,4 +1,4 @@
-import { createTheme, MantineColorsTuple } from "@mantine/core";
+import { createTheme, CSSVariablesResolver, MantineColorsTuple } from "@mantine/core";
 
 // Ten-shade ramp for harbor-navy (#1B3A5C).
 // Shade 6 is the base; shades 0–5 lighten toward white, 7–9 darken toward black.
@@ -30,6 +30,14 @@ const harborAmber: MantineColorsTuple = [
   "#a06c1d",
   "#7c4e10", // 9
 ];
+
+// Colors for text that Mantine styles through CSS variables ("dimmed" grey text).
+// STUB for the failing-test commit: these are Mantine's defaults, which fail 4.5:1 on white.
+export const cssVariablesResolver: CSSVariablesResolver = () => ({
+  variables: {},
+  light: { "--mantine-color-dimmed": "#868e96" },
+  dark: {},
+});
 
 export const theme = createTheme({
   primaryColor: "harbor-navy",
