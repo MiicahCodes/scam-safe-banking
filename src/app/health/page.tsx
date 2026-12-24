@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Container, Title, Badge, Text, Stack, Loader } from "@mantine/core";
+import { Container, Title, Badge, Group, Stack, Loader, Text } from "@mantine/core";
 import { io } from "next/cache";
 import { checkHealth } from "@/server/health";
 
@@ -10,10 +10,10 @@ async function HealthStatus() {
   const data = await checkHealth();
   const ok = data.status === "ok";
   return (
-    <Text>
-      Database:{" "}
+    <Group gap="xs">
+      <Text>Database:</Text>
       <Badge color={ok ? "green" : "red"}>{data.database}</Badge>
-    </Text>
+    </Group>
   );
 }
 
