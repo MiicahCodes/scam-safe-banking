@@ -4,11 +4,10 @@
     {
       "name": "Log prompt",
       "trigger": "UserPromptSubmit",
-      "timeout": 10,
-      "description": "Appends each user prompt to today's AI log file",
+      "description": "Logs each user prompt word for word to today's AI log before any other work",
       "action": {
-        "type": "command",
-        "command": "zsh .kiro/hooks/log-prompt.sh"
+        "type": "agent",
+        "prompt": "Before doing anything else, log my message above. Run `date +%F` and `date +%H:%M` to get the date and time; never guess them. Append this to the end of docs/ai-log/<date>.md (create the file and folder if missing):\n\n## <time>\n\n### Prompt\n\n<my message, copied exactly>\n\nCopy my message character for character: keep typos, wording, line breaks and formatting. Do not summarize, fix or shorten it, and do not include this logging instruction. Do not change anything else in the file. Then carry on with my message."
       }
     }
   ]
