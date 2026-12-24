@@ -146,7 +146,7 @@ Move repeated code into shared places so pages only read state and arrange compo
   _Requirements: UP-09, UP-12_
 - [x] 9.7 Move the remaining handlers out of the pages (release, cancel, send money submit, continue after the questions) into hooks in `src/lib`, so each page only reads state and arranges components
   _Requirements: UP-06, UP-16, UP-17, UP-26_
-- [ ] 9.8 Update `.kiro/steering/structure.md` to say what goes in `app`, `components`, `lib`, `types`, `server`, and `test`, and update the file layout in `design.md`
+- [x] 9.8 Update `.kiro/steering/structure.md` to say what goes in `app`, `components`, `lib`, `types`, `server`, and `test`, and update the file layout in `design.md`
   _Requirements: UP-26_
 
 ## Notes

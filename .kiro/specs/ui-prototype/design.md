@@ -522,28 +522,43 @@ Guards: `/questions`, `/held`, and `/confirm-release` check for an active paymen
 
 ## File layout
 
+Pages only read state and arrange components. Behavior lives in hooks in `src/lib`, and repeated markup lives in `src/components`. See `.kiro/steering/structure.md` for what goes in each folder.
+
 ```
 src/app/
   page.tsx                   # Dashboard
   send/page.tsx              # Send money
-  questions/page.tsx         # Scam questions (guard: redirect to /send if no payment)
-  held/page.tsx              # Payment held (guard: redirect to /send if no payment)
-  confirm-release/page.tsx   # Confirm release (guard: redirect to /send if no payment)
+  questions/page.tsx         # Scam questions
+  held/page.tsx              # Payment held
+  confirm-release/page.tsx   # Confirm release
   sent/page.tsx              # Payment sent
   cancelled/page.tsx         # Payment cancelled
   check/page.tsx             # Check a message
-  theme.ts                   # Harborlight Mantine theme
-  layout.tsx                 # AppShell wrapper (already exists)
+  theme.ts                   # Harborlight Mantine theme and CSS variable overrides
+  providers.tsx              # Client wrapper: MantineProvider and shared prototype state
+  layout.tsx                 # AppShell with the header
+
+src/components/
+  CallUsCard.tsx             # The bank number and the back-of-card note (held, confirm-release, check)
+  MessageChecker.tsx         # Reference code + message form and result (/check and /questions)
+  ResultScreen.tsx           # End-of-flow screen (sent, cancelled)
+  YesNoQuestion.tsx          # One scam question with Yes and No
 
 src/lib/
   prototypeData.ts           # Fake payees, sent-message log, recent payments
-  fakeDecisions.ts           # Temporary pause rule and message check fakes (placeholder for src/server/)
-  prototypeState.ts          # React context for shared payment/check state
+  fakeDecisions.ts           # Temporary pause rule, message check, and hold decision (placeholder for src/server/)
+  prototypeState.tsx         # React context for shared payment, answers, and check state
+  useRequirePayment.ts       # Redirects to /send when no payment is in progress
+  usePaymentActions.ts       # Release, send anyway, and cancel
+  useScamQuestions.ts        # Answers, pause reasons, and Continue
+  useSendMoneyForm.ts        # Send money form fields, errors, and submit
+  validatePayment.ts         # Payee and amount validation
+  pauseReasonText.ts         # Plain-language text for each pause reason
+  format.ts                  # formatCents
+  bank.ts                    # The bank phone number
+  colors.ts                  # Text and badge colors that pass 4.5:1
 
 src/types/
-  payment.ts                 # CurrentPayment, PauseReason, PauseDecision
+  payment.ts                 # CurrentPayment, PauseReason, PauseDecision, Answer, HoldDecision
   messageCheck.ts            # CodeVerdict, LinkVerdict, MessageCheckResult
-
-src/components/
-  MessageChecker.tsx         # Reference code + message form and result; used by /check and /questions
 ```
