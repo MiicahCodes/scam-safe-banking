@@ -6,7 +6,6 @@ import {
   Container,
   List,
   Paper,
-  SegmentedControl,
   Stack,
   Text,
   Title,
@@ -19,6 +18,7 @@ import { useRequirePayment } from "../../lib/useRequirePayment";
 import { fakeHoldDecision, fakePauseRule } from "../../lib/fakeDecisions";
 import { describePauseReason } from "../../lib/pauseReasonText";
 import { MessageChecker } from "../../components/MessageChecker";
+import { YesNoQuestion } from "../../components/YesNoQuestion";
 import type { Answer } from "../../types/payment";
 
 const QUESTIONS: { id: string; text: string }[] = [
@@ -89,17 +89,12 @@ export default function QuestionsPage() {
         <Paper p="lg" withBorder>
           <Stack gap="lg">
             {QUESTIONS.map((q, i) => (
-              <Stack key={q.id} gap="sm">
-                <Text size="md" fw={500}>{q.text}</Text>
-                <SegmentedControl
-                  value={answers[i] ?? ""}
-                  onChange={(v) => setAnswer(i, v as Answer)}
-                  data={[
-                    { value: "yes", label: "Yes" },
-                    { value: "no", label: "No" },
-                  ]}
-                />
-
+              <YesNoQuestion
+                key={q.id}
+                text={q.text}
+                value={answers[i]}
+                onChange={(value) => setAnswer(i, value)}
+              >
                 {/* Inline check: the user never leaves the payment. */}
                 {i === 0 && answers[0] === "yes" && (
                   <Stack gap="md">
@@ -116,7 +111,7 @@ export default function QuestionsPage() {
                     <MessageChecker />
                   </Stack>
                 )}
-              </Stack>
+              </YesNoQuestion>
             ))}
 
             {showError && (
