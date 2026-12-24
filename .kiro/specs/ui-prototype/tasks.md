@@ -140,7 +140,7 @@ Move repeated code into shared places so pages only read state and arrange compo
   _Requirements: UP-08c_
 - [x] 9.4 Create `src/components/CallUsCard.tsx` with a render test and use it on the held, confirm-release, and check screens
   _Requirements: UP-15, UP-18, UP-21_
-- [ ] 9.5 Create `src/components/ResultScreen.tsx` with a render test and use it for the Payment sent and Payment cancelled screens
+- [x] 9.5 Create `src/components/ResultScreen.tsx` with a render test and use it for the Payment sent and Payment cancelled screens
   _Requirements: UP-17, UP-18a, UP-18b_
 - [ ] 9.6 Create `src/components/YesNoQuestion.tsx` with a render test and use it for the four scam questions
   _Requirements: UP-09, UP-12_
