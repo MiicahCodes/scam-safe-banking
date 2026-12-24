@@ -1,4 +1,6 @@
 import { PrismaClient } from "@prisma/client";
+// Importing env validates DATABASE_URL at startup before the client is created.
+import "@/server/env";
 
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
 

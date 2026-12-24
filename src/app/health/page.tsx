@@ -1,8 +1,12 @@
 import { Suspense } from "react";
 import { Container, Title, Badge, Text, Stack, Loader } from "@mantine/core";
+import { io } from "next/cache";
 import { checkHealth } from "@/server/health";
 
 async function HealthStatus() {
+  // io() suspends during prerendering so the DB query only runs on request,
+  // not at build time.
+  await io();
   const data = await checkHealth();
   const ok = data.status === "ok";
   return (

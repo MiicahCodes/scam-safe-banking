@@ -50,7 +50,7 @@
 ---
 
 **Date:** 2026-12-23
-**Decision:** Use Prisma 5 instead of Prisma 8.
+**Decision:** ~~Use Prisma 5 instead of Prisma 8.~~ *(Superseded by Prisma 6 decision below.)*
 **Reason:** Node 26 breaks the Prisma 8 CLI; Prisma 5 is stable and fully compatible with the stack.
 **Alternatives:** Prisma 8 — latest but non-functional on the current Node version.
 
