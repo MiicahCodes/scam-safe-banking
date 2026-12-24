@@ -239,7 +239,7 @@ Found by running `#code-review` on `src/lib/prototypeState.tsx` and the code tha
 
 Shared state group. Tasks 12.1, 12.2, 12.3, 11.3, 11.4, 11.11, 11.12, 11.15, and 11.16 all change the shared state, so they are done together, in this order, after the other tasks in sections 10 and 11. First 12.1, so the reset tests protect the refactor. Then 11.15 and 11.16, so a finished payment is no longer in progress. Then 11.3 and 11.4, so the cancel button goes to `/cancelled` (11.3 is the test step for 11.4). Then 11.11 and 11.12, so answers are keyed by question id (11.11 is the test step for 11.12). Last 12.2 and 12.3, to replace the raw setters with actions. Tasks 11.20 and 11.21 also use the cancel action, so they come after this group. Run all tests after every commit in the group.
 
-- [ ] 12.1 Test: a probe component shows that `startPayment` and `clearPayment` reset the payment, status, hold reason, answers, and check result, and that a second payment starts with no old answers or check result. These describe behavior that already works, so they cannot fail first; show each can fail by removing a reset, then restore it and commit
+- [x] 12.1 Test: a probe component shows that `startPayment` and `clearPayment` reset the payment, status, hold reason, answers, and check result, and that a second payment starts with no old answers or check result. These describe behavior that already works, so they cannot fail first; show each can fail by removing a reset, then restore it and commit
   _Requirements: UP-12, UP-17_
 - [ ] 12.2 Test: after "Release anyway" or "Send the payment anyway" the hold reason is cleared, and a held payment always has its status and hold reason set together; confirm it fails and commit
   _Requirements: UP-16, UP-17_
