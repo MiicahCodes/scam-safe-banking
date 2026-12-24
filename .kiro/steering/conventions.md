@@ -28,3 +28,20 @@ fix(api): handle missing transaction id
 docs(steering): add commit message conventions
 refactor(check-message): extract pattern matcher
 ```
+
+## Branches
+
+`main` is always working and is what reviewers see. Never commit broken work directly to it.
+
+One branch per spec or piece of work:
+
+| Prefix | Use | Example |
+|---|---|---|
+| `feat/<spec>` | a spec's worth of feature work | `feat/safe-send` |
+| `fix/<short-name>` | bug fixes | `fix/risk-score-null` |
+| `chore/<short-name>` | setup, tooling, config | `chore/logging-hooks` |
+| `docs/<short-name>` | documentation only | `docs/adr-auth` |
+
+Names are lowercase with hyphens. Merge into `main` via a pull request using a normal merge (not squash), so the full commit history is preserved.
+
+Keep the AI log on the same branch as the work and commit them together.
