@@ -136,7 +136,7 @@ Move repeated code into shared places so pages only read state and arrange compo
   _Requirements: UP-24, UP-15, UP-18b_
 - [x] 9.2 Put the bank phone number in one shared constant in `src/lib/bank.ts` and use it in the held, confirm-release, and check screens
   _Requirements: UP-15, UP-18, UP-21_
-- [ ] 9.3 Create a `useRequirePayment` hook in `src/lib` that redirects to `/send` when no payment is in progress and returns the payment; use it in the questions, held, and confirm-release pages
+- [x] 9.3 Create a `useRequirePayment` hook in `src/lib` that redirects to `/send` when no payment is in progress and returns the payment; use it in the questions, held, and confirm-release pages
   _Requirements: UP-08c_
 - [ ] 9.4 Create `src/components/CallUsCard.tsx` with a render test and use it on the held, confirm-release, and check screens
   _Requirements: UP-15, UP-18, UP-21_

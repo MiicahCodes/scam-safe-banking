@@ -10,27 +10,21 @@ import {
   Title,
 } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { usePrototype } from "../../lib/prototypeState";
+import { useRequirePayment } from "../../lib/useRequirePayment";
 import { formatCents } from "../../lib/format";
 import { BANK_PHONE_NUMBER } from "../../lib/bank";
 
 export default function HeldPage() {
   const router = useRouter();
   const {
-    currentPayment,
     holdReason,
     setPaymentStatus,
     clearPayment,
   } = usePrototype();
 
-  // Guard — redirect to /send if no active payment.
-  useEffect(() => {
-    if (!currentPayment) {
-      router.replace("/send");
-    }
-  }, [currentPayment, router]);
+  const currentPayment = useRequirePayment();
 
   if (!currentPayment) return null;
 

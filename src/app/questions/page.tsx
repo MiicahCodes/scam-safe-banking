@@ -12,9 +12,10 @@ import {
   Title,
 } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePrototype } from "../../lib/prototypeState";
+import { useRequirePayment } from "../../lib/useRequirePayment";
 import { fakeHoldDecision, fakePauseRule } from "../../lib/fakeDecisions";
 import { describePauseReason } from "../../lib/pauseReasonText";
 import { MessageChecker } from "../../components/MessageChecker";
@@ -30,7 +31,6 @@ const QUESTIONS: { id: string; text: string }[] = [
 export default function QuestionsPage() {
   const router = useRouter();
   const {
-    currentPayment,
     answers,
     setAnswers,
     messageCheckResult,
@@ -40,12 +40,7 @@ export default function QuestionsPage() {
 
   const [showError, setShowError] = useState(false);
 
-  // Guard — redirect to /send if no active payment.
-  useEffect(() => {
-    if (!currentPayment) {
-      router.replace("/send");
-    }
-  }, [currentPayment, router]);
+  const currentPayment = useRequirePayment();
 
   if (!currentPayment) return null;
 
