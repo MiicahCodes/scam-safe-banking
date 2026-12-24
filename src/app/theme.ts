@@ -5,7 +5,12 @@ import {
   MantineColorsTuple,
   rem,
 } from "@mantine/core";
-import { ERROR_RED, ON_AMBER_COLOR, SECONDARY_TEXT_COLOR } from "../lib/colors";
+import {
+  ERROR_RED,
+  ON_AMBER_COLOR,
+  PLACEHOLDER_TEXT_COLOR,
+  SECONDARY_TEXT_COLOR,
+} from "../lib/colors";
 
 // Ten-shade ramp for harbor-navy (#1B3A5C).
 // Shade 6 is the base; shades 0–5 lighten toward white, 7–9 darken toward black.
@@ -41,7 +46,10 @@ const harborAmber: MantineColorsTuple = [
 // Mantine's default dimmed grey (#868e96) is only 3.3:1 on white, so use a darker one.
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
-  light: { "--mantine-color-dimmed": SECONDARY_TEXT_COLOR },
+  light: {
+    "--mantine-color-dimmed": SECONDARY_TEXT_COLOR,
+    "--mantine-color-placeholder": PLACEHOLDER_TEXT_COLOR,
+  },
   dark: {},
 });
 

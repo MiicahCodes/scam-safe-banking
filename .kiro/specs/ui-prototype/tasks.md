@@ -173,7 +173,7 @@ Found in the 7.1 pass. Each fix has a test step and a code step, committed separ
   _Requirements: UP-02_
 - [x] 10.10 Code: use a dark icon color in amber alerts
   _Requirements: UP-02_
-- [ ] 10.11 Test: placeholder text passes 4.5:1 on white; confirm it fails and commit
+- [x] 10.11 Test: placeholder text passes 4.5:1 on white; confirm it fails and commit
   _Requirements: UP-02_
 - [ ] 10.12 Code: set a darker placeholder color in the theme
   _Requirements: UP-02_

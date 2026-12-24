@@ -28,6 +28,15 @@ describe("Contrast — colors set in the theme", () => {
     expect(ratio, ratioText(`dimmed ${dimmed}`, ratio)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
   });
 
+  it("UP-02: placeholder text passes 4.5:1 on white", () => {
+    const placeholder = cssVariablesResolver(effectiveTheme).light["--mantine-color-placeholder"];
+    const ratio = contrastRatio(placeholder, WHITE);
+
+    expect(ratio, ratioText(`placeholder ${placeholder}`, ratio)).toBeGreaterThanOrEqual(
+      AA_NORMAL_TEXT,
+    );
+  });
+
   it("UP-02: error and red button text (red shade 6) passes 4.5:1 on white", () => {
     const red = effectiveTheme.colors.red[6];
     const ratio = contrastRatio(red, WHITE);
