@@ -4,3 +4,9 @@ const USD = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" 
 export function formatCents(cents: number): string {
   return USD.format(cents / 100);
 }
+
+/** Formats integer cents as whole US dollars, for example 50000 becomes "$500". */
+export function formatWholeDollars(cents: number): string {
+  // STUB for the failing-test commit: still shows cents.
+  return formatCents(cents);
+}

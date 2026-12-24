@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatCents } from "../lib/format";
+import { formatCents, formatWholeDollars } from "../lib/format";
 
 // Money is stored as integer cents and shown in US dollars (UP-24, UP-15, UP-18b).
 
@@ -22,5 +22,15 @@ describe("formatCents", () => {
 
   it("UP-18b: keeps a trailing zero on whole-dollar cents", () => {
     expect(formatCents(2_350)).toBe("$23.50");
+  });
+});
+
+describe("formatWholeDollars", () => {
+  it("UP-09a: formats a limit without cents", () => {
+    expect(formatWholeDollars(50_000)).toBe("$500");
+  });
+
+  it("UP-09a: keeps the thousands separator", () => {
+    expect(formatWholeDollars(100_000)).toBe("$1,000");
   });
 });
