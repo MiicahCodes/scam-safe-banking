@@ -1,3 +1,5 @@
+import { formatWholeDollars } from "./format";
+import { LARGE_NEW_PAYEE_AMOUNT_CENTS } from "./limits";
 import type { PauseReason } from "../types/payment";
 
 /**
@@ -7,7 +9,7 @@ import type { PauseReason } from "../types/payment";
 export function describePauseReason(reason: PauseReason): string {
   switch (reason.kind) {
     case "new-payee-large-amount":
-      return "You're paying someone new, and the amount is $500 or more.";
+      return `You're paying someone new, and the amount is ${formatWholeDollars(LARGE_NEW_PAYEE_AMOUNT_CENTS)} or more.`;
     case "memo-keyword":
       return `The note mentions "${reason.keyword}".`;
   }

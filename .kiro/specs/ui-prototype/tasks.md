@@ -222,7 +222,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-08c, UP-18b_
 - [x] 11.17 Test: the $500 limit is one named constant and the pause reason text is built from it (change the constant in the test and the text changes); confirm it fails and commit
   _Requirements: UP-06, UP-09a_
-- [ ] 11.18 Code: add `LARGE_NEW_PAYEE_AMOUNT_CENTS` in `src/lib/limits.ts`, use it in `fakePauseRule`, and build the reason text with `formatCents`
+- [x] 11.18 Code: add `LARGE_NEW_PAYEE_AMOUNT_CENTS` in `src/lib/limits.ts`, use it in `fakePauseRule`, and build the reason text with `formatCents`
   _Requirements: UP-06, UP-09a_
 - [ ] 11.19 Test: render tests for `/check` that no test covers today: the text for each code result, the flagged link text, the warning alert for a suspicious result, the clean-result note with no alert, the cancel button shown only while a payment is held, and the empty message error. These describe behavior that already works, so they cannot fail first; show each can fail by breaking the code temporarily, then restore it and commit
   _Requirements: UP-19, UP-20, UP-21, UP-22_

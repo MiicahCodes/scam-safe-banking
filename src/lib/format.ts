@@ -1,4 +1,9 @@
 const USD = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const USD_WHOLE = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
 
 /** Formats integer cents as US dollars, for example 8900 becomes "$89.00". */
 export function formatCents(cents: number): string {
@@ -7,6 +12,5 @@ export function formatCents(cents: number): string {
 
 /** Formats integer cents as whole US dollars, for example 50000 becomes "$500". */
 export function formatWholeDollars(cents: number): string {
-  // STUB for the failing-test commit: still shows cents.
-  return formatCents(cents);
+  return USD_WHOLE.format(cents / 100);
 }

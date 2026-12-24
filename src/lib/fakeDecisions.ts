@@ -7,6 +7,7 @@
 // Do not add business logic here. If you need to adjust the prototype
 // behaviour, change the fake data in src/lib/prototypeData.ts instead.
 
+import { LARGE_NEW_PAYEE_AMOUNT_CENTS } from "./limits";
 import { SENT_MESSAGES, SEEDED_BAD_URL } from "./prototypeData";
 import type {
   Answer,
@@ -23,14 +24,14 @@ const SCAM_KEYWORDS = ["gift card", "crypto", "bitcoin", "urgent", "emergency", 
 /**
  * Fake pause rule.
  * Pauses when:
- *   1. New payee AND amount ≥ $500 (50_000 cents), OR
+ *   1. New payee AND amount ≥ the new payee limit (see limits.ts), OR
  *   2. Memo contains a scam keyword (case-insensitive).
  */
 export function fakePauseRule(payment: CurrentPayment): PauseDecision {
   const memoLower = payment.memo.toLowerCase();
   const reasons: PauseReason[] = [];
 
-  if (payment.isNewPayee && payment.amountCents >= 50_000) {
+  if (payment.isNewPayee && payment.amountCents >= LARGE_NEW_PAYEE_AMOUNT_CENTS) {
     reasons.push({ kind: "new-payee-large-amount" });
   }
 
