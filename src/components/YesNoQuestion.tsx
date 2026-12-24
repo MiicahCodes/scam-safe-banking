@@ -15,6 +15,8 @@ export function YesNoQuestion({ text, value, onChange, children }: YesNoQuestion
     <Stack gap="sm">
       <Text size="md" fw={500}>{text}</Text>
       <SegmentedControl
+        // Without a name, a screen reader announces only "Yes, No" and not which question it answers.
+        aria-label={text}
         value={value ?? ""}
         onChange={(chosen) => onChange(chosen as Answer)}
         data={[
