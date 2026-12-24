@@ -8,7 +8,7 @@
 // behaviour, change the fake data in src/lib/prototypeData.ts instead.
 
 import { SENT_MESSAGES, SEEDED_BAD_URL } from "./prototypeData";
-import type { CurrentPayment, PauseDecision } from "../types/payment";
+import type { CurrentPayment, PauseDecision, PauseReason } from "../types/payment";
 import type { LinkVerdict, MessageCheckResult } from "../types/messageCheck";
 
 /** Scam keywords that trigger a pause when found in the payment memo. */
@@ -22,11 +22,20 @@ const SCAM_KEYWORDS = ["gift card", "crypto", "bitcoin", "urgent", "emergency", 
  */
 export function fakePauseRule(payment: CurrentPayment): PauseDecision {
   const memoLower = payment.memo.toLowerCase();
-  const hasKeyword = SCAM_KEYWORDS.some((kw) => memoLower.includes(kw));
-  const isLargeNewPayee = payment.isNewPayee && payment.amountCents >= 50_000;
+  const reasons: PauseReason[] = [];
 
-  // STUB for the failing-test commit: the decision is right, the reasons are not filled in yet.
-  return { decision: hasKeyword || isLargeNewPayee ? "pause" : "pass", reasons: [] };
+  if (payment.isNewPayee && payment.amountCents >= 50_000) {
+    reasons.push({ kind: "new-payee-large-amount" });
+  }
+
+  for (const keyword of SCAM_KEYWORDS) {
+    if (memoLower.includes(keyword)) {
+      reasons.push({ kind: "memo-keyword", keyword });
+    }
+  }
+
+  // Return every reason, not just the first, so the questions screen can explain all of them.
+  return { decision: reasons.length > 0 ? "pause" : "pass", reasons };
 }
 
 /**

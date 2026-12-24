@@ -103,7 +103,7 @@ Findings from the prototype review. Each fix has a test step and a code step. Th
   _Requirements: UP-19, UP-25_
 - [x] 8.5 Test: `fakePauseRule` returns `{ decision, reasons }` with every reason that applies (new payee and amount, keyword, both, neither); update the existing pause rule tests to the new shape; add a stub that returns empty reasons so the build still compiles; confirm the reason tests fail and commit
   _Requirements: UP-06, UP-26_
-- [ ] 8.6 Code: return the reasons from `fakePauseRule`
+- [x] 8.6 Code: return the reasons from `fakePauseRule`
   _Requirements: UP-06, UP-26_
 - [ ] 8.7 Test: set up render testing (jsdom helpers, Mantine and router test wrappers); render the Scam questions screen and expect the pause reasons in plain language; confirm it fails and commit
   _Requirements: UP-09a_
