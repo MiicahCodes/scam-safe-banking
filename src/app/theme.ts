@@ -5,7 +5,7 @@ import {
   MantineColorsTuple,
   rem,
 } from "@mantine/core";
-import { ERROR_RED, SECONDARY_TEXT_COLOR } from "../lib/colors";
+import { ERROR_RED, ON_AMBER_COLOR, SECONDARY_TEXT_COLOR } from "../lib/colors";
 
 // Ten-shade ramp for harbor-navy (#1B3A5C).
 // Shade 6 is the base; shades 0–5 lighten toward white, 7–9 darken toward black.
@@ -114,6 +114,9 @@ export const theme = createTheme({
       styles: {
         title: { fontSize: "var(--mantine-font-size-md)" },
         message: { fontSize: "var(--mantine-font-size-md)" },
+        // Mantine colors the icon amber, which is only about 1.9:1 on the pale alert tint.
+        // Amber is a background, never a text or icon color (ui.md).
+        icon: { color: ON_AMBER_COLOR },
       },
     },
     // The Yes/No answers are the main thing a customer taps on the questions screen.
