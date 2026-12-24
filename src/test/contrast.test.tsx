@@ -55,18 +55,22 @@ describe("Contrast — badges on screen", () => {
     await screen.findByText("What we found");
   }
 
+  /** Badge colors come from the theme as CSS variables, not from inline color styles. */
   function expectBadgesToPass(container: HTMLElement) {
     const badges = container.querySelectorAll<HTMLElement>(".mantine-Badge-root");
     expect(badges.length).toBeGreaterThan(0);
 
     for (const badge of badges) {
-      const { color, backgroundColor } = badge.style;
-      expect(color, `badge "${badge.textContent}" has no text color set`).not.toBe("");
-      expect(backgroundColor, `badge "${badge.textContent}" has no background set`).not.toBe("");
-      const ratio = contrastRatio(color, backgroundColor);
-      expect(ratio, ratioText(`badge "${badge.textContent}"`, ratio)).toBeGreaterThanOrEqual(
-        AA_NORMAL_TEXT,
-      );
+      const label = `badge "${badge.textContent}"`;
+      expect(badge.style.color, `${label} sets an inline text color`).toBe("");
+      expect(badge.style.backgroundColor, `${label} sets an inline background`).toBe("");
+
+      const color = badge.style.getPropertyValue("--badge-color");
+      const background = badge.style.getPropertyValue("--badge-bg");
+      expect(color, `${label} has no theme text color`).not.toBe("");
+      expect(background, `${label} has no theme background`).not.toBe("");
+      const ratio = contrastRatio(color, background);
+      expect(ratio, ratioText(label, ratio)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
     }
   }
 
