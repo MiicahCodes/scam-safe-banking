@@ -121,7 +121,7 @@ Findings from the prototype review. Each fix has a test step and a code step. Th
   _Requirements: UP-08c_
 - [x] 8.14 Test: render each screen and expect no `Text`, `Button`, or `Badge` at size `sm` or `xs`, and the Mantine input helper and error text set to 18px in the theme; confirm it fails and commit
   _Requirements: UP-01_
-- [ ] 8.15 Code: raise text under 18px to 18px
+- [x] 8.15 Code: raise text under 18px to 18px
   _Requirements: UP-01_
 - [ ] 8.16 Test: the secondary text, error text, and badge colors each have a 4.5:1 contrast ratio against white; export the current colors from the theme so the test compiles; confirm it fails and commit
   _Requirements: UP-02_

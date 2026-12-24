@@ -118,7 +118,7 @@ export function MessageChecker() {
               </Stack>
             )}
             {result.linkVerdict === "not-flagged" && (
-              <Text size="sm" c="dimmed">
+              <Text size="md" c="dimmed">
                 No dangerous links were detected. This does not mean the message is safe.
               </Text>
             )}
@@ -136,7 +136,7 @@ export function MessageChecker() {
               >
                 <Stack gap="sm" mt="xs">
                   <Text size="md" fw={700}>{BANK_PHONE}</Text>
-                  <Text size="sm">Or use the number on the back of your card.</Text>
+                  <Text size="md">Or use the number on the back of your card.</Text>
                   <Button variant="filled" size="lg" color="harbor-navy">
                     Call us
                   </Button>
@@ -155,7 +155,7 @@ export function MessageChecker() {
             )}
 
             {!isSuspicious && (
-              <Text size="sm" c="dimmed">
+              <Text size="md" c="dimmed">
                 If something still doesn&apos;t feel right, call us on {BANK_PHONE}.
               </Text>
             )}

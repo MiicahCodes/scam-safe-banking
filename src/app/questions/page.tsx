@@ -125,7 +125,7 @@ export default function QuestionsPage() {
             ))}
 
             {showError && (
-              <Text size="sm" c="red">
+              <Text size="md" c="red">
                 Please answer each question.
               </Text>
             )}

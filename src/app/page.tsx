@@ -46,9 +46,9 @@ export default function DashboardPage() {
               <Title order={2}>Good morning, Margaret</Title>
               <Badge color="gray" variant="light">Demo</Badge>
             </Group>
-            <Text size="sm" c="dimmed">Harborlight Bank — demo account</Text>
+            <Text size="md" c="dimmed">Harborlight Bank — demo account</Text>
             <Title order={1} mt="sm">{formatCents(AVAILABLE_BALANCE_CENTS)}</Title>
-            <Text size="sm" c="dimmed">Available balance</Text>
+            <Text size="md" c="dimmed">Available balance</Text>
           </Stack>
         </Paper>
 

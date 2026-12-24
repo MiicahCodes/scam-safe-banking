@@ -68,5 +68,18 @@ export const theme = createTheme({
     Textarea: {
       defaultProps: { size: "md" },
     },
+    // Mantine's default helper and error text is about 14px, and badges are 13px.
+    // Body text must be 18px or larger (UP-01), so set them to the base size here.
+    InputWrapper: {
+      styles: {
+        description: { fontSize: "var(--mantine-font-size-md)" },
+        error: { fontSize: "var(--mantine-font-size-md)" },
+      },
+    },
+    Badge: {
+      styles: {
+        root: { fontSize: "var(--mantine-font-size-md)" },
+      },
+    },
   },
 });

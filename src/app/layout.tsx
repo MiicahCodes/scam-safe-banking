@@ -50,7 +50,7 @@ export default function RootLayout({
             <AppShellHeader px="lg">
               <Group justify="space-between" h="100%">
                 <Title order={3} c="harbor-navy">Harborlight Bank</Title>
-                <Text size="sm" c="dimmed">Margaret Chen</Text>
+                <Text size="md" c="dimmed">Margaret Chen</Text>
               </Group>
             </AppShellHeader>
             <AppShellMain>

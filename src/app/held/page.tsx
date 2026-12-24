@@ -99,7 +99,7 @@ export default function HeldPage() {
             <Stack gap="xs">
               <Title order={3} size="md">Call us</Title>
               <Text size="lg" fw={700}>{BANK_PHONE}</Text>
-              <Text size="sm" c="dimmed">
+              <Text size="md" c="dimmed">
                 Or use the number on the back of your card.
               </Text>
             </Stack>
