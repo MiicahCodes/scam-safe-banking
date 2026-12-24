@@ -48,3 +48,24 @@
 **Alternatives:** No cache, fail on outage — simpler but poor user experience and potentially costly in API calls.
 
 ---
+
+**Date:** 2026-12-23
+**Decision:** ~~Use Prisma 5 instead of Prisma 8.~~ *(Superseded by Prisma 6 decision below.)*
+**Reason:** Node 26 breaks the Prisma 8 CLI; Prisma 5 is stable and fully compatible with the stack.
+**Alternatives:** Prisma 8 — latest but non-functional on the current Node version.
+
+---
+
+**Date:** 2026-12-23
+**Decision:** Use Prisma 6 (pinned to 6.19.3) instead of Prisma 7 or 8.
+**Reason:** Prisma 7 and 8 moved datasource URL configuration from `schema.prisma` to a new `prisma.config.ts` file and replaced `@prisma/client` with new adapter packages. This is a large architectural shift that would require rewriting the client setup and migration workflow. Prisma 6 is the latest version that keeps the conventional `schema.prisma` + `DATABASE_URL` pattern and generates a standard `@prisma/client`.
+**Alternatives:** Prisma 7/8 — cleaner long-term but too disruptive to adopt mid-build; worth revisiting when the migration guide is stable.
+
+---
+
+**Date:** 2026-12-23
+**Decision:** Use Vitest as the test runner.
+**Reason:** Integrates natively with the Vite/React ecosystem; no separate Jest config or Babel transform needed.
+**Alternatives:** Jest — more widely used but requires additional transform setup for TypeScript and ESM.
+
+---
