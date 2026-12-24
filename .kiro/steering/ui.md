@@ -6,7 +6,7 @@ Harborlight Bank uses a custom Mantine theme defined in `src/app/theme.ts`. All 
 
 **Colours:**
 - `harbor-navy` (`#1B3A5C`) — primary colour: buttons, nav, headings.
-- `harbor-amber` (`#E8A838`) — warnings and holds only. Never use amber as decoration.
+- `harbor-amber` (`#E8A838`) — warnings and holds only. Never use amber as decoration. **Amber is used only as a background or border colour, never as text colour on a white or light background** — it fails WCAG AA contrast at that size. Always pair an amber background with dark (navy or black) text on top.
 
 **Typography:**
 - Base body size: 18px (`md` in the theme).

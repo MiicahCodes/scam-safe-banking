@@ -1,5 +1,86 @@
 # UI prototype — design
 
+## Overview
+
+This document describes the visual and structural design of the prototype. Screen content and component choices are defined here; the requirements document defines the behaviour and acceptance criteria.
+
+The prototype covers eight screens: Dashboard, Send money, Scam questions, Payment held, Confirm release, Payment sent, Payment cancelled, and Check a message. All decision logic uses fakes from `src/lib/fakeDecisions.ts` — no server calls, no database.
+
+## Architecture
+
+The prototype is a client-side Next.js App Router application. All state lives in a React context (`prototypeState.tsx`). The fake decision functions (`fakeDecisions.ts`) are pure TypeScript functions that mirror the eventual `src/server/` modules they will be replaced by.
+
+```
+Browser
+  └── Next.js App Router (client components)
+        ├── prototypeState.tsx   (React context — shared payment/check state)
+        ├── prototypeData.ts     (fake payees, message log, recent payments)
+        └── fakeDecisions.ts     (fake pauseRule + messageCheck, no I/O)
+```
+
+No API routes, no database, no env vars required.
+
+## Components and Interfaces
+
+Each screen is a Next.js page component that reads from and writes to the prototype React context. The key shared interfaces are:
+
+```ts
+interface CurrentPayment {
+  payee: string;       // display name
+  amount: number;      // cents
+  memo: string;
+  isNewPayee: boolean;
+}
+
+type PaymentStatus = "none" | "held" | "sent" | "cancelled";
+type HoldReason = "questions" | "suspicious-message" | null;
+type MessageCheckResult = "sent" | "no-record" | "no-code" | "suspicious-url" | null;
+
+interface PrototypeState {
+  currentPayment: CurrentPayment | null;
+  paymentStatus: PaymentStatus;
+  holdReason: HoldReason;
+  messageCheckResult: MessageCheckResult;
+}
+```
+
+`fakeDecisions.ts` exports two functions:
+
+```ts
+function fakePauseRule(payment: CurrentPayment): "pause" | "pass";
+function fakeMessageCheck(code: string, body: string): MessageCheckResult;
+```
+
+## Data Models
+
+The prototype data lives entirely in memory (`prototypeData.ts`). No Prisma schema or database is involved.
+
+```ts
+interface KnownPayee { id: string; name: string; }
+interface RecentPayment { payee: string; date: string; amountCents: number; }
+interface SentMessage { code: string; subject: string; date: string; }
+
+const AVAILABLE_BALANCE_CENTS = 1_245_000;  // $12,450.00
+const KNOWN_PAYEES: KnownPayee[] = [...];
+const RECENT_PAYMENTS: RecentPayment[] = [...];  // three entries, all in 2026
+const SENT_MESSAGES: SentMessage[] = [
+  { code: "HBL-2026-0892", subject: "Your statement is ready", date: "1 November 2026" },
+];
+const BAD_URL = "http://harborlight-secure.phishingsite.example/verify";
+```
+
+## Error Handling
+
+All errors in the prototype are inline validation messages — no toasts or modals. Each field on the Send money form shows its error directly below the field. The Scam questions "Please answer each question" message appears near the Continue button.
+
+Guards on `/questions`, `/held`, and `/confirm-release` redirect to `/send` using `useEffect` + `router.push` on mount when `currentPayment` is null.
+
+## Testing Strategy
+
+Unit tests cover `fakeDecisions.ts` (all pause rule and message check branches) and send form validation logic. Navigation smoke tests render each screen with appropriate state and assert the correct next route is triggered.
+
+No integration tests — the prototype has no I/O layer to integrate against.
+
 ## Design system
 
 ### Harborlight Bank Mantine theme
@@ -41,8 +122,8 @@ createTheme({
 ```
 
 **Navy** (`#1B3A5C`) — primary actions, nav, headings. Conveys calm and trust.  
-**Soft amber** (`#E8A838`) — warnings and holds. Warm rather than alarming; used with an icon and text label, never colour alone.  
-**White / light grey** — page backgrounds and card surfaces.  
+**Soft amber** (`#E8A838`) — warnings and holds. Used as a **background or border colour only** — amber fails WCAG AA contrast when used as text colour on white. Always put dark (navy or black) text on top of an amber background. Never use amber as a text or icon colour. Always pair with an icon and text label, never colour alone.  
+**White / light grey** — page backgrounds and card surfaces.
 
 ---
 
@@ -129,19 +210,27 @@ No sidebar. Navigation is contextual — each screen has its own back/home link.
 └─────────────────────────────────────────┘
 ```
 
-**Pause rule applied on submit (client-side):**
+**Validation on submit:**
+- Payee blank → "Please choose who you're paying."
+- Amount not a number → "Please enter a valid amount."
+- Amount ≤ 0 → "Please enter an amount greater than zero."
+- Amount > available balance → "You don't have enough in your account for this payment."
+
+**Pause rule applied on submit (via `fakeDecisions.ts`):**
 - New payee AND amount ≥ $500 → navigate to `/questions`
 - Memo contains keyword → navigate to `/questions`
 - Otherwise → navigate to `/sent`
 
 **Key components:** `Container`, `Stack`, `Paper`, `Select`, `TextInput`, `NumberInput`, `Button`, `Anchor`  
-**Fake data:** known payees seeded in memory; "Someone new" always counts as a new payee.
+**Fake data:** known payees seeded in `prototypeData.ts`; "Someone new" always counts as a new payee.
 
 ---
 
 ## Screen 3 — Scam questions
 
 **Route:** `/questions`
+
+**Guard:** If no active payment in prototype state, redirect to `/send`.
 
 **Layout:** `Container` (max-width 640px) > `Stack`
 
@@ -176,24 +265,33 @@ No sidebar. Navigation is contextual — each screen has its own back/home link.
 │  Q4: "Were you asked to buy gift cards  │
 │  or crypto?"   Yes/No                   │
 │                                          │
-│  Button (primary, shown after all       │
-│  answered): "Continue"                  │
+│  [If Continue clicked with unanswered   │
+│  questions:]                            │
+│  Text (error): "Please answer each      │
+│  question"                              │
+│                                          │
+│  Button (primary, always enabled):      │
+│  "Continue"                             │
 └─────────────────────────────────────────┘
 ```
 
 **On submit:**
+- Any unanswered question → show "Please answer each question", do not navigate.
 - Any yes → navigate to `/held`
 - All no → navigate to `/sent`
 - If message was checked and was suspicious → navigate to `/held` (overrides all no answers)
 
 **Key components:** `Container`, `Stack`, `Paper`, `Title`, `Text`, `SegmentedControl` or `Radio.Group`, `Button`  
-**Amber inline panel** uses `harbor-amber` tint background — accompanied by an icon and text label, never colour alone.
+**Amber inline panel** uses `harbor-amber` tint background — accompanied by an icon and text label, never colour alone.  
+**The Continue button is always enabled.** A disabled button gives no feedback about why it cannot be clicked; the inline error message does that job instead.
 
 ---
 
 ## Screen 4 — Payment held
 
 **Route:** `/held`
+
+**Guard:** If no active payment in prototype state, redirect to `/send`.
 
 **Layout:** `Container` (max-width 640px) > `Stack`
 
@@ -217,13 +315,19 @@ No sidebar. Navigation is contextual — each screen has its own back/home link.
 │ Stack (gap sm)                          │
 │  Button (primary):   "Release anyway"   │
 │  Button (outline):   "Cancel payment"   │
-│  Button (subtle):    "Call us: 0800 …"  │
+│  Button (subtle):    "Call us"          │
+│                                          │
+│ [Call us section — shown as text below  │
+│  the button or in a subtle panel:]      │
+│  Text: "1-800-555-0199"                 │
+│  Text sm (grey): "Or use the number on  │
+│  the back of your card."                │
 └─────────────────────────────────────────┘
 ```
 
-**Release anyway — if held due to suspicious message:** navigates to `/confirm-release` first.  
+**Release anyway — if held due to suspicious message:** navigates to `/confirm-release`.  
 **Release anyway — otherwise:** navigates directly to `/sent`.  
-**Cancel:** navigates to `/` (Dashboard).
+**Cancel:** navigates to `/cancelled`.
 
 **Key components:** `Container`, `Stack`, `Alert`, `Paper`, `Text`, `Button`
 
@@ -232,6 +336,8 @@ No sidebar. Navigation is contextual — each screen has its own back/home link.
 ## Screen 5 — Confirm release (suspicious message path only)
 
 **Route:** `/confirm-release`
+
+**Guard:** If no active payment in prototype state, redirect to `/send`.
 
 **Layout:** `Container` (max-width 560px) > `Stack`
 
@@ -254,8 +360,13 @@ No sidebar. Navigation is contextual — each screen has its own back/home link.
 │  Button (primary): "Send the payment    │
 │  anyway"  →  /sent                     │
 │  Button (outline): "Cancel payment"     │
-│    →  /                                 │
+│    →  /cancelled                        │
 │  Button (subtle):  "Call us first"      │
+│                                          │
+│ [Call us section:]                      │
+│  Text: "1-800-555-0199"                 │
+│  Text sm (grey): "Or use the number on  │
+│  the back of your card."                │
 └─────────────────────────────────────────┘
 ```
 
@@ -275,6 +386,28 @@ No sidebar. Navigation is contextual — each screen has its own back/home link.
 │ Title h2: "Payment sent"                │
 │ Text: "Your payment of $[amount] to     │
 │ [payee] has been sent."                 │
+│                                          │
+│ Button (outline): "Back to account"     │
+│   →  /                                  │
+└─────────────────────────────────────────┘
+```
+
+**Key components:** `Container`, `Stack`, `ThemeIcon`, `Title`, `Text`, `Button`
+
+---
+
+## Screen 6a — Payment cancelled
+
+**Route:** `/cancelled`
+
+**Layout:** `Container` (max-width 560px) > `Stack` (centred)
+
+```
+┌─────────────────────────────────────────┐
+│ ThemeIcon (large, grey, x icon)         │
+│ Title h2: "Payment cancelled"           │
+│ Text: "Payment cancelled — nothing was  │
+│ sent."                                  │
 │                                          │
 │ Button (outline): "Back to account"     │
 │   →  /                                  │
@@ -333,7 +466,10 @@ No sidebar. Navigation is contextual — each screen has its own back/home link.
 │  [If result is suspicious:]             │
 │  Alert (amber):                         │
 │  "This message shows warning signs."   │
-│  Button (primary): "Call us: 0800 …"   │
+│  Text: "1-800-555-0199"                │
+│  Text sm (grey): "Or use the number on │
+│  the back of your card."               │
+│  Button (primary): "Call us"           │
 │  [If payment on hold:]                  │
 │  Button (outline, red):                 │
 │  "Cancel my held payment"              │
@@ -341,6 +477,7 @@ No sidebar. Navigation is contextual — each screen has its own back/home link.
 ```
 
 **Suspicious in prototype:** determined from fake data lookup — if code not in log, code absent, or message contains the pre-seeded bad URL.  
+**Reference code format:** `HBL-YYYY-NNNN` — four-digit year, four-digit sequence (e.g. `HBL-2026-0892`). The helper text on the input field shows this format as an example.  
 **Key components:** `Container`, `Stack`, `Paper`, `TextInput`, `Textarea`, `Button`, `Badge`, `Alert`, `Anchor`, `Title`, `Text`
 
 ---
@@ -350,7 +487,7 @@ No sidebar. Navigation is contextual — each screen has its own back/home link.
 The prototype uses React state only — no server calls, no database.
 
 ```
-prototypState (held in a React context or top-level page state):
+prototypeState (held in a React context or top-level page state):
   currentPayment: { payee, amount, memo } | null
   paymentStatus: "none" | "held" | "sent" | "cancelled"
   holdReason: "questions" | "suspicious-message" | null
@@ -358,6 +495,8 @@ prototypState (held in a React context or top-level page state):
 ```
 
 Navigating between screens passes state via URL params or React context. No `localStorage` or cookies needed for the prototype.
+
+Guards: `/questions`, `/held`, and `/confirm-release` check for an active payment on mount. If `currentPayment` is null, they redirect to `/send`.
 
 ---
 
@@ -367,16 +506,17 @@ Navigating between screens passes state via URL params or React context. No `loc
 src/app/
   page.tsx                   # Dashboard
   send/page.tsx              # Send money
-  questions/page.tsx         # Scam questions
-  held/page.tsx              # Payment held
-  confirm-release/page.tsx   # Confirm release (suspicious path)
+  questions/page.tsx         # Scam questions (guard: redirect to /send if no payment)
+  held/page.tsx              # Payment held (guard: redirect to /send if no payment)
+  confirm-release/page.tsx   # Confirm release (guard: redirect to /send if no payment)
   sent/page.tsx              # Payment sent
+  cancelled/page.tsx         # Payment cancelled
   check/page.tsx             # Check a message
   theme.ts                   # Harborlight Mantine theme
   layout.tsx                 # AppShell wrapper (already exists)
 
 src/lib/
   prototypeData.ts           # Fake payees, sent-message log, recent payments
-  pauseRule.ts               # Pure function — pause rule logic (no DB)
-  messageCheck.ts            # Pure function — fake message check logic (no API)
+  fakeDecisions.ts           # Temporary pause rule and message check fakes (placeholder for src/server/)
+  prototypeState.ts          # React context for shared payment/check state
 ```

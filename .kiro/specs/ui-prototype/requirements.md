@@ -1,114 +1,291 @@
-# UI prototype — requirements
+# Requirements Document
 
-## Goal
+## Introduction
 
-A clickable prototype of the full Safe send and Check a message flows using fake in-memory data. No database. All navigation happens client-side. A reviewer can walk the entire flow from dashboard to payment sent (or held) and through Check a message.
+A clickable prototype of the full Safe send and Check a message flows using fake in-memory data. No database, no API calls, no real business logic. A reviewer can walk the entire flow from dashboard to payment sent (or held) and through Check a message.
+
+The pause rule and message check logic are **not** implemented here. Those belong in the `safe-send` and `check-message` specs, built test-first in `src/server/`. This prototype uses a clearly-marked temporary fake for each decision point (see `src/lib/fakeDecisions.ts`).
+
+## Glossary
+
+| Term | Definition |
+|---|---|
+| System | The UI prototype Next.js application |
+| Active payment | A payment in progress, stored in prototype state with a non-null `currentPayment` |
+| Pause rule | The logic that decides whether to route a payment to the Scam questions screen |
+| Fake decision | A hardcoded stand-in in `fakeDecisions.ts` that mimics a real server function |
+| Suspicious message | A message whose fake check result is "no-record", "no-code", or "suspicious-url" |
+| Hold reason | Why a payment was held: "questions" (yes answer) or "suspicious-message" |
+| Reference code | A unique identifier on a Harborlight message, formatted `HBL-YYYY-NNNN` |
+
+## Requirements
 
 ---
 
 ## Design system
 
 ### UP-01
-The app uses a Harborlight Bank Mantine theme. The theme defines navy as the primary colour, soft amber as the warning colour, 18px as the base font size, and large touch targets.
+**When** the app loads, **the system shall** apply the Harborlight Bank Mantine theme, with navy (`#1B3A5C`) as the primary colour, soft amber (`#E8A838`) as the warning colour, 18px base font size, and `size="lg"` as the default for buttons and inputs.
+
+**Acceptance criteria:**
+- Body text renders at 18px or larger on every screen.
+- Primary buttons render at 44px or taller.
+- Warning states use amber paired with an icon or text label — never colour alone.
 
 ### UP-02
-All interactive elements (buttons, links, inputs) must have a minimum height of 44px.
+**When** a user views any screen, **the system shall** meet WCAG AA contrast for all text against its background.
 
-### UP-03
-Body text must be at least 18px. Headings scale up from there.
-
-### UP-04
-Colour is never the only signal. Every state communicated by colour (warning, error, success) also uses an icon or text label.
-
-### UP-05
-All text meets WCAG AA contrast against its background.
-
-### UP-06
-Language is plain throughout. No jargon, no abbreviations without explanation. Copy is written in second person ("you", "your").
+**Acceptance criteria:**
+- No text fails a WCAG AA contrast check against its direct background.
 
 ---
 
-## Navigation and flow
+## Navigation
+
+### UP-03
+**When** the app opens, **the system shall** display the Dashboard screen. No login screen is shown.
+
+**Acceptance criteria:**
+- Navigating to `/` renders the Dashboard without a login prompt.
+
+### UP-04
+**When** a user is on the Dashboard, **the system shall** provide a "Send money" button that navigates to the Send money screen, and a "Check a message" link that navigates to the Check a message screen.
+
+**Acceptance criteria:**
+- Clicking "Send money" navigates to `/send`.
+- Clicking "Check a message" navigates to `/check`.
+
+### UP-05
+**When** a user is on any screen other than the Dashboard, **the system shall** provide a visible link to return to the Dashboard.
+
+**Acceptance criteria:**
+- Every screen except the Dashboard has a back/home link that navigates to `/`.
+
+---
+
+## Send money form
+
+### UP-06
+**When** a user submits the Send money form with a valid payee, a positive amount within the available balance, and an optional memo, **the system shall** evaluate the temporary fake pause decision and navigate to either the Scam questions screen or the Payment sent screen accordingly.
+
+**Acceptance criteria:**
+- A known payee with amount < $500 and no keyword in memo navigates to `/sent`.
+- A new payee with amount ≥ $500 navigates to `/questions`.
+- A memo containing a scam keyword navigates to `/questions`.
 
 ### UP-07
-The app opens directly on the Dashboard screen. No login screen.
+**When** a user submits the Send money form with no payee selected, **the system shall** show a validation error and not navigate away.
+
+**Acceptance criteria:**
+- Submitting with payee blank shows an inline error: "Please choose who you're paying."
+- The page does not navigate.
 
 ### UP-08
-From the Dashboard, the customer can navigate to Send money.
+**When** a user submits the Send money form with an amount of zero or less, **the system shall** show a validation error and not navigate away.
+
+**Acceptance criteria:**
+- Submitting with amount ≤ 0 shows an inline error: "Please enter an amount greater than zero."
+- The page does not navigate.
+
+### UP-08a
+**When** a user submits the Send money form with an amount that cannot be parsed as a number, **the system shall** show a validation error and not navigate away.
+
+**Acceptance criteria:**
+- Submitting with a non-numeric amount shows an inline error: "Please enter a valid amount."
+- The page does not navigate.
+
+### UP-08b
+**When** a user submits the Send money form with an amount greater than the available balance, **the system shall** show a validation error and not navigate away.
+
+**Acceptance criteria:**
+- Submitting with amount > available balance shows an inline error: "You don't have enough in your account for this payment."
+- The page does not navigate.
+
+---
+
+## Guard — flows requiring an active payment
+
+### UP-08c
+**When** a user navigates directly to `/questions`, `/held`, or `/confirm-release` with no payment in progress, **the system shall** redirect them to `/send`.
+
+**Acceptance criteria:**
+- Visiting `/questions` with no active payment redirects to `/send`.
+- Visiting `/held` with no active payment redirects to `/send`.
+- Visiting `/confirm-release` with no active payment redirects to `/send`.
+
+---
+
+## Scam questions
 
 ### UP-09
-From the Dashboard, the customer can navigate to Check a message.
+**When** the Scam questions screen is shown and not all questions have been answered, **the system shall** keep the Continue button enabled but show an inline validation message if the user tries to proceed.
+
+**Acceptance criteria:**
+- The "Continue" button is always enabled on the Scam questions screen.
+- Clicking "Continue" before all questions are answered shows the message "Please answer each question" near the button without navigating away.
+- Once all questions are answered, clicking "Continue" navigates normally.
 
 ### UP-10
-Submitting the Send money form with a low-risk payment (known payee, amount under $500, no scam keyword in memo) navigates directly to Payment sent.
+**When** a user submits the Scam questions screen with no yes answers, **the system shall** navigate to the Payment sent screen.
+
+**Acceptance criteria:**
+- All questions answered no → navigates to `/sent`.
 
 ### UP-11
-Submitting the Send money form with a high-risk payment (new payee AND amount ≥ $500, or scam keyword in memo) navigates to Scam questions.
+**When** a user submits the Scam questions screen with one or more yes answers, **the system shall** navigate to the Payment held screen.
+
+**Acceptance criteria:**
+- Any question answered yes → navigates to `/held`.
 
 ### UP-12
-Completing Scam questions with no yes answers navigates to Payment sent.
+**When** a user answers yes to "Did someone contact you first?", **the system shall** reveal an inline offer to check that message, without navigating away from the Scam questions screen.
+
+**Acceptance criteria:**
+- Answering yes to Q1 shows the inline message check offer in place, below Q1.
+- Answering no to Q1 hides or never shows the inline offer.
 
 ### UP-13
-Completing Scam questions with one or more yes answers navigates to Payment held.
+**When** a user accepts the inline offer and checks a message that the temporary fake marks as suspicious, **the system shall** navigate to the Payment held screen regardless of the other question answers.
+
+**Acceptance criteria:**
+- Fake-suspicious message + all other answers no → navigates to `/held`.
+- Hold reason is recorded as "suspicious-message" in prototype state.
 
 ### UP-14
-On the Scam questions screen, answering yes to "Did someone contact you first?" reveals an inline offer to check that message. Accepting it opens the Check a message screen in the context of the current payment.
+**When** a user accepts the inline offer and checks a message that the temporary fake marks as not suspicious, **the system shall** continue to evaluate the question answers normally.
+
+**Acceptance criteria:**
+- Fake-not-suspicious message + all answers no → navigates to `/sent`.
+- Fake-not-suspicious message + one answer yes → navigates to `/held` with reason "questions".
+
+---
+
+## Payment held
 
 ### UP-15
-If a message is checked during the payment flow and is suspicious (no reference code, unrecognised code, or Safe Browsing flagged URL), the customer is taken to Payment held regardless of their other answers.
+**When** the Payment held screen is shown, **the system shall** display the held payee name and amount, and offer three options: release anyway, cancel, call the bank.
+
+**Acceptance criteria:**
+- Payee and amount are visible.
+- All three options are present.
+- The "Call us" option shows the bank phone number (1-800-555-0199) and a note to use the number on the back of the card if different.
 
 ### UP-16
-From Payment held, the customer can choose release anyway, cancel, or call the bank.
+**When** the hold reason is "suspicious-message" and a user chooses "Release anyway", **the system shall** navigate to the Confirm release screen before completing the payment.
+
+**Acceptance criteria:**
+- Release anyway with reason=suspicious-message → navigates to `/confirm-release`.
+- Release anyway with reason=questions → navigates directly to `/sent`.
 
 ### UP-17
-Choosing "release anyway" from Payment held after a suspicious message check shows a confirmation screen before the payment proceeds. The confirmation states that Harborlight has no record of sending that message.
+**When** a user chooses "Cancel payment" on the Payment held screen, **the system shall** navigate to the Payment cancelled screen and clear the prototype payment state.
+
+**Acceptance criteria:**
+- Cancel → navigates to `/cancelled`.
+- The Payment cancelled screen displays a brief message confirming nothing was sent.
+- From the Payment cancelled screen, the user can return to the Dashboard.
+
+---
+
+## Confirm release
 
 ### UP-18
-Confirming release on the confirmation screen navigates to Payment sent.
+**When** the Confirm release screen is shown, **the system shall** state clearly that Harborlight has no record of sending the checked message, and offer two options: send anyway, or cancel.
+
+**Acceptance criteria:**
+- Text includes "we have no record of sending that message" or equivalent.
+- "Send the payment anyway" navigates to `/sent`.
+- "Cancel payment" navigates to `/cancelled` and clears state.
+- The Confirm release screen also shows a "Call us first" option displaying the bank phone number (1-800-555-0199) and a note to use the number on the back of the card if different.
+
+---
+
+## Payment cancelled
+
+### UP-18a
+**When** a user arrives at the Payment cancelled screen, **the system shall** display a short confirmation that the payment was cancelled and nothing was sent, then offer a link back to the Dashboard.
+
+**Acceptance criteria:**
+- The screen shows the message "Payment cancelled — nothing was sent."
+- A "Back to account" button navigates to `/`.
+- The screen does not show payment details or any action to resume the payment.
+
+---
+
+## Payment sent
+
+### UP-18b
+**When** a user arrives at the Payment sent screen, **the system shall** display the payee name and amount of the payment that was sent.
+
+**Acceptance criteria:**
+- The Payment sent screen shows the payee name and formatted amount.
+- The screen shows a "Back to account" button that navigates to `/`.
+
+---
+
+## Check a message
 
 ### UP-19
-Cancelling from Payment held navigates back to the Dashboard.
+**When** a user submits the Check a message form with a reference code and message text, **the system shall** display a result for the reference code lookup and any URL findings from the temporary fake check.
+
+**Acceptance criteria:**
+- A matching code shows "We sent this" with the date and subject.
+- An unrecognised code shows "We have no record of this message."
+- A missing code shows "No reference code — real Harborlight messages always include one."
 
 ### UP-20
-From Check a message, if the result is suspicious and the customer has a payment on hold, a "Cancel that payment" button is shown.
+**When** a user submits the Check a message form with no message text entered, **the system shall** show a validation error and not display results.
+
+**Acceptance criteria:**
+- Empty message textarea on submit shows: "Please paste the message you want to check."
+- No results are shown.
 
 ### UP-21
-Every screen has a way to return to the Dashboard (nav link or back button).
+**When** the Check a message result is suspicious (no code, unrecognised code, or fake-flagged URL), **the system shall** display a warning and a "Call us" button, and if a payment is currently on hold, also display a "Cancel my held payment" button.
+
+**Acceptance criteria:**
+- Suspicious result shows amber Alert with call-the-bank option.
+- If prototype state has a held payment, "Cancel my held payment" is visible and cancels it.
+- If no payment is on hold, that button is not shown.
+
+### UP-22
+**When** a result is not suspicious (matching code, no flagged URLs), **the system shall** not show a suspicious-result warning, but shall note that the absence of flags does not mean the message is safe.
+
+**Acceptance criteria:**
+- No amber Alert shown for a clean result.
+- A note is shown: "If something still doesn't feel right, call us."
 
 ---
 
 ## Fake data
 
-### UP-22
-The prototype uses hardcoded in-memory data. No API calls, no database.
-
 ### UP-23
-Margaret's account shows a balance and at least three recent payments.
+The prototype uses hardcoded in-memory data only. No API calls and no database reads or writes.
+
+**Acceptance criteria:**
+- The app renders correctly with no database connection and no env vars set.
 
 ### UP-24
-At least two known payees exist so the payment form can demonstrate both a known-payee flow and a new-payee flow.
+Margaret's account shows a balance and at least three recent payments with payee name, date, and amount.
+
+**Acceptance criteria:**
+- Dashboard shows balance, and at least three payment rows.
 
 ### UP-25
-The sent-message log contains at least three entries: one with a matching code, one with a known-bad URL, and one that is not in the log (to demonstrate all Check a message outcomes).
+The sent-message log contains exactly three sample entries that demonstrate the three Check a message outcomes. Reference codes use the format `HBL-YYYY-NNNN` (four-digit year, four-digit sequence). Sample messages use dates within 2026.
 
----
+- **HBL-2026-0892** — a real message Harborlight sent ("Your statement is ready", 1 November 2026). Entering this code shows "We sent this."
+- **HBL-2026-9999** — a code that is not in the log. Entering it shows "We have no record of this message."
+- A message with no code at all — submitting without entering a code shows the no-code warning.
 
-## Screens
+**Acceptance criteria:**
+- Each of the three inputs above produces the correct result text.
+- All reference codes in fake data follow the `HBL-YYYY-NNNN` format.
+- Sample dates in the message log fall in 2026.
 
 ### UP-26
-**Dashboard** — shows Margaret's name, account balance, recent payments list, and a prominent "Send money" button and "Check a message" link.
+The temporary fake decisions are isolated in `src/lib/fakeDecisions.ts`, clearly marked with a comment that they are placeholders to be replaced by `src/server/pauseRule.ts` and `src/server/messageCheck.ts` when those specs are implemented.
 
-### UP-27
-**Send money** — form with payee (select or free text), amount (number input), memo (text input), and a submit button.
-
-### UP-28
-**Scam questions** — 3–5 yes/no questions. Each answer is a toggle or radio pair. A submit button is shown after all questions are answered. If "contacted first" is answered yes, an inline offer to check the message appears below that question.
-
-### UP-29
-**Payment held** — explains in plain language why the payment is held. Shows the three options: release anyway, cancel, call the bank. If the hold was triggered by a suspicious message check, the release-anyway path includes a confirmation step.
-
-### UP-30
-**Payment sent** — confirms the payment details. Link back to Dashboard.
-
-### UP-31
-**Check a message** — reference code input and message text area. Submit button. Shows results: code lookup result (sent / no record / no code entered), URL findings, phone findings. If result is suspicious: call-the-bank option and, if a payment is on hold, a cancel-payment button.
+**Acceptance criteria:**
+- `fakeDecisions.ts` exists and contains a header comment naming the two modules it will be replaced by.
+- No other file contains pause rule or message check logic.
