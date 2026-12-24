@@ -61,10 +61,7 @@ export default function QuestionsPage() {
                 {i === 0 && answers[0] === "yes" && (
                   <Stack gap="md">
                     <Alert
-                      color="harbor-amber"
-                      variant="light"
-                      icon={<IconAlertTriangle size={18} />}
-                      styles={{ message: { color: "var(--mantine-color-dark-9)" } }}
+                      icon={<IconAlertTriangle size={20} />}
                     >
                       <Text size="md">
                         Would you like to check if that message came from us?

@@ -126,14 +126,8 @@ export function MessageChecker() {
 
             {isSuspicious && (
               <Alert
-                color="harbor-amber"
-                variant="light"
                 icon={<IconAlertTriangle size={20} />}
                 title="This message shows warning signs"
-                styles={{
-                  title: { color: "var(--mantine-color-dark-9)" },
-                  message: { color: "var(--mantine-color-dark-9)" },
-                }}
               >
                 <Stack gap="sm" mt="xs">
                   <CallUsCard variant="plain" />

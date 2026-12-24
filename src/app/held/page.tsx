@@ -27,14 +27,8 @@ export default function HeldPage() {
     <Container size="xs" py="xl">
       <Stack gap="lg">
         <Alert
-          color="harbor-amber"
-          variant="light"
           icon={<IconAlertTriangle size={20} />}
           title="We've paused your payment"
-          styles={{
-            title: { color: "var(--mantine-color-dark-9)" },
-            message: { color: "var(--mantine-color-dark-9)" },
-          }}
         >
           Your payment to {currentPayment.payee} for{" "}
           {formatCents(currentPayment.amountCents)} has been paused.

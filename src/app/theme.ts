@@ -118,10 +118,13 @@ export const theme = createTheme({
       },
     },
     // Mantine sets alert titles and text to 16px; body text must be 18px or larger (UP-01).
+    // Every alert in the app is an amber warning or hold, so set it up once here (ui.md).
+    // Amber is the background; the text and icon on top are dark.
     Alert: {
+      defaultProps: { color: "harbor-amber", variant: "light" },
       styles: {
-        title: { fontSize: "var(--mantine-font-size-md)" },
-        message: { fontSize: "var(--mantine-font-size-md)" },
+        title: { fontSize: "var(--mantine-font-size-md)", color: ON_AMBER_COLOR },
+        message: { fontSize: "var(--mantine-font-size-md)", color: ON_AMBER_COLOR },
         // Mantine colors the icon amber, which is only about 1.9:1 on the pale alert tint.
         // Amber is a background, never a text or icon color (ui.md).
         icon: { color: ON_AMBER_COLOR },

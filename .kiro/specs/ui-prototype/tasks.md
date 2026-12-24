@@ -202,7 +202,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-16, UP-18_
 - [x] 11.7 Test: alert title and message colors come from the theme, no screen sets alert colors itself (a source scan, like `bank.test.ts`), and the alert icon size is the same on all four alerts; confirm it fails and commit
   _Requirements: UP-01, UP-02_
-- [ ] 11.8 Code: set the amber alert styles once in `theme.ts` and remove the copies from the held, confirm-release, questions, and `MessageChecker` alerts
+- [x] 11.8 Code: set the amber alert styles once in `theme.ts` and remove the copies from the held, confirm-release, questions, and `MessageChecker` alerts
   _Requirements: UP-01, UP-02_
 - [ ] 11.9 Test: no `Badge` sets an inline color; badge colors come from the theme; the badge contrast test reads the theme colors and still requires 4.5:1; confirm it fails and commit
   _Requirements: UP-02_

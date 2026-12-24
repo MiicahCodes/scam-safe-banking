@@ -28,14 +28,8 @@ export default function ConfirmReleasePage() {
     <Container size="xs" py="xl">
       <Stack gap="lg">
         <Alert
-          color="harbor-amber"
-          variant="light"
           icon={<IconAlertTriangle size={20} />}
           title={finding.title}
-          styles={{
-            title: { color: "var(--mantine-color-dark-9)" },
-            message: { color: "var(--mantine-color-dark-9)" },
-          }}
         >
           {finding.text}
         </Alert>
