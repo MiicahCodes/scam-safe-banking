@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
+import { answerQuestion as answer } from "./answerQuestion";
 import QuestionsPage from "../app/questions/page";
 
 // UP-12, UP-13, UP-14: checking a message happens on the Scam questions screen.
@@ -11,11 +12,6 @@ const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const user = userEvent.setup();
-
-async function answer(questionIndex: number, value: "Yes" | "No") {
-  const group = screen.getAllByRole("radiogroup")[questionIndex];
-  await user.click(within(group).getByText(value));
-}
 
 async function answerAllNoExceptFirst(first: "Yes" | "No") {
   await answer(0, first);

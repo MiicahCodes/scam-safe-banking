@@ -230,7 +230,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-19, UP-20, UP-21_
 - [ ] 11.21 Code: move the form state, validation, and handlers out of `MessageChecker` into `src/lib/useMessageChecker.ts`, so the component only reads state and renders
   _Requirements: UP-19, UP-20, UP-21_
-- [ ] 11.22 Test: move the duplicated `answer` helper from the two questions test files into `src/test`. This is a refactor of tests, so the existing tests stay green and there is no failing step
+- [x] 11.22 Test: move the duplicated `answer` helper from the two questions test files into `src/test`. This is a refactor of tests, so the existing tests stay green and there is no failing step
   _Requirements: UP-09, UP-12_
 
 ### 12. State review findings
