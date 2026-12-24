@@ -8,8 +8,7 @@ import type { Answer, CurrentPayment } from "../types/payment";
 /** Everything the Scam questions screen needs: the answers, why we are asking, and Continue. */
 export function useScamQuestions(payment: CurrentPayment | null) {
   const router = useRouter();
-  const { answers, setAnswers, messageCheckResult, setPaymentStatus, setHoldReason } =
-    usePrototype();
+  const { answers, setAnswers, messageCheckResult, holdPayment, finishPayment } = usePrototype();
   const [showError, setShowError] = useState(false);
 
   const pauseReasons = payment ? fakePauseRule(payment).reasons : [];
@@ -28,11 +27,10 @@ export function useScamQuestions(payment: CurrentPayment | null) {
 
     const hold = fakeHoldDecision(answers, messageCheckResult);
     if (hold.outcome === "hold") {
-      setPaymentStatus("held");
-      setHoldReason(hold.reason);
+      holdPayment(hold.reason);
       router.push("/held");
     } else {
-      setPaymentStatus("sent");
+      finishPayment();
       router.push("/sent");
     }
   }

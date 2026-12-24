@@ -243,7 +243,7 @@ Shared state group. Tasks 12.1, 12.2, 12.3, 12.4, 12.5, 11.3, 11.4, 11.11, 11.12
   _Requirements: UP-12, UP-17_
 - [x] 12.2 Test: after "Release anyway" or "Send the payment anyway" the hold reason is cleared, and a held payment always has its status and hold reason set together; confirm it fails and commit
   _Requirements: UP-16, UP-17_
-- [ ] 12.3 Code: replace the raw `setCurrentPayment`, `setPaymentStatus`, and `setHoldReason` on the context with actions (`holdPayment(reason)`, `finishPayment()`, `startPayment`, `clearPayment`); build `startPayment` from `clearPayment`; drop status values that nothing reads
+- [x] 12.3 Code: replace the raw `setCurrentPayment`, `setPaymentStatus`, and `setHoldReason` on the context with actions (`holdPayment(reason)`, `finishPayment()`, `startPayment`, `clearPayment`); build `startPayment` from `clearPayment`; drop status values that nothing reads
   _Requirements: UP-16, UP-17_
 - [x] 12.4 Test: after "Cancel payment" on the held and confirm-release screens, the only navigation is to `/cancelled`; the guard must not also send the user to `/send`. Also after "Release anyway", "Send the payment anyway", and Continue with all answers No. Found while writing 11.15: today `push("/cancelled")` is followed by `replace("/send")`, so the customer most likely ends up on `/send`; confirm it fails and commit
   _Requirements: UP-17, UP-18, UP-08c_

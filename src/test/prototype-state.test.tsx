@@ -21,8 +21,7 @@ const SOME_ANSWERS = { "contacted-first": "yes", pressured: "no" } as const;
 /** Puts a payment halfway through the flow: held, with answers and a check result. */
 function holdFirstPayment(state: ReturnType<typeof usePrototype>) {
   state.startPayment(FIRST);
-  state.setPaymentStatus("held");
-  state.setHoldReason("suspicious-message");
+  state.holdPayment("suspicious-message");
   state.setAnswers(SOME_ANSWERS);
   state.setMessageCheckResult(SUSPICIOUS);
 }

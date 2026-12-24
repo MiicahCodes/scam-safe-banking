@@ -3,27 +3,39 @@
 // Shared prototype state across all screens.
 // Uses React context — no localStorage, no URL params, no server.
 //
+// The state is changed only through actions, never through raw setters, so values that belong
+// together (status and hold reason, a payment and its answers) cannot drift apart.
+//
 // Wrap the app with <PrototypeProvider> in layout.tsx (or the nearest
 // client boundary) so every page can read and update the payment state.
 
 import { createContext, useContext, useState, ReactNode } from "react";
-import type { Answers, CurrentPayment, HoldReason, PaymentStatus } from "../types/payment";
+import type {
+  Answers,
+  CurrentPayment,
+  HoldKind,
+  HoldReason,
+  PaymentStatus,
+} from "../types/payment";
 import type { MessageCheckResult } from "../types/messageCheck";
 
 interface PrototypeState {
   currentPayment: CurrentPayment | null;
+  /** "none" while the payment is being set up, "held" while it waits, "sent" once it is finished. */
   paymentStatus: PaymentStatus;
+  /** Why the payment is held. Always set while the status is "held", and null otherwise. */
   holdReason: HoldReason;
   /** The scam question answers, by question id. Kept here so they survive a message check. */
   answers: Answers;
   messageCheckResult: MessageCheckResult | null;
-  setCurrentPayment: (payment: CurrentPayment) => void;
-  setPaymentStatus: (status: PaymentStatus) => void;
-  setHoldReason: (reason: HoldReason) => void;
   setAnswers: (answers: Answers) => void;
   setMessageCheckResult: (result: MessageCheckResult | null) => void;
   /** Starts a new payment with a clean slate, so old answers and checks never carry over. */
   startPayment: (payment: CurrentPayment) => void;
+  /** Holds the payment and records why, in one step. */
+  holdPayment: (reason: HoldKind) => void;
+  /** Marks the payment as sent. A finished payment has no hold reason. */
+  finishPayment: () => void;
   /** Resets all payment-related state back to initial values. */
   clearPayment: () => void;
 }
@@ -55,20 +67,32 @@ export function PrototypeProvider({
     initialMessageCheckResult,
   );
 
-  function clearPayment() {
-    setCurrentPayment(null);
+  /** Everything that belongs to one payment, other than the payment itself. */
+  function resetPaymentFlow() {
     setPaymentStatus("none");
     setHoldReason(null);
     setAnswers({});
     setMessageCheckResult(null);
   }
 
+  function clearPayment() {
+    setCurrentPayment(null);
+    resetPaymentFlow();
+  }
+
   function startPayment(payment: CurrentPayment) {
     setCurrentPayment(payment);
-    setPaymentStatus("none");
+    resetPaymentFlow();
+  }
+
+  function holdPayment(reason: HoldKind) {
+    setPaymentStatus("held");
+    setHoldReason(reason);
+  }
+
+  function finishPayment() {
+    setPaymentStatus("sent");
     setHoldReason(null);
-    setAnswers({});
-    setMessageCheckResult(null);
   }
 
   return (
@@ -79,12 +103,11 @@ export function PrototypeProvider({
         holdReason,
         answers,
         messageCheckResult,
-        setCurrentPayment,
-        setPaymentStatus,
-        setHoldReason,
         setAnswers,
         setMessageCheckResult,
         startPayment,
+        holdPayment,
+        finishPayment,
         clearPayment,
       }}
     >

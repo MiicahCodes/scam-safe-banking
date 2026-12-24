@@ -8,7 +8,7 @@ import { validatePayment } from "./validatePayment";
 /** The Send money form: its fields, its errors, and what happens on Continue. */
 export function useSendMoneyForm() {
   const router = useRouter();
-  const { startPayment, setPaymentStatus } = usePrototype();
+  const { startPayment, finishPayment } = usePrototype();
 
   const [payeeId, setPayeeId] = useState<string | null>(null);
   const [newPayeeName, setNewPayeeName] = useState("");
@@ -52,7 +52,7 @@ export function useSendMoneyForm() {
       return;
     }
     // A payment that goes straight through is finished, like one released after the questions.
-    setPaymentStatus("sent");
+    finishPayment();
     router.push("/sent");
   }
 

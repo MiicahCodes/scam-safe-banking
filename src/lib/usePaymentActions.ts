@@ -4,7 +4,7 @@ import { usePrototype } from "./prototypeState";
 /** What the buttons on the held and confirm-release screens do. */
 export function usePaymentActions() {
   const router = useRouter();
-  const { holdReason, setPaymentStatus, clearPayment } = usePrototype();
+  const { holdReason, finishPayment, clearPayment } = usePrototype();
 
   /** "Release anyway": a suspicious message gets one more confirmation first. */
   function release() {
@@ -16,7 +16,7 @@ export function usePaymentActions() {
   }
 
   function sendAnyway() {
-    setPaymentStatus("sent");
+    finishPayment();
     router.push("/sent");
   }
 
