@@ -178,6 +178,74 @@ Found in the 7.1 pass. Each fix has a test step and a code step, committed separ
 - [ ] 10.12 Code: set a darker placeholder color in the theme
   _Requirements: UP-02_
 
+### 11. Review findings
+
+Found by running `#code-review` (`.kiro/steering/code-review.md`) on the ui-prototype code. Each fix has a test step and a code step, committed separately (see `testing.md`). Do not start these until asked. Tasks 11.7 and 11.8 overlap with 10.3, 10.4, 10.9, and 10.10, which also change alert settings; do them together so alerts end up with one place for their styles.
+
+Open question 1, stale check result: a customer answers Yes to the first question, checks a message, then changes the answer back to No. The stored result still holds the payment as "suspicious message". The same result also stays on screen when she leaves the questions and comes back, while the reference code and message boxes are empty. Should changing the answer to No clear the result, or should the result stay until a new payment starts? This is not a task until it is decided.
+
+Open question 2, fixed balance: after a payment is sent, the balance and recent payments on the Dashboard do not change. UP-23 and UP-24 say the data is fixed. Should the demo show the new payment and balance?
+
+Open question 3, tappable number: the number in the held and confirm-release cards is plain text. Should it be a `tel:` link too, as 11.2 does for the button in the check result?
+
+- [ ] 11.1 Test: the "Call us" button in the suspicious-result alert is a link to the bank number (role link, href `tel:` plus the digits of `BANK_PHONE_NUMBER`); confirm it fails and commit
+  _Requirements: UP-21_
+- [ ] 11.2 Code: make "Call us" a `tel:` link built from `BANK_PHONE_NUMBER` in `src/lib/bank.ts`
+  _Requirements: UP-21_
+- [ ] 11.3 Test: "Cancel my held payment" (on `/check` and in the inline check) goes to `/cancelled`, clears the payment, and the guarded screens then send the user to `/send`; confirm it fails and commit
+  _Requirements: UP-17, UP-21_
+- [ ] 11.4 Code: use `cancel` from `usePaymentActions` in `MessageChecker` and remove its set-cancelled-then-clear handler, which changed nothing the user could see
+  _Requirements: UP-17, UP-21_
+- [ ] 11.5 Test: the held and confirm-release screens say what was found. A real code with a flagged link names the link and does not say "no record"; no code names the missing code; a code with no record says "no record". Add an initial check result to the test helper so the screens can start from each case; confirm it fails and commit
+  _Requirements: UP-16, UP-18_
+- [ ] 11.6 Code: pick the held and confirm-release text from the stored check result; update UP-16, UP-18, and the matching line in `product.md` so "no record of sending that message" is only used when it is true
+  _Requirements: UP-16, UP-18_
+- [ ] 11.7 Test: alert title and message colors come from the theme, no screen sets alert colors itself (a source scan, like `bank.test.ts`), and the alert icon size is the same on all four alerts; confirm it fails and commit
+  _Requirements: UP-01, UP-02_
+- [ ] 11.8 Code: set the amber alert styles once in `theme.ts` and remove the copies from the held, confirm-release, questions, and `MessageChecker` alerts
+  _Requirements: UP-01, UP-02_
+- [ ] 11.9 Test: no `Badge` sets an inline color; badge colors come from the theme; the badge contrast test reads the theme colors and still requires 4.5:1; confirm it fails and commit
+  _Requirements: UP-02_
+- [ ] 11.10 Code: define the badge colors in the theme and remove `style={BADGE_COLORS...}` from the badges
+  _Requirements: UP-02_
+- [ ] 11.11 Test: the inline check shows under the "contacted first" question even when that question is not first in the list, and the answers are stored by question id, not position; confirm it fails and commit
+  _Requirements: UP-12, UP-13_
+- [ ] 11.12 Code: give each question a stable id and a named constant for the contacted-first question, key the answers by id, and update `useScamQuestions` and `fakeHoldDecision`
+  _Requirements: UP-12, UP-13_
+- [ ] 11.13 Test: the Dashboard greeting does not say "Good morning" in the afternoon or evening; confirm it fails and commit
+  _Requirements: UP-03_
+- [ ] 11.14 Code: use a greeting that is right at any time, such as "Welcome back, Margaret", unless you prefer one that follows the time of day
+  _Requirements: UP-03_
+- [ ] 11.15 Test: after a payment is sent or cancelled, `/questions`, `/held`, and `/confirm-release` send the user back to `/send`, while `/sent` still shows the payee and amount; confirm it fails and commit
+  _Requirements: UP-08c, UP-18b_
+- [ ] 11.16 Code: stop treating a finished payment as in progress, in `useRequirePayment` or by clearing it, and keep what `/sent` needs to show
+  _Requirements: UP-08c, UP-18b_
+- [ ] 11.17 Test: the $500 limit is one named constant and the pause reason text is built from it (change the constant in the test and the text changes); confirm it fails and commit
+  _Requirements: UP-06, UP-09a_
+- [ ] 11.18 Code: add `LARGE_NEW_PAYEE_AMOUNT_CENTS` in `src/lib/limits.ts`, use it in `fakePauseRule`, and build the reason text with `formatCents`
+  _Requirements: UP-06, UP-09a_
+- [ ] 11.19 Test: render tests for `/check` that no test covers today: the text for each code result, the flagged link text, the warning alert for a suspicious result, the clean-result note with no alert, the cancel button shown only while a payment is held, and the empty message error. These describe behavior that already works, so they cannot fail first; show each can fail by breaking the code temporarily, then restore it and commit
+  _Requirements: UP-19, UP-20, UP-21, UP-22_
+- [ ] 11.20 Test: a `useMessageChecker` hook shows the empty message error, stores a result after a check, and cancels a held payment; confirm it fails on the missing module and commit
+  _Requirements: UP-19, UP-20, UP-21_
+- [ ] 11.21 Code: move the form state, validation, and handlers out of `MessageChecker` into `src/lib/useMessageChecker.ts`, so the component only reads state and renders
+  _Requirements: UP-19, UP-20, UP-21_
+- [ ] 11.22 Test: move the duplicated `answer` helper from the two questions test files into `src/test`. This is a refactor of tests, so the existing tests stay green and there is no failing step
+  _Requirements: UP-09, UP-12_
+
+### 12. State review findings
+
+Found by running `#code-review` on `src/lib/prototypeState.tsx` and the code that uses it. Each fix has a test step and a code step, committed separately (see `testing.md`).
+
+Shared state group. Tasks 12.1, 12.2, 12.3, 11.3, 11.4, 11.11, 11.12, 11.15, and 11.16 all change the shared state, so they are done together, in this order, after the other tasks in sections 10 and 11. First 12.1, so the reset tests protect the refactor. Then 11.15 and 11.16, so a finished payment is no longer in progress. Then 11.3 and 11.4, so the cancel button goes to `/cancelled` (11.3 is the test step for 11.4). Then 11.11 and 11.12, so answers are keyed by question id (11.11 is the test step for 11.12). Last 12.2 and 12.3, to replace the raw setters with actions. Tasks 11.20 and 11.21 also use the cancel action, so they come after this group. Run all tests after every commit in the group.
+
+- [ ] 12.1 Test: a probe component shows that `startPayment` and `clearPayment` reset the payment, status, hold reason, answers, and check result, and that a second payment starts with no old answers or check result. These describe behavior that already works, so they cannot fail first; show each can fail by removing a reset, then restore it and commit
+  _Requirements: UP-12, UP-17_
+- [ ] 12.2 Test: after "Release anyway" or "Send the payment anyway" the hold reason is cleared, and a held payment always has its status and hold reason set together; confirm it fails and commit
+  _Requirements: UP-16, UP-17_
+- [ ] 12.3 Code: replace the raw `setCurrentPayment`, `setPaymentStatus`, and `setHoldReason` on the context with actions (`holdPayment(reason)`, `finishPayment()`, `startPayment`, `clearPayment`); build `startPayment` from `clearPayment`; drop status values that nothing reads
+  _Requirements: UP-16, UP-17_
+
 ## Notes
 
 Done means `npm run build`, `npm run lint`, and `npm test` all pass. A reviewer can click through:
@@ -236,7 +304,32 @@ Done means `npm run build`, `npm run lint`, and `npm test` all pass. A reviewer 
     { "id": 40, "tasks": ["10.9"] },
     { "id": 41, "tasks": ["10.10"] },
     { "id": 42, "tasks": ["10.11"] },
-    { "id": 43, "tasks": ["10.12"] }
+    { "id": 43, "tasks": ["10.12"] },
+    { "id": 44, "tasks": ["11.1"] },
+    { "id": 45, "tasks": ["11.2"] },
+    { "id": 46, "tasks": ["11.5"] },
+    { "id": 47, "tasks": ["11.6"] },
+    { "id": 48, "tasks": ["11.7"] },
+    { "id": 49, "tasks": ["11.8"] },
+    { "id": 50, "tasks": ["11.9"] },
+    { "id": 51, "tasks": ["11.10"] },
+    { "id": 52, "tasks": ["11.13"] },
+    { "id": 53, "tasks": ["11.14"] },
+    { "id": 54, "tasks": ["11.17"] },
+    { "id": 55, "tasks": ["11.18"] },
+    { "id": 56, "tasks": ["11.19"] },
+    { "id": 57, "tasks": ["11.22"] },
+    { "id": 58, "tasks": ["12.1"] },
+    { "id": 59, "tasks": ["11.15"] },
+    { "id": 60, "tasks": ["11.16"] },
+    { "id": 61, "tasks": ["11.3"] },
+    { "id": 62, "tasks": ["11.4"] },
+    { "id": 63, "tasks": ["11.11"] },
+    { "id": 64, "tasks": ["11.12"] },
+    { "id": 65, "tasks": ["12.2"] },
+    { "id": 66, "tasks": ["12.3"] },
+    { "id": 67, "tasks": ["11.20"] },
+    { "id": 68, "tasks": ["11.21"] }
   ]
 }
 ```
