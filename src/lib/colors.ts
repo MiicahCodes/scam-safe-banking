@@ -4,8 +4,8 @@
 /** Secondary (dimmed) grey text on white. 6.09:1. */
 export const SECONDARY_TEXT_COLOR = "#5c636a";
 
-/** Placeholder text on white. STUB for the failing-test commit: Mantine's default grey, about 2.1:1. */
-export const PLACEHOLDER_TEXT_COLOR = "#adb5bd";
+/** Placeholder text on white. Mantine's default grey is only 2.1:1; this is 4.69:1 and still lighter than typed text. */
+export const PLACEHOLDER_TEXT_COLOR = "#6c757d";
 
 /** Mantine's red shade 6 darkened for error text and red outline buttons. 5.46:1 on white. */
 export const ERROR_RED = "#c92a2a";
