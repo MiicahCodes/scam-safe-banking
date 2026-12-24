@@ -101,6 +101,13 @@ export const theme = createTheme({
         root: { fontSize: "var(--mantine-font-size-md)" },
       },
     },
+    // Mantine sets alert titles and text to 16px; body text must be 18px or larger (UP-01).
+    Alert: {
+      styles: {
+        title: { fontSize: "var(--mantine-font-size-md)" },
+        message: { fontSize: "var(--mantine-font-size-md)" },
+      },
+    },
     // The Yes/No answers are the main thing a customer taps on the questions screen.
     // Mantine's default is about 30px tall with 16px text, so make each option 44px and 18px.
     SegmentedControl: {
