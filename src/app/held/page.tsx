@@ -9,6 +9,7 @@ import {
   Text,
 } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
+import { describeHoldFindings } from "../../lib/messageFindingText";
 import { usePrototype } from "../../lib/prototypeState";
 import { usePaymentActions } from "../../lib/usePaymentActions";
 import { useRequirePayment } from "../../lib/useRequirePayment";
@@ -16,7 +17,7 @@ import { formatCents } from "../../lib/format";
 import { CallUsCard } from "../../components/CallUsCard";
 
 export default function HeldPage() {
-  const { holdReason } = usePrototype();
+  const { holdReason, messageCheckResult } = usePrototype();
   const { release, cancel } = usePaymentActions();
   const currentPayment = useRequirePayment();
 
@@ -46,11 +47,12 @@ export default function HeldPage() {
               scams. You can still send it — it&apos;s your money.
             </Text>
 
-            {holdReason === "suspicious-message" && (
-              <Text size="md" fw={500}>
-                You checked a message and we have no record of sending it.
-              </Text>
-            )}
+            {holdReason === "suspicious-message" &&
+              describeHoldFindings(messageCheckResult).map((line) => (
+                <Text key={line} size="md" fw={500}>
+                  {line}
+                </Text>
+              ))}
           </Stack>
         </Paper>
 

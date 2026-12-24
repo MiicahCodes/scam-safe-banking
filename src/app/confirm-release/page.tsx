@@ -9,15 +9,20 @@ import {
   Text,
 } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
+import { describeConfirmFinding } from "../../lib/messageFindingText";
 import { usePaymentActions } from "../../lib/usePaymentActions";
+import { usePrototype } from "../../lib/prototypeState";
 import { useRequirePayment } from "../../lib/useRequirePayment";
 import { CallUsCard } from "../../components/CallUsCard";
 
 export default function ConfirmReleasePage() {
+  const { messageCheckResult } = usePrototype();
   const { sendAnyway, cancel } = usePaymentActions();
   const currentPayment = useRequirePayment();
 
   if (!currentPayment) return null;
+
+  const finding = describeConfirmFinding(messageCheckResult);
 
   return (
     <Container size="xs" py="xl">
@@ -26,14 +31,13 @@ export default function ConfirmReleasePage() {
           color="harbor-amber"
           variant="light"
           icon={<IconAlertTriangle size={20} />}
-          title="We have no record of that message"
+          title={finding.title}
           styles={{
             title: { color: "var(--mantine-color-dark-9)" },
             message: { color: "var(--mantine-color-dark-9)" },
           }}
         >
-          The message you checked does not match anything we sent you. If someone
-          is asking you to make this payment, it may be a scam.
+          {finding.text}
         </Alert>
 
         <Paper p="lg" withBorder>

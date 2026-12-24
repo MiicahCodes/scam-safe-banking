@@ -198,7 +198,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-17, UP-21_
 - [x] 11.5 Test: the held and confirm-release screens say what was found. A real code with a flagged link names the link and does not say "no record"; no code names the missing code; a code with no record says "no record". Add an initial check result to the test helper so the screens can start from each case; confirm it fails and commit
   _Requirements: UP-16, UP-18_
-- [ ] 11.6 Code: pick the held and confirm-release text from the stored check result; update UP-16, UP-18, and the matching line in `product.md` so "no record of sending that message" is only used when it is true
+- [x] 11.6 Code: pick the held and confirm-release text from the stored check result; update UP-16, UP-18, and the matching line in `product.md` so "no record of sending that message" is only used when it is true
   _Requirements: UP-16, UP-18_
 - [ ] 11.7 Test: alert title and message colors come from the theme, no screen sets alert colors itself (a source scan, like `bank.test.ts`), and the alert icon size is the same on all four alerts; confirm it fails and commit
   _Requirements: UP-01, UP-02_

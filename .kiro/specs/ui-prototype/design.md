@@ -326,8 +326,9 @@ The Check a message entry point is a card, not a text link, so it is easy to fin
 │  your money."                           │
 │                                          │
 │  [If held due to suspicious message:]   │
-│  Text (amber): "You checked a message   │
-│  and we have no record of sending it."  │
+│  Text (amber): what the check found:    │
+│  no record, no reference code, or a     │
+│  flagged link (one line for each)       │
 │                                          │
 │ Stack (gap sm)                          │
 │  Button (primary):   "Release anyway"   │

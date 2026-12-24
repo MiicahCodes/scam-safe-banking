@@ -196,6 +196,7 @@ The pause rule and message check logic are **not** implemented here. Those belon
 **Acceptance criteria:**
 - Release anyway with reason=suspicious-message → navigates to `/confirm-release`.
 - Release anyway with reason=questions → navigates directly to `/sent`.
+- The held screen says what the check found: no record of the code, no reference code, or a flagged link. It says "we have no record" only when the code is not in our log.
 
 ### UP-17
 **When** a user chooses "Cancel payment" on the Payment held screen, **the system shall** navigate to the Payment cancelled screen and clear the prototype payment state.
@@ -210,10 +211,11 @@ The pause rule and message check logic are **not** implemented here. Those belon
 ## Confirm release
 
 ### UP-18
-**When** the Confirm release screen is shown, **the system shall** state clearly that Harborlight has no record of sending the checked message, and offer two options: send anyway, or cancel.
+**When** the Confirm release screen is shown, **the system shall** state clearly what the message check found, and offer two options: send anyway, or cancel.
 
 **Acceptance criteria:**
-- Text includes "we have no record of sending that message" or equivalent.
+- The text says what was found: no record of the code, no reference code, or a flagged link.
+- The text says "we have no record" only when the code is not in our log.
 - "Send the payment anyway" navigates to `/sent`.
 - "Cancel payment" navigates to `/cancelled` and clears state.
 - The Confirm release screen also shows a "Call us first" option displaying the bank phone number (1-800-555-0199) and a note to use the number on the back of the card if different.

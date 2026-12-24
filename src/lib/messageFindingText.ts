@@ -1,0 +1,50 @@
+import type { MessageCheckResult } from "../types/messageCheck";
+
+// Plain-language text for what a message check found. "We have no record" is only true when the
+// code is not in our log, so each finding has its own wording. Calm and direct, no alarm words.
+
+const NO_RECORD = "You checked a message and we have no record of sending it.";
+const NO_CODE =
+  "You checked a message that has no reference code. Real Harborlight messages always include one.";
+const FLAGGED_LINK = "The message you checked has a link that was flagged as dangerous.";
+
+/** The lines the held screen shows under "Your payment has been paused". */
+export function describeHoldFindings(result: MessageCheckResult | null): string[] {
+  // A held payment with no stored result keeps the original wording.
+  if (!result) return [NO_RECORD];
+
+  const lines: string[] = [];
+  if (result.codeVerdict === "no-record") lines.push(NO_RECORD);
+  if (result.codeVerdict === "no-code") lines.push(NO_CODE);
+  if (result.linkVerdict === "flagged") lines.push(FLAGGED_LINK);
+  return lines;
+}
+
+const SCAM_WARNING = "If someone is asking you to make this payment, it may be a scam.";
+
+/** The title and text of the alert on the confirm-release screen. */
+export function describeConfirmFinding(result: MessageCheckResult | null): {
+  title: string;
+  text: string;
+} {
+  if (!result || result.codeVerdict === "no-record") {
+    const linkNote = result?.linkVerdict === "flagged" ? " It also has a link that was flagged as dangerous." : "";
+    return {
+      title: "We have no record of that message",
+      text: `The message you checked does not match anything we sent you.${linkNote} ${SCAM_WARNING}`,
+    };
+  }
+
+  if (result.codeVerdict === "no-code") {
+    const linkNote = result.linkVerdict === "flagged" ? " It also has a link that was flagged as dangerous." : "";
+    return {
+      title: "That message has no reference code",
+      text: `Real Harborlight messages always include a reference code, and the message you checked has none.${linkNote} ${SCAM_WARNING}`,
+    };
+  }
+
+  return {
+    title: "That message has a dangerous link",
+    text: `The message you checked has a link that was flagged as dangerous. ${SCAM_WARNING}`,
+  };
+}
