@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { fakeHoldDecision, fakePauseRule } from "./fakeDecisions";
+import { QUESTIONS } from "./questions";
 import { usePrototype } from "./prototypeState";
 import type { Answer, CurrentPayment } from "../types/payment";
 
@@ -13,14 +14,14 @@ export function useScamQuestions(payment: CurrentPayment | null) {
 
   const pauseReasons = payment ? fakePauseRule(payment).reasons : [];
 
-  function setAnswer(index: number, value: Answer) {
-    setAnswers(answers.map((existing, i) => (i === index ? value : existing)));
+  function setAnswer(questionId: string, value: Answer) {
+    setAnswers({ ...answers, [questionId]: value });
     setShowError(false);
   }
 
   /** Continue stays enabled; an unanswered question shows a message instead of navigating. */
   function submit() {
-    if (answers.some((answer) => answer === null)) {
+    if (QUESTIONS.some((question) => !answers[question.id])) {
       setShowError(true);
       return;
     }

@@ -7,7 +7,6 @@ export interface Question {
 /** The question whose Yes answer offers to check the message that contacted the customer. */
 export const CONTACTED_FIRST_QUESTION_ID = "contacted-first";
 
-// STUB for the failing-test commit: nothing reads this module yet.
 export const QUESTIONS: Question[] = [
   { id: "contacted-first", text: "Did someone contact you first asking you to make this payment?" },
   { id: "pressured", text: "Is someone pressuring you to pay quickly?" },

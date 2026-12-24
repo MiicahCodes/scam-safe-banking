@@ -16,16 +16,18 @@ function Wrapper({ children }: { children: ReactNode }) {
   return <PrototypeProvider>{children}</PrototypeProvider>;
 }
 
+const SOME_ANSWERS = { "contacted-first": "yes", pressured: "no" } as const;
+
 /** Puts a payment halfway through the flow: held, with answers and a check result. */
 function holdFirstPayment(state: ReturnType<typeof usePrototype>) {
   state.startPayment(FIRST);
   state.setPaymentStatus("held");
   state.setHoldReason("suspicious-message");
-  state.setAnswers(["yes", "no", "no", "no"]);
+  state.setAnswers(SOME_ANSWERS);
   state.setMessageCheckResult(SUSPICIOUS);
 }
 
-const EMPTY_ANSWERS = [null, null, null, null];
+const EMPTY_ANSWERS = {};
 
 describe("Shared prototype state", () => {
   it("UP-12: starting a new payment resets status, hold reason, answers, and check result", () => {
@@ -60,10 +62,10 @@ describe("Shared prototype state", () => {
     act(() => {
       result.current.startPayment(FIRST);
     });
-    act(() => result.current.setAnswers(["yes", "no", "no", "no"]));
+    act(() => result.current.setAnswers(SOME_ANSWERS));
     act(() => result.current.setMessageCheckResult(SUSPICIOUS));
 
-    expect(result.current.answers).toEqual(["yes", "no", "no", "no"]);
+    expect(result.current.answers).toEqual(SOME_ANSWERS);
     expect(result.current.messageCheckResult).toEqual(SUSPICIOUS);
   });
 
@@ -71,9 +73,9 @@ describe("Shared prototype state", () => {
     const { result } = renderHook(() => usePrototype(), { wrapper: Wrapper });
     act(() => result.current.startPayment(FIRST));
 
-    act(() => result.current.setAnswers(["no", "yes", null, null]));
-    act(() => result.current.setAnswers(result.current.answers.map((a, i) => (i === 0 ? "yes" : a))));
+    act(() => result.current.setAnswers({ "contacted-first": "no", pressured: "yes" }));
+    act(() => result.current.setAnswers({ ...result.current.answers, "contacted-first": "yes" }));
 
-    expect(result.current.answers).toEqual(["yes", "yes", null, null]);
+    expect(result.current.answers).toEqual({ "contacted-first": "yes", pressured: "yes" });
   });
 });

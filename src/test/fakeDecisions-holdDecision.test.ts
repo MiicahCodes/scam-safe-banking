@@ -1,13 +1,18 @@
 import { describe, it, expect } from "vitest";
 import { fakeHoldDecision } from "../lib/fakeDecisions";
-import type { Answer } from "../types/payment";
+import type { Answers } from "../types/payment";
 import type { MessageCheckResult } from "../types/messageCheck";
 
 // UP-10, UP-11, UP-13, UP-14: what happens after the scam questions.
 // fakeHoldDecision is a placeholder for the real safe-send hold logic.
 
-const ALL_NO: Answer[] = ["no", "no", "no", "no"];
-const ONE_YES: Answer[] = ["yes", "no", "no", "no"];
+const ALL_NO: Answers = {
+  "contacted-first": "no",
+  pressured: "no",
+  secret: "no",
+  "gift-cards-or-crypto": "no",
+};
+const ONE_YES: Answers = { ...ALL_NO, "contacted-first": "yes" };
 
 const CLEAN: MessageCheckResult = { codeVerdict: "sent", linkVerdict: "not-flagged" };
 const NO_RECORD: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "not-flagged" };

@@ -10,7 +10,7 @@
 import { LARGE_NEW_PAYEE_AMOUNT_CENTS } from "./limits";
 import { SENT_MESSAGES, SEEDED_BAD_URL } from "./prototypeData";
 import type {
-  Answer,
+  Answers,
   CurrentPayment,
   HoldDecision,
   PauseDecision,
@@ -89,7 +89,7 @@ export function isSuspiciousResult(result: MessageCheckResult): boolean {
  * Holds when a message check was suspicious (even if every answer is no), or when any answer is yes.
  */
 export function fakeHoldDecision(
-  answers: Answer[],
+  answers: Answers,
   messageCheck: MessageCheckResult | null,
 ): HoldDecision {
   // A suspicious message wins over the answers: scammers coach people on what to say,
@@ -97,7 +97,7 @@ export function fakeHoldDecision(
   if (messageCheck && isSuspiciousResult(messageCheck)) {
     return { outcome: "hold", reason: "suspicious-message" };
   }
-  if (answers.some((answer) => answer === "yes")) {
+  if (Object.values(answers).some((answer) => answer === "yes")) {
     return { outcome: "hold", reason: "questions" };
   }
   return { outcome: "proceed", reason: null };

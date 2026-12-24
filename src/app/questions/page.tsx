@@ -14,15 +14,9 @@ import { IconAlertTriangle } from "@tabler/icons-react";
 import { useRequirePayment } from "../../lib/useRequirePayment";
 import { useScamQuestions } from "../../lib/useScamQuestions";
 import { describePauseReason } from "../../lib/pauseReasonText";
+import { CONTACTED_FIRST_QUESTION_ID, QUESTIONS } from "../../lib/questions";
 import { MessageChecker } from "../../components/MessageChecker";
 import { YesNoQuestion } from "../../components/YesNoQuestion";
-
-const QUESTIONS: { id: string; text: string }[] = [
-  { id: "q1", text: "Did someone contact you first asking you to make this payment?" },
-  { id: "q2", text: "Is someone pressuring you to pay quickly?" },
-  { id: "q3", text: "Did someone ask you to keep this payment secret?" },
-  { id: "q4", text: "Were you asked to buy gift cards or crypto?" },
-];
 
 export default function QuestionsPage() {
   const currentPayment = useRequirePayment();
@@ -50,15 +44,15 @@ export default function QuestionsPage() {
 
         <Paper p="lg" withBorder>
           <Stack gap="lg">
-            {QUESTIONS.map((q, i) => (
+            {QUESTIONS.map((q) => (
               <YesNoQuestion
                 key={q.id}
                 text={q.text}
-                value={answers[i]}
-                onChange={(value) => setAnswer(i, value)}
+                value={answers[q.id] ?? null}
+                onChange={(value) => setAnswer(q.id, value)}
               >
                 {/* Inline check: the user never leaves the payment. */}
-                {i === 0 && answers[0] === "yes" && (
+                {q.id === CONTACTED_FIRST_QUESTION_ID && answers[q.id] === "yes" && (
                   <Stack gap="md">
                     <Alert
                       icon={<IconAlertTriangle size={20} />}
