@@ -188,7 +188,7 @@ Open question 2, fixed balance: after a payment is sent, the balance and recent 
 
 Open question 3, tappable number: the number in the held and confirm-release cards is plain text. Should it be a `tel:` link too, as 11.2 does for the button in the check result?
 
-- [ ] 11.1 Test: the "Call us" button in the suspicious-result alert is a link to the bank number (role link, href `tel:` plus the digits of `BANK_PHONE_NUMBER`); confirm it fails and commit
+- [x] 11.1 Test: the "Call us" button in the suspicious-result alert is a link to the bank number (role link, href `tel:` plus the digits of `BANK_PHONE_NUMBER`); confirm it fails and commit
   _Requirements: UP-21_
 - [ ] 11.2 Code: make "Call us" a `tel:` link built from `BANK_PHONE_NUMBER` in `src/lib/bank.ts`
   _Requirements: UP-21_
