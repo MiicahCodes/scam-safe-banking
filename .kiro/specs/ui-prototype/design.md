@@ -173,11 +173,20 @@ No sidebar. Navigation is contextual — each screen has its own back/home link.
 │  │  · 8 Dec  — Corner Deli $23.50   │  │
 │  └───────────────────────────────────┘  │
 │                                          │
-│  Anchor: "Check a message"  →  /check   │
+│  ┌───────────────────────────────────┐  │
+│  │ Paper (card, same as balance)     │  │
+│  │  Title h3: "Check a message"      │  │
+│  │  Text: "Got a message that says   │  │
+│  │  it's from us? Check it here."    │  │
+│  │  Button (outline): "Check a       │  │
+│  │  message"  →  /check              │  │
+│  └───────────────────────────────────┘  │
 └─────────────────────────────────────────┘
 ```
 
-**Key components:** `AppShell`, `Container`, `Stack`, `Paper`, `Title`, `Text`, `Button`, `Anchor`, `Table`  
+The Check a message entry point is a card, not a text link, so it is easy to find. The button has no arrow: a left arrow reads as "back".
+
+**Key components:** `AppShell`, `Container`, `Stack`, `Paper`, `Title`, `Text`, `Button`, `Table`  
 **Accessibility:** "Send money" button is the primary action — large, full-width, 44px+. Balance figure uses `Title` (h1) so it reads as the most prominent number on the page.
 
 ---
@@ -249,11 +258,15 @@ No sidebar. Navigation is contextual — each screen has its own back/home link.
 │                                          │
 │  [If Q1 = Yes — revealed inline:]       │
 │  ┌─────────────────────────────────┐   │
-│  │ Paper (amber tint, border)      │   │
+│  │ Paper (amber border, icon)      │   │
 │  │ Text: "Would you like to check  │   │
 │  │ if that message came from us?"  │   │
-│  │ Button (outline): "Check the    │   │
-│  │ message →"  →  /check?from=pay  │   │
+│  │ TextInput: "Reference code"     │   │
+│  │ Textarea: "Paste the message    │   │
+│  │ here"                           │   │
+│  │ Button (outline): "Check this   │   │
+│  │ message"  (no navigation)       │   │
+│  │ [Result shown here, inline]     │   │
 │  └─────────────────────────────────┘   │
 │                                          │
 │  Q2: "Is someone pressuring you to pay  │
@@ -274,6 +287,10 @@ No sidebar. Navigation is contextual — each screen has its own back/home link.
 │  "Continue"                             │
 └─────────────────────────────────────────┘
 ```
+
+**Why the payment was paused:** under the intro text, a short list shows each reason returned by the fake pause rule (for example "You're paying someone new, and the amount is $500 or more."). The reasons are plain language, with no alarm wording.
+
+**Inline check:** the same `MessageChecker` component used on `/check` renders under Q1. The user never leaves the payment. The answers and the check result live in shared prototype state, so nothing is lost.
 
 **On submit:**
 - Any unanswered question → show "Please answer each question", do not navigate.
@@ -491,8 +508,11 @@ prototypeState (held in a React context or top-level page state):
   currentPayment: { payee, amount, memo } | null
   paymentStatus: "none" | "held" | "sent" | "cancelled"
   holdReason: "questions" | "suspicious-message" | null
-  messageCheckResult: "sent" | "no-record" | "no-code" | "suspicious-url" | null
+  answers: ("yes" | "no" | null)[]   // the four scam questions
+  messageCheckResult: { codeVerdict, linkVerdict, date?, subject? } | null
 ```
+
+`codeVerdict` is `"sent" | "no-record" | "no-code"`. `linkVerdict` is `"flagged" | "not-flagged"`. They are separate fields so a flagged link can never hide what the code lookup found. These types live in `src/types` and are imported everywhere.
 
 Navigating between screens passes state via URL params or React context. No `localStorage` or cookies needed for the prototype.
 
@@ -519,4 +539,11 @@ src/lib/
   prototypeData.ts           # Fake payees, sent-message log, recent payments
   fakeDecisions.ts           # Temporary pause rule and message check fakes (placeholder for src/server/)
   prototypeState.ts          # React context for shared payment/check state
+
+src/types/
+  payment.ts                 # CurrentPayment, PauseReason, PauseDecision
+  messageCheck.ts            # CodeVerdict, LinkVerdict, MessageCheckResult
+
+src/components/
+  MessageChecker.tsx         # Reference code + message form and result; used by /check and /questions
 ```

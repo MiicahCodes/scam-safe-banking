@@ -29,6 +29,7 @@ The pause rule and message check logic are **not** implemented here. Those belon
 
 **Acceptance criteria:**
 - Body text renders at 18px or larger on every screen.
+- Secondary text (helper text, captions, header name) also renders at 18px or larger.
 - Primary buttons render at 44px or taller.
 - Warning states use amber paired with an icon or text label — never colour alone.
 
@@ -37,6 +38,7 @@ The pause rule and message check logic are **not** implemented here. Those belon
 
 **Acceptance criteria:**
 - No text fails a WCAG AA contrast check against its direct background.
+- Secondary (grey) text, error text, and badge text each meet a 4.5:1 contrast ratio.
 
 ---
 
@@ -49,11 +51,12 @@ The pause rule and message check logic are **not** implemented here. Those belon
 - Navigating to `/` renders the Dashboard without a login prompt.
 
 ### UP-04
-**When** a user is on the Dashboard, **the system shall** provide a "Send money" button that navigates to the Send money screen, and a "Check a message" link that navigates to the Check a message screen.
+**When** a user is on the Dashboard, **the system shall** provide a "Send money" button that navigates to the Send money screen, and a "Check a message" card with a button that navigates to the Check a message screen.
 
 **Acceptance criteria:**
 - Clicking "Send money" navigates to `/send`.
-- Clicking "Check a message" navigates to `/check`.
+- The "Check a message" card sits below the balance card and shows the line "Got a message that says it's from us? Check it here."
+- The card has a "Check a message" button with no back arrow; clicking it navigates to `/check`.
 
 ### UP-05
 **When** a user is on any screen other than the Dashboard, **the system shall** provide a visible link to return to the Dashboard.
@@ -125,6 +128,14 @@ The pause rule and message check logic are **not** implemented here. Those belon
 - Clicking "Continue" before all questions are answered shows the message "Please answer each question" near the button without navigating away.
 - Once all questions are answered, clicking "Continue" navigates normally.
 
+### UP-09a
+**When** the Scam questions screen is shown, **the system shall** tell the user in plain language why the payment was paused.
+
+**Acceptance criteria:**
+- A new payee with amount ≥ $500 shows "You're paying someone new, and the amount is $500 or more."
+- A memo containing a scam keyword shows a reason that names the keyword, for example: The note mentions "gift card".
+- When both conditions apply, both reasons are shown.
+
 ### UP-10
 **When** a user submits the Scam questions screen with no yes answers, **the system shall** navigate to the Payment sent screen.
 
@@ -143,6 +154,10 @@ The pause rule and message check logic are **not** implemented here. Those belon
 **Acceptance criteria:**
 - Answering yes to Q1 shows the inline message check offer in place, below Q1.
 - Answering no to Q1 hides or never shows the inline offer.
+- Accepting the offer shows the reference code and message fields on the Scam questions screen, with no navigation.
+- The check result appears below Q1 on the Scam questions screen.
+- Answers already given stay selected after the check, because they are held in shared prototype state.
+- After the check, "Continue" is still available on the same screen.
 
 ### UP-13
 **When** a user accepts the inline offer and checks a message that the temporary fake marks as suspicious, **the system shall** navigate to the Payment held screen regardless of the other question answers.
@@ -229,6 +244,7 @@ The pause rule and message check logic are **not** implemented here. Those belon
 **When** a user submits the Check a message form with a reference code and message text, **the system shall** display a result for the reference code lookup and any URL findings from the temporary fake check.
 
 **Acceptance criteria:**
+- A reference code is trimmed and converted to upper case before the lookup, so " hbl-2026-0892 " matches HBL-2026-0892.
 - A matching code shows "We sent this" with the date and subject.
 - An unrecognised code shows "We have no record of this message."
 - A missing code shows "No reference code — real Harborlight messages always include one."
@@ -274,7 +290,7 @@ Margaret's account shows a balance and at least three recent payments with payee
 ### UP-25
 The sent-message log contains exactly three sample entries that demonstrate the three Check a message outcomes. Reference codes use the format `HBL-YYYY-NNNN` (four-digit year, four-digit sequence). Sample messages use dates within 2026.
 
-- **HBL-2026-0892** — a real message Harborlight sent ("Your statement is ready", 1 November 2026). Entering this code shows "We sent this."
+- **HBL-2026-0892** — a real message Harborlight sent ("Your statement is ready", November 1, 2026). Entering this code shows "We sent this."
 - **HBL-2026-9999** — a code that is not in the log. Entering it shows "We have no record of this message."
 - A message with no code at all — submitting without entering a code shows the no-code warning.
 
@@ -282,6 +298,7 @@ The sent-message log contains exactly three sample entries that demonstrate the 
 - Each of the three inputs above produces the correct result text.
 - All reference codes in fake data follow the `HBL-YYYY-NNNN` format.
 - Sample dates in the message log fall in 2026.
+- All dates use US format (for example "November 1, 2026" or "Dec 10, 2026"), and all wording is US English.
 
 ### UP-26
 The temporary fake decisions are isolated in `src/lib/fakeDecisions.ts`, clearly marked with a comment that they are placeholders to be replaced by `src/server/pauseRule.ts` and `src/server/messageCheck.ts` when those specs are implemented.
@@ -289,3 +306,6 @@ The temporary fake decisions are isolated in `src/lib/fakeDecisions.ts`, clearly
 **Acceptance criteria:**
 - `fakeDecisions.ts` exists and contains a header comment naming the two modules it will be replaced by.
 - No other file contains pause rule or message check logic.
+- Payment and message-check types are defined once in `src/types` and imported wherever they are used.
+- The message check result keeps the code verdict and the link verdict as separate fields.
+- The fake pause rule returns its decision together with the reasons for it.
