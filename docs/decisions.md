@@ -185,3 +185,13 @@
 **Reason:** A customer on a phone can tap to call. The "Call us" button in the check result is already a `tel:` link.
 **Alternatives:** Leave the number as plain text.
 ---
+**Date:** 2026-12-24  
+**Decision:** In the safe-send backend, the form sends a payee id for a saved payee or a name for "Someone new". The server sets the new-payee flag, and "Someone new" always counts as new even when the name matches a saved payee.  
+**Reason:** A scammer can use a name Margaret knows, and the client should not be able to claim a payee is known.  
+**Alternatives:** Match by name, ignoring letter case, which the matching-name trick defeats. Trust a client flag.  
+---
+**Date:** 2026-12-24  
+**Decision:** Until the Check a message spec is built, the browser sends its fake message check result with the answers. This is temporary. Reset demo has no protection, which is demo-only.  
+**Reason:** The server cannot look up checks yet. A browser could claim a message was clean, so this is not safe for production.  
+**Alternatives:** Store checks on the server now, which belongs to the Check a message spec.  
+---
