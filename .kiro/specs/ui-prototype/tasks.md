@@ -105,7 +105,7 @@ Findings from the prototype review. Each fix has a test step and a code step. Th
   _Requirements: UP-06, UP-26_
 - [x] 8.6 Code: return the reasons from `fakePauseRule`
   _Requirements: UP-06, UP-26_
-- [ ] 8.7 Test: set up render testing (jsdom helpers, Mantine and router test wrappers); render the Scam questions screen and expect the pause reasons in plain language; confirm it fails and commit
+- [x] 8.7 Test: set up render testing (jsdom helpers, Mantine and router test wrappers); render the Scam questions screen and expect the pause reasons in plain language; confirm it fails and commit
   _Requirements: UP-09a_
 - [ ] 8.8 Code: show the pause reasons on the Scam questions screen
   _Requirements: UP-09a_

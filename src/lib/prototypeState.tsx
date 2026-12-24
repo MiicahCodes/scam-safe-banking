@@ -25,8 +25,15 @@ interface PrototypeState {
 
 const PrototypeContext = createContext<PrototypeState | null>(null);
 
-export function PrototypeProvider({ children }: { children: ReactNode }) {
-  const [currentPayment, setCurrentPayment] = useState<CurrentPayment | null>(null);
+export function PrototypeProvider({
+  children,
+  initialPayment = null,
+}: {
+  children: ReactNode;
+  /** Lets a test start with a payment in progress, as if the Send money form had run. */
+  initialPayment?: CurrentPayment | null;
+}) {
+  const [currentPayment, setCurrentPayment] = useState<CurrentPayment | null>(initialPayment);
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("none");
   const [holdReason, setHoldReason] = useState<HoldReason>(null);
   const [messageCheckResult, setMessageCheckResult] = useState<MessageCheckResult | null>(null);
