@@ -7,18 +7,25 @@
 // client boundary) so every page can read and update the payment state.
 
 import { createContext, useContext, useState, ReactNode } from "react";
-import type { CurrentPayment, HoldReason, PaymentStatus } from "../types/payment";
+import type { Answer, CurrentPayment, HoldReason, PaymentStatus } from "../types/payment";
 import type { MessageCheckResult } from "../types/messageCheck";
+
+const NO_ANSWERS: Answer[] = [null, null, null, null];
 
 interface PrototypeState {
   currentPayment: CurrentPayment | null;
   paymentStatus: PaymentStatus;
   holdReason: HoldReason;
+  /** The four scam question answers. Kept here so they survive a message check. */
+  answers: Answer[];
   messageCheckResult: MessageCheckResult | null;
   setCurrentPayment: (payment: CurrentPayment) => void;
   setPaymentStatus: (status: PaymentStatus) => void;
   setHoldReason: (reason: HoldReason) => void;
+  setAnswers: (answers: Answer[]) => void;
   setMessageCheckResult: (result: MessageCheckResult | null) => void;
+  /** Starts a new payment with a clean slate, so old answers and checks never carry over. */
+  startPayment: (payment: CurrentPayment) => void;
   /** Resets all payment-related state back to initial values. */
   clearPayment: () => void;
 }
@@ -36,12 +43,22 @@ export function PrototypeProvider({
   const [currentPayment, setCurrentPayment] = useState<CurrentPayment | null>(initialPayment);
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("none");
   const [holdReason, setHoldReason] = useState<HoldReason>(null);
+  const [answers, setAnswers] = useState<Answer[]>(NO_ANSWERS);
   const [messageCheckResult, setMessageCheckResult] = useState<MessageCheckResult | null>(null);
 
   function clearPayment() {
     setCurrentPayment(null);
     setPaymentStatus("none");
     setHoldReason(null);
+    setAnswers(NO_ANSWERS);
+    setMessageCheckResult(null);
+  }
+
+  function startPayment(payment: CurrentPayment) {
+    setCurrentPayment(payment);
+    setPaymentStatus("none");
+    setHoldReason(null);
+    setAnswers(NO_ANSWERS);
     setMessageCheckResult(null);
   }
 
@@ -51,11 +68,14 @@ export function PrototypeProvider({
         currentPayment,
         paymentStatus,
         holdReason,
+        answers,
         messageCheckResult,
         setCurrentPayment,
         setPaymentStatus,
         setHoldReason,
+        setAnswers,
         setMessageCheckResult,
+        startPayment,
         clearPayment,
       }}
     >

@@ -12,14 +12,13 @@ import {
   Title,
 } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePrototype } from "../../lib/prototypeState";
-import { fakePauseRule, isSuspiciousResult } from "../../lib/fakeDecisions";
+import { fakeHoldDecision, fakePauseRule } from "../../lib/fakeDecisions";
 import { describePauseReason } from "../../lib/pauseReasonText";
-
-type Answer = "yes" | "no" | null;
+import { MessageChecker } from "../../components/MessageChecker";
+import type { Answer } from "../../types/payment";
 
 const QUESTIONS: { id: string; text: string }[] = [
   { id: "q1", text: "Did someone contact you first asking you to make this payment?" },
@@ -30,9 +29,15 @@ const QUESTIONS: { id: string; text: string }[] = [
 
 export default function QuestionsPage() {
   const router = useRouter();
-  const { currentPayment, messageCheckResult, setPaymentStatus, setHoldReason } = usePrototype();
+  const {
+    currentPayment,
+    answers,
+    setAnswers,
+    messageCheckResult,
+    setPaymentStatus,
+    setHoldReason,
+  } = usePrototype();
 
-  const [answers, setAnswers] = useState<Answer[]>([null, null, null, null]);
   const [showError, setShowError] = useState(false);
 
   // Guard — redirect to /send if no active payment.
@@ -47,31 +52,20 @@ export default function QuestionsPage() {
   const pauseReasons = fakePauseRule(currentPayment).reasons;
 
   function setAnswer(index: number, value: Answer) {
-    setAnswers((prev) => {
-      const next = [...prev];
-      next[index] = value;
-      return next;
-    });
+    setAnswers(answers.map((existing, i) => (i === index ? value : existing)));
     setShowError(false);
   }
 
   function handleContinue() {
-    const allAnswered = answers.every((a) => a !== null);
-    if (!allAnswered) {
+    if (answers.some((a) => a === null)) {
       setShowError(true);
       return;
     }
 
-    // A suspicious message check overrides all-no answers.
-    const isSuspiciousMessage =
-      messageCheckResult !== null && isSuspiciousResult(messageCheckResult);
-
-    const hasYes = answers.some((a) => a === "yes");
-
-    if (isSuspiciousMessage || hasYes) {
-      const reason = isSuspiciousMessage ? "suspicious-message" : "questions";
+    const hold = fakeHoldDecision(answers, messageCheckResult);
+    if (hold.outcome === "hold") {
       setPaymentStatus("held");
-      setHoldReason(reason);
+      setHoldReason(hold.reason);
       router.push("/held");
     } else {
       setPaymentStatus("sent");
@@ -111,29 +105,21 @@ export default function QuestionsPage() {
                   ]}
                 />
 
-                {/* Inline offer to check the message — shown when Q1 is answered yes */}
+                {/* Inline check: the user never leaves the payment. */}
                 {i === 0 && answers[0] === "yes" && (
-                  <Alert
-                    color="harbor-amber"
-                    variant="light"
-                    icon={<IconAlertTriangle size={18} />}
-                    styles={{ message: { color: "var(--mantine-color-dark-9)" } }}
-                  >
-                    <Stack gap="xs">
-                      <Text size="sm">
+                  <Stack gap="md">
+                    <Alert
+                      color="harbor-amber"
+                      variant="light"
+                      icon={<IconAlertTriangle size={18} />}
+                      styles={{ message: { color: "var(--mantine-color-dark-9)" } }}
+                    >
+                      <Text size="md">
                         Would you like to check if that message came from us?
                       </Text>
-                      <Button
-                        component={Link}
-                        href="/check?from=pay"
-                        variant="outline"
-                        size="sm"
-                        color="harbor-navy"
-                      >
-                        Check the message →
-                      </Button>
-                    </Stack>
-                  </Alert>
+                    </Alert>
+                    <MessageChecker />
+                  </Stack>
                 )}
               </Stack>
             ))}

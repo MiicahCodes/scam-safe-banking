@@ -117,8 +117,9 @@ describe("Scam questions screen — inline message check", () => {
 
     await checkMessage("HBL-2026-0892", "Your statement is ready");
 
-    expect(await screen.findByText(/We sent this on November 1, 2026/)).toBeInTheDocument();
-    expect(screen.getByText(/Your statement is ready/)).toBeInTheDocument();
+    expect(
+      await screen.findByText("We sent this on November 1, 2026: “Your statement is ready”"),
+    ).toBeInTheDocument();
     expect(router.push).not.toHaveBeenCalled();
   });
 });

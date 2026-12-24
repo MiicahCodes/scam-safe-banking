@@ -26,7 +26,7 @@ const PAYEE_OPTIONS = [
 
 export default function SendPage() {
   const router = useRouter();
-  const { setCurrentPayment } = usePrototype();
+  const { startPayment } = usePrototype();
 
   const [payeeId, setPayeeId] = useState<string | null>(null);
   const [newPayeeName, setNewPayeeName] = useState("");
@@ -66,7 +66,7 @@ export default function SendPage() {
       memo,
       isNewPayee,
     };
-    setCurrentPayment(payment);
+    startPayment(payment);
 
     const { decision } = fakePauseRule(payment);
 

@@ -91,8 +91,13 @@ export function fakeHoldDecision(
   answers: Answer[],
   messageCheck: MessageCheckResult | null,
 ): HoldDecision {
-  // STUB for the failing-test commit: the arguments are not used until the code step.
-  void answers;
-  void messageCheck;
+  // A suspicious message wins over the answers: scammers coach people on what to say,
+  // but they cannot fake a code from our log.
+  if (messageCheck && isSuspiciousResult(messageCheck)) {
+    return { outcome: "hold", reason: "suspicious-message" };
+  }
+  if (answers.some((answer) => answer === "yes")) {
+    return { outcome: "hold", reason: "questions" };
+  }
   return { outcome: "proceed", reason: null };
 }
