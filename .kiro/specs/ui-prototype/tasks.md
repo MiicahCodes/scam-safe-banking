@@ -190,7 +190,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
 
 - [x] 11.1 Test: the "Call us" button in the suspicious-result alert is a link to the bank number (role link, href `tel:` plus the digits of `BANK_PHONE_NUMBER`); confirm it fails and commit
   _Requirements: UP-21_
-- [ ] 11.2 Code: make "Call us" a `tel:` link built from `BANK_PHONE_NUMBER` in `src/lib/bank.ts`
+- [x] 11.2 Code: make "Call us" a `tel:` link built from `BANK_PHONE_NUMBER` in `src/lib/bank.ts`
   _Requirements: UP-21_
 - [ ] 11.3 Test: "Cancel my held payment" (on `/check` and in the inline check) goes to `/cancelled`, clears the payment, and the guarded screens then send the user to `/send`; confirm it fails and commit
   _Requirements: UP-17, UP-21_

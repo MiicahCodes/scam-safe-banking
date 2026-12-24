@@ -20,7 +20,7 @@ import { BADGE_COLORS } from "../lib/colors";
 import { CallUsCard } from "./CallUsCard";
 import { fakeMessageCheck, isSuspiciousResult } from "../lib/fakeDecisions";
 import { usePrototype } from "../lib/prototypeState";
-import { BANK_PHONE_NUMBER } from "../lib/bank";
+import { BANK_PHONE_HREF, BANK_PHONE_NUMBER } from "../lib/bank";
 
 export function MessageChecker() {
   const { paymentStatus, setPaymentStatus, messageCheckResult, setMessageCheckResult, clearPayment } =
@@ -137,7 +137,13 @@ export function MessageChecker() {
               >
                 <Stack gap="sm" mt="xs">
                   <CallUsCard variant="plain" />
-                  <Button variant="filled" size="lg" color="harbor-navy">
+                  <Button
+                    component="a"
+                    href={BANK_PHONE_HREF}
+                    variant="filled"
+                    size="lg"
+                    color="harbor-navy"
+                  >
                     Call us
                   </Button>
                   {hasHeldPayment && (
