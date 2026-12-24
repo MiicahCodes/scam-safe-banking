@@ -86,7 +86,7 @@ Build the UI prototype from theme and fake data outward. Tests are written befor
 
 ### 7. Accessibility
 
-- [ ] 7.1 Accessibility pass — run after the Review fixes in section 8. Verify every screen: body text ≥ 18px, primary button is most prominent, every input has a visible label, every coloured state indicator has a text or icon companion, focus order follows visual reading order; check the final colours with a contrast script
+- [x] 7.1 Accessibility pass (done after sections 8 and 9; its findings are the tasks in section 10) — Verify every screen: body text ≥ 18px, primary button is most prominent, every input has a visible label, every coloured state indicator has a text or icon companion, focus order follows visual reading order; check the final colours with a contrast script
   _Requirements: UP-01, UP-02_
 
 ### 8. Review fixes
@@ -149,6 +149,35 @@ Move repeated code into shared places so pages only read state and arrange compo
 - [x] 9.8 Update `.kiro/steering/structure.md` to say what goes in `app`, `components`, `lib`, `types`, `server`, and `test`, and update the file layout in `design.md`
   _Requirements: UP-26_
 
+### 10. Accessibility findings
+
+Found in the 7.1 pass. Each fix has a test step and a code step, committed separately.
+
+- [ ] 10.1 Test: the Yes/No options on the Scam questions screen are at least 44px tall and use 18px text; confirm it fails and commit
+  _Requirements: UP-01_
+- [ ] 10.2 Code: make the Yes/No control larger
+  _Requirements: UP-01_
+- [ ] 10.3 Test: alert titles and alert text on the held, confirm-release, questions, and check screens are 18px; confirm it fails and commit
+  _Requirements: UP-01_
+- [ ] 10.4 Code: set the alert title and message size in the theme
+  _Requirements: UP-01_
+- [ ] 10.5 Test: the "Back to account" links on Send money and Check a message are at least 44px tall; confirm it fails and commit
+  _Requirements: UP-01, UP-05_
+- [ ] 10.6 Code: give back links a 44px minimum height
+  _Requirements: UP-01, UP-05_
+- [ ] 10.7 Test: each Yes/No group is named by its question text for screen readers; confirm it fails and commit
+  _Requirements: UP-09_
+- [ ] 10.8 Code: name each Yes/No group with its question
+  _Requirements: UP-09_
+- [ ] 10.9 Test: the icon in an amber alert is dark and passes 3:1 against the alert background; confirm it fails and commit
+  _Requirements: UP-02_
+- [ ] 10.10 Code: use a dark icon color in amber alerts
+  _Requirements: UP-02_
+- [ ] 10.11 Test: placeholder text passes 4.5:1 on white; confirm it fails and commit
+  _Requirements: UP-02_
+- [ ] 10.12 Code: set a darker placeholder color in the theme
+  _Requirements: UP-02_
+
 ## Notes
 
 Done means `npm run build`, `npm run lint`, and `npm test` all pass. A reviewer can click through:
@@ -195,7 +224,19 @@ Done means `npm run build`, `npm run lint`, and `npm test` all pass. A reviewer 
     { "id": 28, "tasks": ["9.6"] },
     { "id": 29, "tasks": ["9.7"] },
     { "id": 30, "tasks": ["9.8"] },
-    { "id": 31, "tasks": ["7.1"] }
+    { "id": 31, "tasks": ["7.1"] },
+    { "id": 32, "tasks": ["10.1"] },
+    { "id": 33, "tasks": ["10.2"] },
+    { "id": 34, "tasks": ["10.3"] },
+    { "id": 35, "tasks": ["10.4"] },
+    { "id": 36, "tasks": ["10.5"] },
+    { "id": 37, "tasks": ["10.6"] },
+    { "id": 38, "tasks": ["10.7"] },
+    { "id": 39, "tasks": ["10.8"] },
+    { "id": 40, "tasks": ["10.9"] },
+    { "id": 41, "tasks": ["10.10"] },
+    { "id": 42, "tasks": ["10.11"] },
+    { "id": 43, "tasks": ["10.12"] }
   ]
 }
 ```

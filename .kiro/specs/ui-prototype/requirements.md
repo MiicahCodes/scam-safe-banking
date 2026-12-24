@@ -31,6 +31,8 @@ The pause rule and message check logic are **not** implemented here. Those belon
 - Body text renders at 18px or larger on every screen.
 - Secondary text (helper text, captions, header name) also renders at 18px or larger.
 - Primary buttons render at 44px or taller.
+- Every other interactive element (links and the Yes/No answer options) is also at least 44px tall.
+- Alert titles and alert text render at 18px or larger.
 - Warning states use amber paired with an icon or text label — never colour alone.
 
 ### UP-02
@@ -39,6 +41,8 @@ The pause rule and message check logic are **not** implemented here. Those belon
 **Acceptance criteria:**
 - No text fails a WCAG AA contrast check against its direct background.
 - Secondary (grey) text, error text, and badge text each meet a 4.5:1 contrast ratio.
+- Placeholder text meets a 4.5:1 contrast ratio.
+- The icon in an amber alert is dark, and meets a 3:1 contrast ratio against the alert background.
 
 ---
 
@@ -127,6 +131,7 @@ The pause rule and message check logic are **not** implemented here. Those belon
 - The "Continue" button is always enabled on the Scam questions screen.
 - Clicking "Continue" before all questions are answered shows the message "Please answer each question" near the button without navigating away.
 - Once all questions are answered, clicking "Continue" navigates normally.
+- Each question's Yes/No options are named by the question text, so a screen reader announces the question with its options.
 
 ### UP-09a
 **When** the Scam questions screen is shown, **the system shall** tell the user in plain language why the payment was paused.
