@@ -192,7 +192,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-21_
 - [x] 11.2 Code: make "Call us" a `tel:` link built from `BANK_PHONE_NUMBER` in `src/lib/bank.ts`
   _Requirements: UP-21_
-- [ ] 11.3 Test: "Cancel my held payment" (on `/check` and in the inline check) goes to `/cancelled`, clears the payment, and the guarded screens then send the user to `/send`; confirm it fails and commit
+- [x] 11.3 Test: "Cancel my held payment" (on `/check` and in the inline check) goes to `/cancelled`, clears the payment, and the guarded screens then send the user to `/send`; confirm it fails and commit
   _Requirements: UP-17, UP-21_
 - [ ] 11.4 Code: use `cancel` from `usePaymentActions` in `MessageChecker` and remove its set-cancelled-then-clear handler, which changed nothing the user could see
   _Requirements: UP-17, UP-21_
