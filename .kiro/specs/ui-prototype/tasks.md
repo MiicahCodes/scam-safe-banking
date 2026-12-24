@@ -153,7 +153,7 @@ Move repeated code into shared places so pages only read state and arrange compo
 
 Found in the 7.1 pass. Each fix has a test step and a code step, committed separately.
 
-- [ ] 10.1 Test: the Yes/No options on the Scam questions screen are at least 44px tall and use 18px text; confirm it fails and commit
+- [x] 10.1 Test: the Yes/No options on the Scam questions screen are at least 44px tall and use 18px text; confirm it fails and commit
   _Requirements: UP-01_
 - [ ] 10.2 Code: make the Yes/No control larger
   _Requirements: UP-01_
