@@ -91,27 +91,41 @@ Build the UI prototype from theme and fake data outward. Tests are written befor
 
 ### 8. Review fixes
 
-Findings from the prototype review. Each task gets its own commit.
+Findings from the prototype review. Each fix has a test step and a code step. The test step commits a failing test on its own; the code step makes it pass and is committed separately (see `testing.md`). Each task gets its own commit. Tasks 8.1 and 8.2 were committed with their tests in one commit, before this rule.
 
 - [x] 8.1 Add shared types in `src/types` (`payment.ts`, `messageCheck.ts`) and use them in `src/lib`, the pages, and the tests in place of the duplicated interfaces; split the message check result into `codeVerdict` and `linkVerdict` so a flagged link no longer overwrites the code verdict in state
   _Requirements: UP-19, UP-26_
 - [x] 8.2 Use US wording and dates in fake data, screens, and tests ("November 1, 2026", "Dec 10, 2026", "Dr. Patel", "automatic payment" instead of "direct debit")
   _Requirements: UP-24, UP-25_
-- [ ] 8.3 Trim and upper-case the reference code before the lookup in `fakeMessageCheck`; add tests for " hbl-2026-0892 "
+- [ ] 8.3 Test: `fakeMessageCheck(" hbl-2026-0892 ", body)` should match the sent-message log; confirm it fails and commit the test
   _Requirements: UP-19, UP-25_
-- [ ] 8.4 Make `fakePauseRule` return `{ decision, reasons }` with every reason that applies; update the pause rule tests and the Send money page
+- [ ] 8.4 Code: trim and upper-case the reference code before the lookup in `fakeMessageCheck`
+  _Requirements: UP-19, UP-25_
+- [ ] 8.5 Test: `fakePauseRule` returns `{ decision, reasons }` with every reason that applies (new payee and amount, keyword, both, neither); update the existing pause rule tests to the new shape; add a stub that returns empty reasons so the build still compiles; confirm the reason tests fail and commit
   _Requirements: UP-06, UP-26_
-- [ ] 8.5 Show the pause reasons in plain language on the Scam questions screen
+- [ ] 8.6 Code: return the reasons from `fakePauseRule`
+  _Requirements: UP-06, UP-26_
+- [ ] 8.7 Test: set up render testing (jsdom helpers, Mantine and router test wrappers); render the Scam questions screen and expect the pause reasons in plain language; confirm it fails and commit
   _Requirements: UP-09a_
-- [ ] 8.6 Inline message check on the Scam questions screen: create `src/components/MessageChecker.tsx` (reference code, "Paste the message here" box, "Check this message" button, inline result); show it under Q1 when the answer is Yes in place of the link to `/check`; keep the answers and check result in shared state; extract the hold decision into `fakeDecisions.ts` with unit tests; use `MessageChecker` on `/check` too
+- [ ] 8.8 Code: show the pause reasons on the Scam questions screen
+  _Requirements: UP-09a_
+- [ ] 8.9 Test: on the Scam questions screen, Q1 Yes shows a "Paste the message here" box and a "Check this message" button with no link to `/check`; checking a suspicious message shows the result inline, keeps the answers selected, and Continue goes to `/held`; unit tests for the hold decision with a stub; confirm they fail and commit
   _Requirements: UP-12, UP-13, UP-14_
-- [ ] 8.7 Dashboard: replace the "← Check a message" link with a card below the balance card, with the line "Got a message that says it's from us? Check it here." and a "Check a message" button with no arrow
+- [ ] 8.10 Code: create `src/components/MessageChecker.tsx` (reference code, message box, "Check this message" button, inline result); show it under Q1 when the answer is Yes; keep the answers and check result in shared state; move the hold decision into `fakeDecisions.ts`; use `MessageChecker` on `/check` too
+  _Requirements: UP-12, UP-13, UP-14_
+- [ ] 8.11 Test: the Dashboard shows a "Check a message" card below the balance card with the line "Got a message that says it's from us? Check it here." and a "Check a message" button with no arrow that links to `/check`; confirm it fails and commit
   _Requirements: UP-04_
-- [ ] 8.8 Render tests with Testing Library: Q1 Yes shows the paste box; checking a suspicious message inline keeps the answers and Continue goes to `/held`; the three guards redirect to `/send`; remove the copied routing logic from `navigation-logic.test.ts`
-  _Requirements: UP-08c, UP-12, UP-13_
-- [ ] 8.9 Raise all text under 18px to 18px: replace `size="sm"` and `size="xs"` on `Text` and `Button`, and fix helper, error, and badge text from Mantine inputs
+- [ ] 8.12 Code: replace the "← Check a message" link with the card
+  _Requirements: UP-04_
+- [ ] 8.13 Test: render tests that `/questions`, `/held`, and `/confirm-release` redirect to `/send` with no payment in progress; remove the copied routing logic from `navigation-logic.test.ts`. These guards already work, so the tests cannot fail first; show each can fail by removing its guard temporarily, then restore and commit
+  _Requirements: UP-08c_
+- [ ] 8.14 Test: render each screen and expect no `Text`, `Button`, or `Badge` at size `sm` or `xs`, and the Mantine input helper and error text set to 18px in the theme; confirm it fails and commit
   _Requirements: UP-01_
-- [ ] 8.10 Make secondary, error, and badge text pass 4.5:1: darker grey for dimmed text, a darker red, and badge colours chosen with a contrast check
+- [ ] 8.15 Code: raise text under 18px to 18px
+  _Requirements: UP-01_
+- [ ] 8.16 Test: the secondary text, error text, and badge colors each have a 4.5:1 contrast ratio against white; export the current colors from the theme so the test compiles; confirm it fails and commit
+  _Requirements: UP-02_
+- [ ] 8.17 Code: darker grey for secondary text, a darker red for errors, and badge colors that pass 4.5:1
   _Requirements: UP-02_
 
 ## Notes
@@ -136,12 +150,23 @@ Done means `npm run build`, `npm run lint`, and `npm test` all pass. A reviewer 
     { "id": 4, "tasks": ["5.1"] },
     { "id": 5, "tasks": ["6.1", "6.2", "6.3", "6.4", "6.5", "6.6", "6.7", "6.8"] },
     { "id": 6, "tasks": ["8.1"] },
-    { "id": 7, "tasks": ["8.2", "8.3", "8.4"] },
-    { "id": 8, "tasks": ["8.5"] },
-    { "id": 9, "tasks": ["8.6", "8.7"] },
-    { "id": 10, "tasks": ["8.8"] },
-    { "id": 11, "tasks": ["8.9", "8.10"] },
-    { "id": 12, "tasks": ["7.1"] }
+    { "id": 7, "tasks": ["8.2"] },
+    { "id": 8, "tasks": ["8.3"] },
+    { "id": 9, "tasks": ["8.4"] },
+    { "id": 10, "tasks": ["8.5"] },
+    { "id": 11, "tasks": ["8.6"] },
+    { "id": 12, "tasks": ["8.7"] },
+    { "id": 13, "tasks": ["8.8"] },
+    { "id": 14, "tasks": ["8.9"] },
+    { "id": 15, "tasks": ["8.10"] },
+    { "id": 16, "tasks": ["8.11"] },
+    { "id": 17, "tasks": ["8.12"] },
+    { "id": 18, "tasks": ["8.13"] },
+    { "id": 19, "tasks": ["8.14"] },
+    { "id": 20, "tasks": ["8.15"] },
+    { "id": 21, "tasks": ["8.16"] },
+    { "id": 22, "tasks": ["8.17"] },
+    { "id": 23, "tasks": ["7.1"] }
   ]
 }
 ```
