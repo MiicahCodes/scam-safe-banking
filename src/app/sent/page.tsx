@@ -11,13 +11,7 @@ import {
 import { IconCheck } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePrototype } from "../../lib/prototypeState";
-
-function formatCents(cents: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(cents / 100);
-}
+import { formatCents } from "../../lib/format";
 
 export default function SentPage() {
   const { currentPayment } = usePrototype();

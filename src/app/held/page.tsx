@@ -13,15 +13,9 @@ import { IconAlertTriangle } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { usePrototype } from "../../lib/prototypeState";
+import { formatCents } from "../../lib/format";
 
 const BANK_PHONE = "1-800-555-0199";
-
-function formatCents(cents: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(cents / 100);
-}
 
 export default function HeldPage() {
   const router = useRouter();

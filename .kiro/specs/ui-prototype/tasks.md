@@ -132,7 +132,7 @@ Findings from the prototype review. Each fix has a test step and a code step. Th
 
 Move repeated code into shared places so pages only read state and arrange components. These tasks must not change anything on screen, so the existing tests stay green after each one. A refactor keeps behavior, so its tests describe what already works and cannot fail first (see `testing.md`); for a new component, the render test is written before the component and run once to see it fail on the missing module. Any new component gets a render test. Each task gets its own commit. Do these after the review fixes in section 8.
 
-- [ ] 9.1 Move `formatCents` into `src/lib/format.ts` with unit tests, and use it in every page that formats money (dashboard, held, sent)
+- [x] 9.1 Move `formatCents` into `src/lib/format.ts` with unit tests, and use it in every page that formats money (dashboard, held, sent)
   _Requirements: UP-24, UP-15, UP-18b_
 - [ ] 9.2 Put the bank phone number in one shared constant in `src/lib/bank.ts` and use it in the held, confirm-release, and check screens
   _Requirements: UP-15, UP-18, UP-21_

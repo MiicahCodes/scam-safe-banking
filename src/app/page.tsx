@@ -14,13 +14,7 @@ import {
 import Link from "next/link";
 import { BADGE_COLORS } from "../lib/colors";
 import { AVAILABLE_BALANCE_CENTS, RECENT_PAYMENTS } from "../lib/prototypeData";
-
-function formatCents(cents: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(cents / 100);
-}
+import { formatCents } from "../lib/format";
 
 export default function DashboardPage() {
   const rows = RECENT_PAYMENTS.map((p) => (
