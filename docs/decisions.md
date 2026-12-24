@@ -20,3 +20,31 @@
 **Alternatives:** Single combined hook file — slightly less ceremony but couples unrelated behaviours.
 
 ---
+
+**Date:** 2026-12-23
+**Decision:** Use Next.js (API routes) + Prisma + Postgres + Mantine + TypeScript, deployed on Vercel (web) and Neon (database).
+**Reason:** Single repo and single deploy keeps local setup to one command (`docker compose up && npm run dev`) and eliminates cross-service auth and CORS. API routes keep secrets server-side. Neon gives consistent Postgres across local and production. Mantine minimises UI wiring within the build constraint.
+**Alternatives:** Next.js + NestJS as a separate API — better structure at scale but adds setup time and a second hosting target, dropped for now. SQLite — simpler locally but needs swapping for serverless hosting. Tailwind/shadcn — more control but slower to assemble.
+
+---
+
+**Date:** 2026-12-23
+**Decision:** Store all monetary values as integer cents.
+**Reason:** Avoids floating-point rounding errors in financial calculations.
+**Alternatives:** Decimal/float — simpler to read but risks rounding errors at the display and calculation layer.
+
+---
+
+**Date:** 2026-12-23
+**Decision:** Business logic lives in `src/server/` only; route handlers and pages are thin.
+**Reason:** Keeps logic testable in isolation and prevents it from leaking into HTTP or rendering concerns.
+**Alternatives:** Logic inline in route handlers — common but harder to test and reuse.
+
+---
+
+**Date:** 2026-12-23
+**Decision:** Cache external API results in the database; serve the cached value when the API is unavailable.
+**Reason:** Prevents user-facing failures caused by upstream outages; reduces redundant API calls.
+**Alternatives:** No cache, fail on outage — simpler but poor user experience and potentially costly in API calls.
+
+---
