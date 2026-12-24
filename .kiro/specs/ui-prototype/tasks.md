@@ -119,7 +119,7 @@ Findings from the prototype review. Each fix has a test step and a code step. Th
   _Requirements: UP-04_
 - [x] 8.13 Test: render tests that `/questions`, `/held`, and `/confirm-release` redirect to `/send` with no payment in progress; remove the copied routing logic from `navigation-logic.test.ts`. These guards already work, so the tests cannot fail first; show each can fail by removing its guard temporarily, then restore and commit
   _Requirements: UP-08c_
-- [ ] 8.14 Test: render each screen and expect no `Text`, `Button`, or `Badge` at size `sm` or `xs`, and the Mantine input helper and error text set to 18px in the theme; confirm it fails and commit
+- [x] 8.14 Test: render each screen and expect no `Text`, `Button`, or `Badge` at size `sm` or `xs`, and the Mantine input helper and error text set to 18px in the theme; confirm it fails and commit
   _Requirements: UP-01_
 - [ ] 8.15 Code: raise text under 18px to 18px
   _Requirements: UP-01_
