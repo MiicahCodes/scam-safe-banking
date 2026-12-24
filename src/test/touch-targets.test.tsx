@@ -1,7 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
+import { screen } from "@testing-library/react";
 import { renderScreen } from "./renderScreen";
 import { heightInPixels } from "./css";
 import { YesNoQuestion } from "../components/YesNoQuestion";
+import SendPage from "../app/send/page";
+import CheckPage from "../app/check/page";
 
 // UP-01: every interactive element is at least 44px tall, and its text is 18px or larger.
 // jsdom has no layout, so these tests read the sizes the theme sets on each element.
@@ -32,5 +35,23 @@ describe("Yes/No options", () => {
         /font-size-(md|lg|xl)\)/,
       );
     }
+  });
+});
+
+describe("Back links", () => {
+  it("UP-01: the back link on Send money is at least 44px tall", () => {
+    renderScreen(<SendPage />);
+
+    const link = screen.getByRole("link", { name: /Back to account/ });
+
+    expect(heightInPixels(link.style.minHeight), "back link min-height").toBeGreaterThanOrEqual(44);
+  });
+
+  it("UP-05: the back link on Check a message is at least 44px tall", () => {
+    renderScreen(<CheckPage />);
+
+    const link = screen.getByRole("link", { name: /Back to account/ });
+
+    expect(heightInPixels(link.style.minHeight), "back link min-height").toBeGreaterThanOrEqual(44);
   });
 });

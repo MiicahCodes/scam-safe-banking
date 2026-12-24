@@ -161,7 +161,7 @@ Found in the 7.1 pass. Each fix has a test step and a code step, committed separ
   _Requirements: UP-01_
 - [x] 10.4 Code: set the alert title and message size in the theme
   _Requirements: UP-01_
-- [ ] 10.5 Test: the "Back to account" links on Send money and Check a message are at least 44px tall; confirm it fails and commit
+- [x] 10.5 Test: the "Back to account" links on Send money and Check a message are at least 44px tall; confirm it fails and commit
   _Requirements: UP-01, UP-05_
 - [ ] 10.6 Code: give back links a 44px minimum height
   _Requirements: UP-01, UP-05_
