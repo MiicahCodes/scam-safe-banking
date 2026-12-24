@@ -1,23 +1,40 @@
-import type { FormEvent } from "react";
-import type { MessageCheckResult } from "../types/messageCheck";
+import { useState, type FormEvent } from "react";
+import { fakeMessageCheck, isSuspiciousResult } from "./fakeDecisions";
+import { usePaymentActions } from "./usePaymentActions";
+import { usePrototype } from "./prototypeState";
 
-const noop = () => {};
-
-/**
- * The Check a message form: its boxes, its error, its result, and what the buttons do.
- * STUB for the failing-test commit: nothing here does anything yet.
- */
+/** The Check a message form: its boxes, its error, its result, and what the buttons do. */
 export function useMessageChecker() {
+  const { paymentStatus, messageCheckResult, setMessageCheckResult } = usePrototype();
+  const { cancel } = usePaymentActions();
+
+  const [code, setCode] = useState("");
+  const [body, setBody] = useState("");
+  const [bodyError, setBodyError] = useState<string | null>(null);
+
+  function submit(event?: FormEvent) {
+    event?.preventDefault();
+    setBodyError(null);
+
+    if (!body.trim()) {
+      setBodyError("Please paste the message you want to check.");
+      return;
+    }
+
+    setMessageCheckResult(fakeMessageCheck(code, body));
+  }
+
   return {
-    code: "",
-    setCode: noop as (value: string) => void,
-    body: "",
-    setBody: noop as (value: string) => void,
-    bodyError: null as string | null,
-    result: null as MessageCheckResult | null,
-    isSuspicious: false,
-    hasHeldPayment: false,
-    submit: noop as (event?: FormEvent) => void,
-    cancel: noop as () => void,
+    code,
+    setCode,
+    body,
+    setBody,
+    bodyError,
+    /** The result lives in shared state, so the questions screen can use it too. */
+    result: messageCheckResult,
+    isSuspicious: messageCheckResult !== null && isSuspiciousResult(messageCheckResult),
+    hasHeldPayment: paymentStatus === "held",
+    submit,
+    cancel,
   };
 }

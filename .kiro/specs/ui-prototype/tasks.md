@@ -228,7 +228,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-19, UP-20, UP-21, UP-22_
 - [x] 11.20 Test: a `useMessageChecker` hook shows the empty message error, stores a result after a check, and cancels a held payment; confirm it fails on the missing module and commit
   _Requirements: UP-19, UP-20, UP-21_
-- [ ] 11.21 Code: move the form state, validation, and handlers out of `MessageChecker` into `src/lib/useMessageChecker.ts`, so the component only reads state and renders
+- [x] 11.21 Code: move the form state, validation, and handlers out of `MessageChecker` into `src/lib/useMessageChecker.ts`, so the component only reads state and renders
   _Requirements: UP-19, UP-20, UP-21_
 - [x] 11.22 Test: move the duplicated `answer` helper from the two questions test files into `src/test`. This is a refactor of tests, so the existing tests stay green and there is no failing step
   _Requirements: UP-09, UP-12_
