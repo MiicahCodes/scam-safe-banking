@@ -220,7 +220,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-08c, UP-18b_
 - [ ] 11.16 Code: stop treating a finished payment as in progress, in `useRequirePayment` or by clearing it, and keep what `/sent` needs to show
   _Requirements: UP-08c, UP-18b_
-- [ ] 11.17 Test: the $500 limit is one named constant and the pause reason text is built from it (change the constant in the test and the text changes); confirm it fails and commit
+- [x] 11.17 Test: the $500 limit is one named constant and the pause reason text is built from it (change the constant in the test and the text changes); confirm it fails and commit
   _Requirements: UP-06, UP-09a_
 - [ ] 11.18 Code: add `LARGE_NEW_PAYEE_AMOUNT_CENTS` in `src/lib/limits.ts`, use it in `fakePauseRule`, and build the reason text with `formatCents`
   _Requirements: UP-06, UP-09a_
