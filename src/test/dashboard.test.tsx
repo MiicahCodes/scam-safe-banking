@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderScreen } from "./renderScreen";
 import DashboardPage from "../app/page";
@@ -37,4 +37,23 @@ describe("Dashboard", () => {
 
     expect(balance.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+});
+
+describe("Dashboard greeting", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  for (const [label, hour] of [["afternoon", 15], ["evening", 21]] as const) {
+    it(`UP-03: the greeting is not "Good morning" in the ${label}`, () => {
+      // Only the clock is faked, so Mantine and Testing Library keep working normally.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(2026, 11, 24, hour, 0));
+
+      renderScreen(<DashboardPage />);
+
+      expect(screen.queryByText(/Good morning/)).not.toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Margaret/ })).toBeInTheDocument();
+    });
+  }
 });

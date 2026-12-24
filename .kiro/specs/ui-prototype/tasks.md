@@ -212,7 +212,7 @@ Open question 3, tappable number: the number in the held and confirm-release car
   _Requirements: UP-12, UP-13_
 - [ ] 11.12 Code: give each question a stable id and a named constant for the contacted-first question, key the answers by id, and update `useScamQuestions` and `fakeHoldDecision`
   _Requirements: UP-12, UP-13_
-- [ ] 11.13 Test: the Dashboard greeting does not say "Good morning" in the afternoon or evening; confirm it fails and commit
+- [x] 11.13 Test: the Dashboard greeting does not say "Good morning" in the afternoon or evening; confirm it fails and commit
   _Requirements: UP-03_
 - [ ] 11.14 Code: use a greeting that is right at any time, such as "Welcome back, Margaret", unless you prefer one that follows the time of day
   _Requirements: UP-03_
