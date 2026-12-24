@@ -42,7 +42,7 @@ Vercel deploys the Next.js app from `main`. Environment variables are set in the
 
 **Money:** store all monetary values as integer cents. Never store floats for money.
 
-**Business logic:** live in `src/server/`. Pages and API route files handle HTTP concerns only — they call into `src/server/` and return the result. No business rules in `pages/`, `app/`, or route handlers.
+**Business logic:** live in `src/server/`. Pages (server components) and API route files may both call into `src/server/` directly. No business rules inline in route handlers or page components.
 
 **External API results:** cache in the database after the first successful call. If the external API is down, return the cached value. Never fail a user request solely because an upstream API is unavailable.
 

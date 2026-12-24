@@ -1,29 +1,26 @@
-import { Container, Title, Badge, Text, Stack } from "@mantine/core";
+import { Suspense } from "react";
+import { Container, Title, Badge, Text, Stack, Loader } from "@mantine/core";
+import { checkHealth } from "@/server/health";
 
-interface HealthData {
-  status: string;
-  database: string;
-}
-
-async function getHealth(): Promise<HealthData> {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
-  const res = await fetch(`${baseUrl}/api/health`, { cache: "no-store" });
-  return res.json();
-}
-
-export default async function HealthPage() {
-  const data = await getHealth();
+async function HealthStatus() {
+  const data = await checkHealth();
   const ok = data.status === "ok";
+  return (
+    <Text>
+      Database:{" "}
+      <Badge color={ok ? "green" : "red"}>{data.database}</Badge>
+    </Text>
+  );
+}
 
+export default function HealthPage() {
   return (
     <Container size="xs" pt="xl">
       <Stack>
         <Title order={2}>Health check</Title>
-        <Text>
-          Database:{" "}
-          <Badge color={ok ? "green" : "red"}>{data.database}</Badge>
-        </Text>
+        <Suspense fallback={<Loader size="sm" />}>
+          <HealthStatus />
+        </Suspense>
       </Stack>
     </Container>
   );

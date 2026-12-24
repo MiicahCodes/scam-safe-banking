@@ -1,14 +1,8 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/server/db";
+import { checkHealth } from "@/server/health";
 
 export async function GET() {
-  try {
-    await prisma.$queryRaw`SELECT 1`;
-    return NextResponse.json({ status: "ok", database: "connected" });
-  } catch {
-    return NextResponse.json(
-      { status: "error", database: "unreachable" },
-      { status: 503 }
-    );
-  }
+  const data = await checkHealth();
+  const statusCode = data.status === "ok" ? 200 : 503;
+  return NextResponse.json(data, { status: statusCode });
 }
