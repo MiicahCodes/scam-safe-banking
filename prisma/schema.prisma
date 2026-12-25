@@ -52,8 +52,7 @@ model Payment {
   isNewPayee     Boolean
   status         PaymentStatus
   holdReason     HoldReason?
-  // The prototype's check result sent with the answers; kept so a held payment can be reviewed later.
-  messageCheck   Json?
+  // The saved check that held this payment, kept so a held payment can be reviewed later.
   messageCheckId String?
   check          MessageCheck? @relation(fields: [messageCheckId], references: [id])
   createdAt      DateTime      @default(now())

@@ -6,7 +6,7 @@ import { checkLinks } from "./safeBrowsing";
 import { findLinks, findPhoneNumbers } from "./messageText";
 import { combineLinkVerdicts, combinePhoneVerdicts } from "./verdicts";
 
-interface SavedCheck {
+export interface SavedCheck {
   id: string;
   codeVerdict: string;
   linkVerdict: string;
@@ -14,7 +14,7 @@ interface SavedCheck {
   sentMessage: { subject: string; sentAt: Date } | null;
 }
 
-function toResult(check: SavedCheck): MessageCheckResult {
+export function toResult(check: SavedCheck): MessageCheckResult {
   const result: MessageCheckResult = {
     id: check.id,
     // The columns only ever hold values written by checkMessage.

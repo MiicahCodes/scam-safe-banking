@@ -40,9 +40,7 @@ export function useScamQuestions(payment: CurrentPayment | null) {
     }
     setSubmitError(null);
     setSubmitting(true);
-    // Stub until task 9.2: it will send messageCheckResult?.id.
-    void messageCheckResult;
-    const result = await submitAnswers(payment.id, answers, null);
+    const result = await submitAnswers(payment.id, answers, messageCheckResult?.id ?? null);
     setSubmitting(false);
     if (!result.ok) {
       setSubmitError(result.message);

@@ -58,7 +58,6 @@ describe("payment model", () => {
       isNewPayee: true,
       status: "held",
       holdReason: "suspicious_message",
-      messageCheck: null,
       messageCheckId: null,
       createdAt: saved.createdAt,
       updatedAt: saved.updatedAt,

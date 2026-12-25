@@ -38,25 +38,10 @@ const answer = z.enum(["yes", "no"], { error: MESSAGES.invalidAnswers });
 
 const answerShape = Object.fromEntries(QUESTIONS.map((question) => [question.id, answer]));
 
-export const messageCheckSchema = z
-  .object({
-    codeVerdict: z.enum(["sent", "no-record", "no-code"]),
-    linkVerdict: z.enum(["flagged", "not-flagged"]),
-    date: z.string().optional(),
-    subject: z.string().optional(),
-    id: z.string().optional(),
-    phoneVerdict: z.enum(["reported", "not-found", "could-not-check", "no-numbers"]).optional(),
-  })
-  .strict()
-  // Temporary until task 9: the browser fake sends no id or phone verdict, so fill them in.
-  .transform((check) => ({ ...check, id: check.id ?? "legacy", phoneVerdict: check.phoneVerdict ?? ("no-numbers" as const) }));
-
 export const answersSchema = z
   .object({
     answers: z.strictObject(answerShape, { error: MESSAGES.invalidAnswers }),
     messageCheckId: z.string().nullish(),
-    // Stub until task 9.2: the browser must not send a result, but the old field is still accepted.
-    messageCheck: messageCheckSchema.nullish(),
   })
   .strict();
 
