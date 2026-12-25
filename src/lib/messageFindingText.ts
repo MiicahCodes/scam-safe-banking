@@ -24,7 +24,7 @@ export function describeHoldFindings(result: MessageCheckResult | null): string[
 
 const SCAM_WARNING = "If someone is asking you to make this payment, it may be a scam.";
 
-/** The title and text of the alert on the confirm-release screen. */
+/** The title and text of the confirm dialog on the held screen. */
 export function describeConfirmFinding(result: MessageCheckResult | null): {
   title: string;
   text: string;

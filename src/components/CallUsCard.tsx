@@ -4,7 +4,7 @@ import { BANK_PHONE_HREF, BANK_PHONE_NUMBER } from "../lib/bank";
 const CARD_NOTE = "Or use the number on the back of your card.";
 
 type CallUsCardProps =
-  /** A bordered card with a heading, for the held and confirm-release screens. */
+  /** A bordered card with a heading, for the held screen. */
   | { variant?: "card"; title: string }
   /** The number and note only, to sit inside an alert that has its own frame. */
   | { variant: "plain"; title?: never };
