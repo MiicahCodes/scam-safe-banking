@@ -3,6 +3,7 @@ import {
   cancelPayment,
   createPayment,
   getAccount,
+  getPayment,
   releasePayment,
   resetDemo,
   submitAnswers,
@@ -81,6 +82,23 @@ describe("api client", () => {
     expect(init?.method).toBe("POST");
     expect(JSON.parse(String(init?.body))).toEqual({ answers, messageCheck: CHECK });
     expect(result).toEqual({ ok: true, data: { payment: PAYMENT } });
+  });
+
+  it("SS-14.1: getPayment gets the payment URL and returns the data", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ payment: PAYMENT }));
+    const result = await getPayment("p1");
+    const { url, init } = lastCall();
+    expect(url).toBe("/api/payments/p1");
+    expect(init?.method ?? "GET").toBe("GET");
+    expect(result).toEqual({ ok: true, data: { payment: PAYMENT } });
+  });
+
+  it("SS-14.2: getPayment returns the error message for an unknown payment", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ error: { code: "not-found", message: "We couldn't find that payment." } }, 404),
+    );
+    const result = await getPayment("p1");
+    expect(result).toEqual({ ok: false, message: "We couldn't find that payment." });
   });
 
   it("SS-10.1: releasePayment posts to the release URL and returns the data", async () => {
