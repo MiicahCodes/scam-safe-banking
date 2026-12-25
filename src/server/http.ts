@@ -67,8 +67,26 @@ function isZodError(error: unknown): error is ZodError {
   return typeof error === "object" && error !== null && "issues" in error && Array.isArray((error as ZodError).issues);
 }
 
-// Stub: the real timeout is added in the next task.
-export function fetchWithTimeout(url: string, init: RequestInit, ms: number): Promise<Response> {
-  void ms;
-  return fetch(url, init);
+export const EXTERNAL_CALL_TIMEOUT_MS = 3000;
+
+/** Aborts after `ms` so a stalled service cannot hold the request open. */
+export async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  ms: number = EXTERNAL_CALL_TIMEOUT_MS,
+): Promise<Response> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  // Raced explicitly so the call also ends when fetch ignores the abort signal.
+  const timedOut = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new DOMException("The call timed out", "TimeoutError"));
+    }, ms);
+  });
+  try {
+    return await Promise.race([fetch(url, { ...init, signal: controller.signal }), timedOut]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
