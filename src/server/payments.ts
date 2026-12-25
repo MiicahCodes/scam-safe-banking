@@ -1,6 +1,7 @@
 import { Prisma, type Payment } from "@prisma/client";
 import { prisma } from "@/server/db";
 import { holdDecision } from "@/server/holdDecision";
+import { fromDbHoldReason, toDbHoldReason } from "@/server/holdReasonMapping";
 import { pauseRule } from "@/server/pauseRule";
 import { MARGARET_ACCOUNT_ID } from "@/server/seed";
 import { QUESTIONS } from "@/lib/questions";
@@ -32,7 +33,7 @@ function toView(payment: Payment): PaymentView {
     memo: payment.memo,
     isNewPayee: payment.isNewPayee,
     status: payment.status,
-    holdReason: payment.holdReason === "suspicious_message" ? "suspicious-message" : payment.holdReason,
+    holdReason: fromDbHoldReason(payment.holdReason),
   };
 }
 
@@ -163,7 +164,7 @@ export async function submitAnswers(
     where: { id, status: "paused" },
     data: {
       status: "held",
-      holdReason: decision.reason === "suspicious-message" ? "suspicious_message" : "questions",
+      holdReason: toDbHoldReason(decision.reason),
     },
   });
   if (moved.count === 0) return explainNoChange(id);
