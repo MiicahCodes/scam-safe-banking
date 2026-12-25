@@ -8,87 +8,87 @@ Test names start with the criterion ID, for example `SS-4.2:`. Commit messages u
 
 ## Tasks
 
-- [ ] 1. Set up dependencies, schema, and the test database
-  - [ ] 1.1 Create the branch and add dependencies
+- [x] 1. Set up dependencies, schema, and the test database
+  - [x] 1.1 Create the branch and add dependencies
     - Create `feat/safe-send-backend` from `main`.
     - Add an entry to `docs/decisions.md` for `zod` and `fast-check`: reason, alternatives considered (Valibot, hand-written checks, example-only tests), and why these were chosen.
     - Install `zod` as a dependency and `fast-check` as a dev dependency.
     - Keep a `postinstall` script in `package.json` that runs `prisma generate`, so the Vercel build generates the client. The script is already there, so only confirm it.
     - Add an optional `TEST_DATABASE_URL` to `src/server/env.ts` and `.env.example`, defaulting to the `scamsafe_test` database on the local Docker Postgres.
     - _Requirements: 9.1_
-  - [ ] 1.2 Add the Prisma models
+  - [x] 1.2 Add the Prisma models
     - Add the `PaymentStatus` and `HoldReason` enums and the `Account`, `Payee`, and `Payment` models from the design. Keep `HealthCheck`.
     - Run `npm run db:push` for the demo database and generate the client.
     - _Requirements: 3.1, 3.2_
-  - [ ] 1.3 Build the database test harness
+  - [x] 1.3 Build the database test harness
     - Add a Vitest global setup that creates `scamsafe_test` if needed and runs `prisma db push` against it.
     - Add `src/test/db.ts` with a helper that points `DATABASE_URL` at `TEST_DATABASE_URL` and refuses to run unless the database name ends in `_test`.
     - Database test files start with `// @vitest-environment node`.
     - _Requirements: 3.1_
-  - [ ] 1.4 Write database tests for saving a payment and its status
+  - [x] 1.4 Write database tests for saving a payment and its status
     - `src/test/payment-model.test.ts`. `SS-3.1:` saves a payment with every field and reads it back. `SS-3.2:` rejects a status outside the four allowed values. `SS-3.1:` updates a payment's status and `updatedAt` changes.
     - These describe behaviour the schema already gives, so they cannot fail first. Show they can fail by temporarily removing an enum value, then restore it.
     - _Requirements: 3.1, 3.2_
 
-- [ ] 2. Pause rule
-  - [ ] 2.1 Write the pause rule example tests and a stub
+- [x] 2. Pause rule
+  - [x] 2.1 Write the pause rule example tests and a stub
     - Add `src/server/pauseRule.ts` with the types and a stub that always passes.
     - `src/test/pauseRule.test.ts`: `SS-1.1` to `SS-1.7` at the boundaries (49,999 and 50,000 cents, a known payee at a large amount, each keyword, mixed letter case, both reasons together, a clean payment, the same input twice giving equal results). Confirm they fail.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7_
-  - [ ] 2.2 Implement `pauseRule`
+  - [x] 2.2 Implement `pauseRule`
     - Port the rule from `fakePauseRule`, reading `LARGE_NEW_PAYEE_AMOUNT_CENTS` from `src/lib/limits.ts`.
     - Make task 2.1 pass.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7_
 
-- [ ] 3. Hold decision
-  - [ ] 3.1 Write the hold decision example tests and a stub
+- [x] 3. Hold decision
+  - [x] 3.1 Write the hold decision example tests and a stub
     - Move `isSuspiciousResult` to `src/lib/isSuspiciousResult.ts` and update its importers (`fakeDecisions.ts`, `useMessageChecker.ts`).
     - Add `src/server/holdDecision.ts` with a stub that always proceeds.
     - `src/test/holdDecision.test.ts`: `SS-2.1` to `SS-2.5`, including a suspicious message with every answer no, an unflagged link on a sent code, and each suspicious verdict. Confirm they fail.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
-  - [ ] 3.2 Write the property test for the hold decision
+  - [x] 3.2 Write the property test for the hold decision
     - **Property 1: The hold decision matches the reference table**
     - **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5**
-  - [ ] 3.3 Implement `holdDecision`
+  - [x] 3.3 Implement `holdDecision`
     - Port the rule from `fakeHoldDecision`. Make tasks 3.1 and 3.2 pass.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
 
-- [ ] 4. Seed data and reset
-  - [ ] 4.1 Write the seed tests and a stub
+- [x] 4. Seed data and reset
+  - [x] 4.1 Write the seed tests and a stub
     - Add `src/server/seed.ts` with a `resetDemoData` stub that does nothing.
     - `src/test/seed.test.ts` against the test database: `SS-3.3` balance of 1,245,000 cents. `SS-3.4` the three payees with ids `water-board`, `dr-patel`, `corner-deli`. `SS-3.5` the three sent payments with their amounts and dates. `SS-3.6` loading twice gives the same state. `SS-12.2:` after extra payments and payees exist, a reset removes them and restores the seed. Confirm they fail.
     - _Requirements: 3.3, 3.4, 3.5, 3.6, 12.2_
-  - [ ] 4.2 Implement the seed
+  - [x] 4.2 Implement the seed
     - Implement `resetDemoData` in one transaction, using noon UTC timestamps.
     - Add `prisma/seed.ts` and the `prisma.seed` entry in `package.json`, and update the README setup line to run it.
     - Run the seed on the demo database. Make task 4.1 pass.
     - _Requirements: 3.3, 3.4, 3.5, 3.6, 12.2_
 
-- [ ] 5. Payment service
-  - [ ] 5.1 Write the create-payment tests and stubs
+- [x] 5. Payment service
+  - [x] 5.1 Write the create-payment tests and stubs
     - Add `src/server/payments.ts` with stubs for all four functions that return `{ ok: false, error: "not-found" }`.
     - `src/test/payments-create.test.ts` against the test database: `SS-4.1` a saved payee id gives the saved name and not new. `SS-4.2` a name matching a saved payee in a different letter case is still new. `SS-4.3` an unknown payee id saves nothing. `SS-4.5` a passing payment is `sent`, the balance drops, and the payment appears in the DB once. `SS-4.6` a risky payment is `paused`, the balance is unchanged, and the pause reasons come back. `SS-4.7` zero and negative amounts. `SS-4.8` an amount of balance plus one saves nothing, and an amount equal to the balance succeeds. `SS-6.2` a sent new payee joins the saved payees, and a same-name payee is not added twice. Confirm they fail.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 6.1, 6.2_
-  - [ ] 5.2 Implement `createPayment` and `markSent`
+  - [x] 5.2 Implement `createPayment` and `markSent`
     - Implement the guarded updates in one `$transaction`, as in the design. Make task 5.1 pass.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 6.1, 6.2_
-  - [ ] 5.3 Write the answers, release, and cancel tests
+  - [x] 5.3 Write the answers, release, and cancel tests
     - `src/test/payments-lifecycle.test.ts` against the test database: `SS-5.2` no warning signs sends and debits. `SS-5.3` a yes answer holds with reason `questions`, and a suspicious message holds with `suspicious-message`, both with the balance unchanged. `SS-5.4` missing, unknown, and non-yes/no answers are rejected at the service boundary. `SS-5.5` answers for a `held`, `sent`, or `cancelled` payment are rejected. `SS-6.3` a held payment whose amount now exceeds the balance stays `held` and the balance is unchanged. `SS-6.4` two simultaneous releases debit once. `SS-7.1` release sends, debits, and clears the hold reason. `SS-7.2` cancel works from `paused` and `held` and changes no money. `SS-7.3` release is refused for every status other than `held`. `SS-7.4` cancel is refused for `sent` and `cancelled`. `SS-7.5` an id that does not exist gives `not-found`. Confirm they fail.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.3, 6.4, 7.1, 7.2, 7.3, 7.4, 7.5_
-  - [ ] 5.4 Implement `submitAnswers`, `releasePayment`, and `cancelPayment`
+  - [x] 5.4 Implement `submitAnswers`, `releasePayment`, and `cancelPayment`
     - Reuse `markSent`. Make task 5.3 pass.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.3, 6.4, 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [ ] 6. Account summary
-  - [ ] 6.1 Write the account summary tests and a stub
+- [x] 6. Account summary
+  - [x] 6.1 Write the account summary tests and a stub
     - Add `src/server/account.ts` with a `getAccountSummary` stub.
     - `src/test/account.test.ts` against the test database: `SS-8.1` balance, payees, and recent payments after a seed. `SS-8.2` each recent payment has exactly `id`, `payee`, `amountCents`, `createdAt`, `status`. `SS-8.3` one payment per status shows only `sent` and `held`, newest first, at most five. Confirm they fail.
     - _Requirements: 8.1, 8.2, 8.3_
-  - [ ] 6.2 Implement `getAccountSummary`
+  - [x] 6.2 Implement `getAccountSummary`
     - Make task 6.1 pass.
     - _Requirements: 8.1, 8.2, 8.3_
 
-- [ ] 7. Checkpoint: server logic
+- [x] 7. Checkpoint: server logic
   - Run `npm run build`, `npm run lint`, and `npm test`. Ask the user if questions arise.
 
 - [ ] 8. HTTP layer and routes
