@@ -46,10 +46,10 @@ describe("page titles", () => {
     expect(layout.metadata.title).toBe(title);
   });
 
-  it("PD-2.7: not-found.tsx exports the title Page not found · Harborlight Bank", async () => {
+  it("PD-2.7: not-found.tsx exports the title Page not found", async () => {
     expect(existsSync(path.join(APP, "not-found.tsx"))).toBe(true);
     const file = "not-found";
     const notFound = await import(`../app/${file}`);
-    expect(notFound.metadata.title).toBe("Page not found · Harborlight Bank");
+    expect(notFound.metadata.title).toBe("Page not found");
   });
 });

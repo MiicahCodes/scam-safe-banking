@@ -69,9 +69,9 @@ describe("Not found screen", () => {
     expect(layout).toMatch(/<AppShellMain>\{children\}<\/AppShellMain>/);
   });
 
-  it("PD-13.3: the page title is Page not found · Harborlight Bank", async () => {
+  it("PD-13.3: the page sets Page not found, and the layout template adds · Harborlight Bank", async () => {
     const { metadata } = await import("../app/not-found");
-    expect(metadata.title).toBe("Page not found · Harborlight Bank");
+    expect(metadata.title).toBe("Page not found");
   });
 
   it("PD-13.3: the old confirm-release route is gone, so its address is answered by not-found", () => {

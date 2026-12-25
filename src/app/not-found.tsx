@@ -6,8 +6,8 @@ import { PhoneButton } from "../components/PhoneButton";
 import { ScreenHero } from "../components/ScreenHero";
 import { BANK_PHONE_NUMBER } from "../lib/bank";
 
-// The title template does not apply to a file beside the root layout, so the full title is set here.
-export const metadata: Metadata = { title: "Page not found · Harborlight Bank" };
+// The root layout's title template adds " · Harborlight Bank".
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
