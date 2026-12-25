@@ -20,7 +20,7 @@ const ALL_NO: Answers = {
   "gift-cards-or-crypto": "no",
 };
 
-const SUSPICIOUS_CHECK: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "not-flagged" };
+const SUSPICIOUS_CHECK: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
 
 beforeAll(async () => {
   useTestDatabase();

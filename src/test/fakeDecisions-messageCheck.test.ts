@@ -72,7 +72,7 @@ describe("fakeMessageCheck — link check", () => {
 });
 
 describe("isSuspiciousResult", () => {
-  const clean: MessageCheckResult = { codeVerdict: "sent", linkVerdict: "not-flagged" };
+  const clean: MessageCheckResult = { id: "check-1", codeVerdict: "sent", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
 
   it("UP-14: a known code with no flagged link is not suspicious", () => {
     expect(isSuspiciousResult(clean)).toBe(false);

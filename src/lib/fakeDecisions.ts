@@ -24,17 +24,19 @@ export function fakeMessageCheck(code: string, body: string): MessageCheckResult
   // People type codes by hand from a message, so ignore spaces and letter case.
   const normalized = code.trim().toUpperCase();
   if (!normalized) {
-    return { codeVerdict: "no-code", linkVerdict };
+    return { id: "fake", codeVerdict: "no-code", linkVerdict, phoneVerdict: "no-numbers" };
   }
 
   const match = SENT_MESSAGES.find((m) => m.code === normalized);
   if (!match) {
-    return { codeVerdict: "no-record", linkVerdict };
+    return { id: "fake", codeVerdict: "no-record", linkVerdict, phoneVerdict: "no-numbers" };
   }
 
   return {
+    id: "fake",
     codeVerdict: "sent",
     linkVerdict,
+    phoneVerdict: "no-numbers",
     date: match.date,
     subject: match.subject,
   };

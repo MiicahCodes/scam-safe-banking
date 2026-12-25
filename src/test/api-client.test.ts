@@ -26,7 +26,7 @@ const PAYMENT: PaymentView = {
 
 const SUMMARY: AccountSummary = { balanceCents: 1245000, payees: [], recentPayments: [], demoMode: true };
 
-const CHECK: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "not-flagged" };
+const CHECK: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
 
 const fetchMock = vi.fn<typeof fetch>();
 

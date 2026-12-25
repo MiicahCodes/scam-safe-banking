@@ -5,6 +5,7 @@ export const MESSAGES = {
   invalidAmount: "Please enter an amount greater than zero.",
   unknownPayee: "Please choose who you're paying.",
   invalidAnswers: "Please answer every question with Yes or No.",
+  emptyMessage: "Please paste the message you want to check.",
   invalidRequest: "Something in that request wasn't right. Please check it and try again.",
 } as const;
 
@@ -43,8 +44,12 @@ export const messageCheckSchema = z
     linkVerdict: z.enum(["flagged", "not-flagged"]),
     date: z.string().optional(),
     subject: z.string().optional(),
+    id: z.string().optional(),
+    phoneVerdict: z.enum(["reported", "not-found", "could-not-check", "no-numbers"]).optional(),
   })
-  .strict();
+  .strict()
+  // Temporary until task 9: the browser fake sends no id or phone verdict, so fill them in.
+  .transform((check) => ({ ...check, id: check.id ?? "legacy", phoneVerdict: check.phoneVerdict ?? ("no-numbers" as const) }));
 
 export const answersSchema = z
   .object({
@@ -57,3 +62,8 @@ export const answersSchema = z
 export const paymentIdSchema = z.object({
   id: z.string().regex(/^[a-z0-9]{20,32}$/, MESSAGES.invalidRequest),
 });
+
+export const MAX_MESSAGE_LENGTH = 5000;
+export const MAX_CODE_LENGTH = 40;
+// STUB (task 8.1): accepts anything. Task 8.3 adds the real rules.
+export const checkMessageSchema = z.any() as z.ZodType<{ code?: string; message: string }>;

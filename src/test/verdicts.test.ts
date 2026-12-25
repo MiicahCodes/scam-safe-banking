@@ -77,8 +77,8 @@ describe("suspicious rule", () => {
 
   it.each(table)(
     "CM-7.2 and CM-7.3: code $code, link $link, phone $phone is suspicious: $suspicious",
-    ({ code, link, suspicious }) => {
-      expect(isSuspiciousResult({ codeVerdict: code, linkVerdict: link })).toBe(suspicious);
+    ({ code, link, phone, suspicious }) => {
+      expect(isSuspiciousResult({ id: "x", codeVerdict: code, linkVerdict: link, phoneVerdict: phone })).toBe(suspicious);
     },
   );
 });

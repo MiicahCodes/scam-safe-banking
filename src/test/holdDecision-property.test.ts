@@ -13,6 +13,8 @@ const answersArb: fc.Arbitrary<Answers> = fc.record(
 
 const messageCheckArb: fc.Arbitrary<MessageCheckResult | null> = fc.option(
   fc.record({
+    id: fc.constant("check-1"),
+    phoneVerdict: fc.constant<"no-numbers">("no-numbers"),
     codeVerdict: fc.constantFrom("sent", "no-record", "no-code"),
     linkVerdict: fc.constantFrom("flagged", "not-flagged"),
   }),

@@ -10,10 +10,10 @@ const ALL_NO: Answers = {
   "gift-cards-or-crypto": "no",
 };
 const ONE_YES: Answers = { ...ALL_NO, secret: "yes" };
-const CLEAN: MessageCheckResult = { codeVerdict: "sent", linkVerdict: "not-flagged" };
-const NO_CODE: MessageCheckResult = { codeVerdict: "no-code", linkVerdict: "not-flagged" };
-const NO_RECORD: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "not-flagged" };
-const FLAGGED: MessageCheckResult = { codeVerdict: "sent", linkVerdict: "flagged" };
+const CLEAN: MessageCheckResult = { id: "check-1", codeVerdict: "sent", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
+const NO_CODE: MessageCheckResult = { id: "check-1", codeVerdict: "no-code", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
+const NO_RECORD: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
+const FLAGGED: MessageCheckResult = { id: "check-1", codeVerdict: "sent", linkVerdict: "flagged", phoneVerdict: "no-numbers" };
 const SUSPICIOUS_HOLD = { outcome: "hold", reason: "suspicious-message" };
 
 describe("holdDecision", () => {

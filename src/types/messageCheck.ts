@@ -13,9 +13,13 @@ export type LinkOutcome = "flagged" | "not-flagged" | "could-not-check";
 export type PhoneOutcome = "reported" | "not-found" | "could-not-check";
 
 export interface MessageCheckResult {
+  id: string;
   codeVerdict: CodeVerdict;
   linkVerdict: LinkVerdict;
-  /** Only present when codeVerdict is "sent". */
+  phoneVerdict: PhoneVerdict;
+  /** ISO time the matched message was sent. Only present when codeVerdict is "sent". */
+  sentAt?: string;
+  /** Deprecated display date from the browser fake; removed in task 10. */
   date?: string;
   /** Only present when codeVerdict is "sent". */
   subject?: string;

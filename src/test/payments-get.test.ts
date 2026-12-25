@@ -10,7 +10,7 @@ let getPayment: typeof import("@/server/payments").getPayment;
 let submitAnswers: typeof import("@/server/payments").submitAnswers;
 
 const UNKNOWN_ID = "c000000000000000000000000";
-const SUSPICIOUS_CHECK: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "flagged" };
+const SUSPICIOUS_CHECK: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "flagged", phoneVerdict: "no-numbers" };
 const ALL_NO: Answers = {
   "contacted-first": "no",
   pressured: "no",

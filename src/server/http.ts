@@ -34,6 +34,7 @@ export function serviceErrorResponse(error: ServiceError): NextResponse<ErrorRes
 const CODE_BY_MESSAGE: Record<string, string> = {
   [MESSAGES.invalidAmount]: "invalid-amount",
   [MESSAGES.invalidAnswers]: "invalid-answers",
+  [MESSAGES.emptyMessage]: "empty-message",
 };
 const KNOWN_MESSAGES: string[] = Object.values(MESSAGES);
 

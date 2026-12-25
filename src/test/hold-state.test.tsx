@@ -112,7 +112,7 @@ describe("Status and hold reason together", () => {
   });
 });
 
-const SUSPICIOUS: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "not-flagged" };
+const SUSPICIOUS: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
 
 describe("What the server returns decides the state", () => {
   it("SS-10.8: a suspicious-message hold from the server is kept as the hold reason", async () => {

@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("@/lib/api");
 
 const user = userEvent.setup();
-const SUSPICIOUS: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "not-flagged" };
+const SUSPICIOUS: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
 const ALL_NO = Object.fromEntries(QUESTIONS.map((q) => [q.id, "no"]));
 
 async function answerAllNo() {
