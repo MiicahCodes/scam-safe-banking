@@ -69,5 +69,7 @@ describe("unexpected errors", () => {
   it.each(routes)("SS-9.8: %s logs the error once", async (_name, call) => {
     await call();
     expect(errorSpy).toHaveBeenCalledTimes(1);
+    // CM-9.4: a fixed label and the error's name only; this error has no code.
+    expect(errorSpy).toHaveBeenCalledWith("Unexpected error", "Error");
   });
 });
