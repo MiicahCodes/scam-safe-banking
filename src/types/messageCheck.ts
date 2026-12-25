@@ -21,4 +21,6 @@ export interface MessageCheckResult {
   sentAt?: string;
   /** Only present when codeVerdict is "sent". */
   subject?: string;
+  /** Words from the scam word list found in the message. Only on the check route response; never saved. */
+  scamKeywords?: string[];
 }

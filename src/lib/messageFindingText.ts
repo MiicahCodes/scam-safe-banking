@@ -107,3 +107,15 @@ export const PHONE_FINDINGS: Record<PhoneVerdict, VerdictFinding | null> = {
   },
   "no-numbers": null,
 };
+
+export interface ScamKeywordNote {
+  icon: "info";
+  text: string;
+}
+
+/** Calm reminders for scam words found in a message. Empty when none were found. */
+export function describeScamKeywords(keywords: string[]): Array<{ icon: "info"; text: string }> {
+  // Stub for the test step: the real notes arrive in the code step.
+  void keywords;
+  return [];
+}
