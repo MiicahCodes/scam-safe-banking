@@ -60,8 +60,19 @@ export async function withErrorHandling(handler: () => Promise<Response>): Promi
   } catch (error) {
     if (error instanceof RequestError) return errorResponse(error.status, error.code, error.userMessage);
     if (isZodError(error)) return zodErrorResponse(error);
-    console.error(error);
+    logUnexpectedError(error);
     return errorResponse(500, "server-error", GENERIC_MESSAGE);
+  }
+}
+
+/** Logs only the name and code: messages, stacks and Prisma meta can carry message text or numbers. */
+function logUnexpectedError(error: unknown): void {
+  const name = error instanceof Error && error.name ? error.name : "UnknownError";
+  const code = typeof error === "object" && error !== null ? (error as { code?: unknown }).code : undefined;
+  if (typeof code === "string" || typeof code === "number") {
+    console.error("Unexpected error", name, code);
+  } else {
+    console.error("Unexpected error", name);
   }
 }
 

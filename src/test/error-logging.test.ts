@@ -62,7 +62,7 @@ const post = () =>
   new Request("http://localhost/api/message-checks", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ code: LEAK_CODE }),
+    body: JSON.stringify({ code: LEAK_CODE, message: `Your reference is ${LEAK_CODE}` }),
   });
 
 const cases: [string, () => Promise<Response>, () => void][] = [
