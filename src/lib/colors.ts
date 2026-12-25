@@ -13,6 +13,25 @@ export const ERROR_RED = "#c92a2a";
 /** Text and icon color on an amber background. 8.24:1 on #E8A838, and strong on the pale amber alert tint. */
 export const ON_AMBER_COLOR = "#0c1c30";
 
+// Polish pass palette (PD-1). Stub values only: the theme does not use them yet.
+
+export const BRAND_NAVY = "#042C53";
+export const BRAND_TEAL = "#1D9E75";
+export const PAGE_BACKGROUND = "#F4F6F9";
+
+/** Amber-brown text for "Review payment" on a white row. */
+export const REVIEW_LINK_COLOR = "#854F0B";
+
+/** Each Tone is dark text on a light background. */
+export const TONES = {
+  sent: { backgroundColor: "#EAF3DE", color: "#27500A" },
+  held: { backgroundColor: "#FAEEDA", color: "#633806" },
+  danger: { backgroundColor: "#FCEBEB", color: "#791F1F" },
+  info: { backgroundColor: "#E6F1FB", color: "#0C447C" },
+  teal: { backgroundColor: "#E1F5EE", color: "#085041" },
+  neutral: { backgroundColor: "#EEF0F3", color: "#343A40" },
+};
+
 interface BadgeColors {
   color: string;
   backgroundColor: string;
