@@ -14,11 +14,12 @@ import { usePrototype } from "../../lib/prototypeState";
 import { usePaymentActions } from "../../lib/usePaymentActions";
 import { useRequirePayment } from "../../lib/useRequirePayment";
 import { formatCents } from "../../lib/format";
+import { ApiErrorNote } from "../../components/ApiErrorNote";
 import { CallUsCard } from "../../components/CallUsCard";
 
 export default function HeldPage() {
   const { holdReason, messageCheckResult } = usePrototype();
-  const { release, cancel } = usePaymentActions();
+  const { release, cancel, error, busyAction } = usePaymentActions();
   const currentPayment = useRequirePayment();
 
   if (!currentPayment) return null;
@@ -51,10 +52,26 @@ export default function HeldPage() {
         </Paper>
 
         <Stack gap="sm">
-          <Button variant="filled" size="lg" fullWidth onClick={release}>
+          {error && <ApiErrorNote message={error} />}
+          <Button
+            variant="filled"
+            size="lg"
+            fullWidth
+            loading={busyAction === "release"}
+            disabled={busyAction === "cancel"}
+            onClick={release}
+          >
             Release anyway
           </Button>
-          <Button variant="outline" color="red" size="lg" fullWidth onClick={cancel}>
+          <Button
+            variant="outline"
+            color="red"
+            size="lg"
+            fullWidth
+            loading={busyAction === "cancel"}
+            disabled={busyAction === "release"}
+            onClick={cancel}
+          >
             Cancel payment
           </Button>
           <CallUsCard title="Call us" />

@@ -25,7 +25,9 @@ describe("Scam questions screen — why the payment was paused", () => {
   });
 
   it("UP-09a: a new payee with amount ≥ $500 shows the new-payee reason", async () => {
-    renderScreen(<QuestionsPage />, NEW_PAYEE_PAYMENT);
+    renderScreen(<QuestionsPage />, NEW_PAYEE_PAYMENT, {
+      pauseReasons: [{ kind: "new-payee-large-amount" }],
+    });
 
     expect(
       await screen.findByText("You're paying someone new, and the amount is $500 or more."),

@@ -15,6 +15,7 @@ import {
   Title,
 } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
+import { ApiErrorNote } from "./ApiErrorNote";
 import { CallUsCard } from "./CallUsCard";
 import { useMessageChecker } from "../lib/useMessageChecker";
 import { BANK_PHONE_HREF, BANK_PHONE_NUMBER } from "../lib/bank";
@@ -117,11 +118,13 @@ export function MessageChecker() {
                       variant="outline"
                       color="red"
                       size="lg"
+                      loading={checker.cancelling}
                       onClick={checker.cancel}
                     >
                       Cancel my held payment
                     </Button>
                   )}
+                  {checker.cancelError && <ApiErrorNote message={checker.cancelError} />}
                 </Stack>
               </Alert>
             )}
