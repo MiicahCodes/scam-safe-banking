@@ -97,7 +97,7 @@ describe("Text size", () => {
     expect(smallElements(container)).toEqual([]);
   });
 
-  it("SS-8.4: the Dashboard's On hold badge and Reset demo help line are 18px", async () => {
+  it("SS-8.4: the Dashboard's Held badge and Reset demo help line are 18px", async () => {
     vi.mocked(api.getAccount).mockResolvedValue(
       ok({
         ...ACCOUNT,
@@ -107,9 +107,9 @@ describe("Text size", () => {
       }),
     );
     const { container } = renderScreen(<DashboardPage />);
-    await screen.findByText("On hold");
+    await screen.findByText("Held");
     expect(smallElements(container)).toEqual([]);
-    const badge = screen.getByText("On hold").closest<HTMLElement>(".mantine-Badge-root");
+    const badge = screen.getByText("Held").closest<HTMLElement>(".mantine-Badge-root");
     expect(badge?.style.fontSize).toBe("var(--mantine-font-size-md)");
     expect(screen.getByText("Puts the demo back the way it started.").getAttribute("data-size")).toBe("md");
   });
