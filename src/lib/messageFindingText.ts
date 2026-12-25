@@ -128,3 +128,8 @@ export function describeScamKeywords(keywords: string[]): ScamKeywordNote[] {
   }
   return notes;
 }
+
+/** The question and warning shown under "We sent this". Stub: filled in by task 22.2. */
+export function describeSentMatchPrompt(): { question: string; warning: string } {
+  return { question: "", warning: "" };
+}
