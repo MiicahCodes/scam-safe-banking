@@ -149,6 +149,37 @@ Test names start with the criterion ID, for example `SS-4.2:`. Commit messages u
   - Walk the demo by hand: send a small payment, then reset. Send $600 to someone new and answer No to every question. Send $600 to someone new and answer Yes, then release and cancel. Check the balance after each. Stop the database and confirm the Dashboard shows the error and no stack trace appears.
   - Write the AI log entry and open the pull request for `feat/safe-send-backend`.
 
+## Review fixes
+
+Findings from the code review of this branch against `main`. Nothing here is started.
+
+- [ ] 14. Make every test run against the test database by default
+  - Review finding (checklist 9 and 10). `vitest.config.mts` loads `.env`, so `DATABASE_URL` is the demo database unless a test calls `useTestDatabase()`. A new database test that forgets the call would run `resetDemoData` against the demo data. Separately, `src/server/env.ts` holds a literal connection string as the `TEST_DATABASE_URL` default.
+  - [ ] 14.1 Write the test
+    - A test that, with no setup call, the `DATABASE_URL` seen by a test file ends in `_test`, and that the test URL is derived from `DATABASE_URL` by swapping the database name and not from a literal in `env.ts`. Confirm it fails.
+    - _Requirements: 3.1, 3.6_
+  - [ ] 14.2 Fix it
+    - Set `DATABASE_URL` to the test URL for the whole test run in `vitest.config.mts`, derive the test URL in `env.ts` when `TEST_DATABASE_URL` is not set, and drop the literal.
+    - _Requirements: 3.1, 3.6_
+
+- [ ] 15. Show text in the recent payments card when there is nothing to list
+  - Review finding (checklist 2). The Dashboard's Recent payments card is an empty heading while loading, after a load error, and when the list is empty.
+  - [ ] 15.1 Write the test
+    - Dashboard render tests: an empty `recentPayments` shows "No recent payments yet."; a failed load shows no empty table. Confirm they fail.
+    - _Requirements: 8.1, 11.4, 11.5_
+  - [ ] 15.2 Fix it
+    - Show the empty-state text in `src/app/page.tsx`, and hide the card body while loading or after an error.
+    - _Requirements: 8.1, 11.4, 11.5_
+
+- [ ] 16. Map the hold reason to and from the database in one place
+  - Review finding (checklist 7). `toView` and `submitAnswers` in `src/server/payments.ts` each convert `suspicious-message` and `suspicious_message` by hand.
+  - [ ] 16.1 Write the test
+    - A unit test for `toDbHoldReason` and `fromDbHoldReason` for both reasons and null. Add a minimal stub so the build passes. Confirm it fails.
+    - _Requirements: 5.3_
+  - [ ] 16.2 Fix it
+    - Implement the two functions and use them in `toView` and `submitAnswers`. Existing lifecycle tests stay green.
+    - _Requirements: 5.3_
+
 ## Notes
 
 - Estimated time is about two hours if the tests are kept small. If time runs short, cut in this order: the two property tests (tasks 3.2 and 8.2) fall back to the example tests, then the Reset demo UI (task 11 reset parts), while keeping the seed. Nothing else is safe to cut: the pure rules, the transaction guards, and the safe-error handling are the point of the spec.
@@ -182,7 +213,9 @@ Test names start with the criterion ID, for example `SS-4.2:`. Commit messages u
     { "id": 17, "tasks": ["10.2"] },
     { "id": 18, "tasks": ["11.1", "12.1"] },
     { "id": 19, "tasks": ["11.2", "12.2"] },
-    { "id": 20, "tasks": ["13"] }
+    { "id": 20, "tasks": ["13"] },
+    { "id": 21, "tasks": ["14.1", "15.1", "16.1"] },
+    { "id": 22, "tasks": ["14.2", "15.2", "16.2"] }
   ]
 }
 ```
