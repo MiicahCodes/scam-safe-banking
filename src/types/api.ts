@@ -24,6 +24,14 @@ export interface AccountSummary {
   recentPayments: RecentPayment[];
 }
 
+export interface CreatePaymentBody {
+  /** Exactly one of payeeId and newPayeeName is given. */
+  payeeId?: string;
+  newPayeeName?: string;
+  amountCents: number;
+  memo: string;
+}
+
 export interface ErrorResponse {
   error: { code: string; message: string };
 }

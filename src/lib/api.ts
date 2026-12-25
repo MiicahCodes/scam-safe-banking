@@ -1,52 +1,67 @@
-import type { AccountSummary, PaymentView } from "@/types/api";
+import type { AccountSummary, CreatePaymentBody, PaymentView } from "@/types/api";
 import type { MessageCheckResult } from "@/types/messageCheck";
 import type { Answers, PauseReason } from "@/types/payment";
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; message: string };
 
-export interface CreatePaymentBody {
-  /** Exactly one of payeeId and newPayeeName is given. */
-  payeeId?: string;
-  newPayeeName?: string;
-  amountCents: number;
-  memo: string;
+const UNREACHABLE_MESSAGE = "We couldn't reach Harborlight. Please try again.";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }
 
-const NOT_IMPLEMENTED = { ok: false, message: "not implemented" } as const;
-
-// Stub: the real client is written in the code step (task 9.2).
-export async function getAccount(): Promise<ApiResult<AccountSummary>> {
-  return NOT_IMPLEMENTED;
+function errorMessageOf(body: unknown): string | null {
+  if (!isRecord(body) || !isRecord(body.error)) return null;
+  return typeof body.error.message === "string" ? body.error.message : null;
 }
 
-export async function createPayment(
+// Never throws: callers get a message they can show Margaret as-is.
+async function request<T>(url: string, init?: RequestInit): Promise<ApiResult<T>> {
+  try {
+    const response = await fetch(url, init);
+    const body: unknown = await response.json();
+    if (response.ok) return { ok: true, data: body as T };
+    return { ok: false, message: errorMessageOf(body) ?? UNREACHABLE_MESSAGE };
+  } catch {
+    return { ok: false, message: UNREACHABLE_MESSAGE };
+  }
+}
+
+function post<T>(url: string, body?: unknown): Promise<ApiResult<T>> {
+  if (body === undefined) return request<T>(url, { method: "POST" });
+  return request<T>(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function getAccount(): Promise<ApiResult<AccountSummary>> {
+  return request<AccountSummary>("/api/account");
+}
+
+export function createPayment(
   body: CreatePaymentBody,
 ): Promise<ApiResult<{ payment: PaymentView; pauseReasons: PauseReason[] }>> {
-  void body;
-  return NOT_IMPLEMENTED;
+  return post("/api/payments", body);
 }
 
-export async function submitAnswers(
+export function submitAnswers(
   id: string,
   answers: Answers,
   messageCheck: MessageCheckResult | null,
 ): Promise<ApiResult<{ payment: PaymentView }>> {
-  void id;
-  void answers;
-  void messageCheck;
-  return NOT_IMPLEMENTED;
+  return post(`/api/payments/${encodeURIComponent(id)}/answers`, { answers, messageCheck });
 }
 
-export async function releasePayment(id: string): Promise<ApiResult<{ payment: PaymentView }>> {
-  void id;
-  return NOT_IMPLEMENTED;
+export function releasePayment(id: string): Promise<ApiResult<{ payment: PaymentView }>> {
+  return post(`/api/payments/${encodeURIComponent(id)}/release`);
 }
 
-export async function cancelPayment(id: string): Promise<ApiResult<{ payment: PaymentView }>> {
-  void id;
-  return NOT_IMPLEMENTED;
+export function cancelPayment(id: string): Promise<ApiResult<{ payment: PaymentView }>> {
+  return post(`/api/payments/${encodeURIComponent(id)}/cancel`);
 }
 
-export async function resetDemo(): Promise<ApiResult<{ reset: true }>> {
-  return NOT_IMPLEMENTED;
+export function resetDemo(): Promise<ApiResult<{ reset: true }>> {
+  return post("/api/demo/reset");
 }
