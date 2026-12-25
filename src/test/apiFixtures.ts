@@ -20,6 +20,7 @@ export const ACCOUNT: AccountSummary = {
     { id: "corner-deli", name: "Corner Deli" },
   ],
   recentPayments: [],
+  demoMode: true,
 };
 
 export function paymentView(overrides: Partial<PaymentView> = {}): PaymentView {

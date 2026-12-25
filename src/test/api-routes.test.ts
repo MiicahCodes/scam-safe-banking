@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PrismaClient } from "@prisma/client";
 import { useTestDatabase } from "./db";
 
@@ -19,6 +19,9 @@ const UNKNOWN_ID = "c000000000000000000000000";
 
 beforeAll(async () => {
   useTestDatabase();
+  // The reset route is only available in demo mode. Reload modules so the flag is read fresh.
+  vi.stubEnv("DEMO_MODE", "true");
+  vi.resetModules();
   ({ prisma } = await import("@/server/db"));
   accountRoute = await import("@/app/api/account/route");
   paymentsRoute = await import("@/app/api/payments/route");
@@ -35,6 +38,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
+  vi.unstubAllEnvs();
   await prisma.$disconnect();
 });
 
@@ -383,7 +387,7 @@ describe("response keys", () => {
 
   it("SS-9.9: the account summary returns only the documented keys", async () => {
     const json = await (await accountRoute.GET()).json();
-    expect(Object.keys(json).sort()).toEqual(["balanceCents", "payees", "recentPayments"]);
+    expect(Object.keys(json).sort()).toEqual(["balanceCents", "demoMode", "payees", "recentPayments"]);
     expect(Object.keys(json.payees[0]).sort()).toEqual(["id", "name"]);
     expect(Object.keys(json.recentPayments[0]).sort()).toEqual([
       "amountCents",

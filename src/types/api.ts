@@ -24,6 +24,7 @@ export interface AccountSummary {
   balanceCents: number;
   payees: { id: string; name: string }[];
   recentPayments: RecentPayment[];
+  demoMode: boolean;
 }
 
 export interface CreatePaymentBody {

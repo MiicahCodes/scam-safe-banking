@@ -21,6 +21,7 @@ export async function getAccountSummary(): Promise<AccountSummary> {
   });
 
   return {
+    demoMode: false,
     balanceCents: account.balanceCents,
     payees: account.payees,
     recentPayments: account.payments.map((p) => ({

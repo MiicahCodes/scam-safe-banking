@@ -17,6 +17,7 @@ vi.mock("@/server/seed", () => ({
   resetDemoData: vi.fn().mockRejectedValue(BOOM),
 }));
 vi.mock("@/server/db", () => ({ prisma: {} }));
+vi.mock("@/server/env", () => ({ env: { DEMO_MODE: true } }));
 
 import * as accountRoute from "@/app/api/account/route";
 import * as paymentsRoute from "@/app/api/payments/route";

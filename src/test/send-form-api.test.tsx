@@ -23,6 +23,7 @@ const SUMMARY = {
     { id: "p-2", name: "Mock Gardener" },
   ],
   recentPayments: [],
+  demoMode: true,
 };
 
 beforeEach(() => {

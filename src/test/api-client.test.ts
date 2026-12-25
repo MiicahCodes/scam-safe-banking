@@ -24,7 +24,7 @@ const PAYMENT: PaymentView = {
   messageCheck: null,
 };
 
-const SUMMARY: AccountSummary = { balanceCents: 1245000, payees: [], recentPayments: [] };
+const SUMMARY: AccountSummary = { balanceCents: 1245000, payees: [], recentPayments: [], demoMode: true };
 
 const CHECK: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "not-flagged" };
 
