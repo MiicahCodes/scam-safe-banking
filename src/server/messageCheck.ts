@@ -1,10 +1,14 @@
 import type { CodeVerdict, LinkVerdict, MessageCheckResult, PhoneVerdict } from "@/types/messageCheck";
+import { BANK_PHONE_NUMBER } from "@/lib/bank";
 import { lookupCode } from "./codeLookup";
 import { prisma } from "./db";
 import { checkNumbers } from "./fccCalls";
 import { checkLinks } from "./safeBrowsing";
 import { findLinks, findPhoneNumbers } from "./messageText";
 import { combineLinkVerdicts, combinePhoneVerdicts } from "./verdicts";
+
+// Harborlight's own number is never a scam signal; findPhoneNumbers returns 10 digits with the leading 1 dropped.
+const BANK_DIGITS = BANK_PHONE_NUMBER.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
 
 export interface SavedCheck {
   id: string;
@@ -32,7 +36,7 @@ export function toResult(check: SavedCheck): MessageCheckResult {
 export async function checkMessage(input: { code?: string; message: string }): Promise<MessageCheckResult> {
   // Only the finders see the message; everything after this uses the links and formatted numbers.
   const links = findLinks(input.message);
-  const numbers = findPhoneNumbers(input.message);
+  const numbers = findPhoneNumbers(input.message).filter((number) => number !== BANK_DIGITS);
   const [lookup, linkOutcomes, phoneOutcomes] = await Promise.all([
     lookupCode(input.code),
     checkLinks(links),
