@@ -55,8 +55,7 @@ export function submitAnswers(
 }
 
 export function getPayment(id: string): Promise<ApiResult<{ payment: PaymentView }>> {
-  void id; // stub until the implementation commit
-  return Promise.resolve({ ok: false, message: UNREACHABLE_MESSAGE });
+  return request(`/api/payments/${encodeURIComponent(id)}`);
 }
 export function releasePayment(id: string): Promise<ApiResult<{ payment: PaymentView }>> {
   return post(`/api/payments/${encodeURIComponent(id)}/release`);

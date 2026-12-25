@@ -3,6 +3,7 @@ import { prisma } from "@/server/db";
 import { holdDecision } from "@/server/holdDecision";
 import { fromDbHoldReason, toDbHoldReason } from "@/server/holdReasonMapping";
 import { pauseRule } from "@/server/pauseRule";
+import { messageCheckSchema } from "@/server/schemas";
 import { MARGARET_ACCOUNT_ID } from "@/server/seed";
 import { QUESTIONS } from "@/lib/questions";
 import type { PaymentView } from "@/types/api";
@@ -34,8 +35,13 @@ function toView(payment: Payment): PaymentView {
     isNewPayee: payment.isNewPayee,
     status: payment.status,
     holdReason: fromDbHoldReason(payment.holdReason),
-    messageCheck: null, // stub until task 17.2
+    messageCheck: parseStoredCheck(payment.messageCheck),
   };
+}
+// The column is untyped Json, so a bad value must not break the payment view.
+function parseStoredCheck(value: Payment["messageCheck"]): MessageCheckResult | null {
+  const parsed = messageCheckSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
 }
 
 /**
@@ -166,6 +172,7 @@ export async function submitAnswers(
     data: {
       status: "held",
       holdReason: toDbHoldReason(decision.reason),
+      messageCheck: messageCheck ? { ...messageCheck } : Prisma.DbNull,
     },
   });
   if (moved.count === 0) return explainNoChange(id);
@@ -174,8 +181,9 @@ export async function submitAnswers(
 }
 
 export async function getPayment(id: string): Promise<Result<{ payment: PaymentView }>> {
-  void id; // stub until task 17.2
-  return { ok: false, error: "not-found" };
+  const payment = await prisma.payment.findUnique({ where: { id } });
+  if (!payment) return { ok: false, error: "not-found" };
+  return { ok: true, value: { payment: toView(payment) } };
 }
 export async function releasePayment(id: string): Promise<Result<{ payment: PaymentView }>> {
   return sendInTransaction(id, ["held"]);

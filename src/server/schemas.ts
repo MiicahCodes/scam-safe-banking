@@ -37,7 +37,7 @@ const answer = z.enum(["yes", "no"], { error: MESSAGES.invalidAnswers });
 
 const answerShape = Object.fromEntries(QUESTIONS.map((question) => [question.id, answer]));
 
-const messageCheckSchema = z
+export const messageCheckSchema = z
   .object({
     codeVerdict: z.enum(["sent", "no-record", "no-code"]),
     linkVerdict: z.enum(["flagged", "not-flagged"]),
