@@ -218,7 +218,7 @@ describe("Reset demo", () => {
   it("SS-15.4: the Reset demo button is hidden when the summary says demo mode is off", async () => {
     vi.mocked(api.getAccount).mockResolvedValue(ok({ ...ACCOUNT, demoMode: false }));
     renderScreen(<DashboardPage />);
-    await screen.findByText(/Water Board/);
+    await screen.findByText("$12,450.00");
     expect(screen.queryByRole("button", { name: "Reset demo" })).not.toBeInTheDocument();
     expect(screen.queryByText("Puts the demo back the way it started.")).not.toBeInTheDocument();
   });

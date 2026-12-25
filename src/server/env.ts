@@ -17,7 +17,7 @@ const DATABASE_URL = require("DATABASE_URL");
 // Derived from DATABASE_URL so credentials and host are never written in code.
 export const env = {
   DATABASE_URL,
-  // Stub: always off until the flag is implemented.
-  DEMO_MODE: false,
+  // Only the exact value "true" turns it on, so a typo leaves the reset off.
+  DEMO_MODE: process.env.DEMO_MODE === "true",
   TEST_DATABASE_URL: process.env.TEST_DATABASE_URL || deriveTestDatabaseUrl(DATABASE_URL),
 };

@@ -1,4 +1,5 @@
 import { prisma } from "@/server/db";
+import { env } from "@/server/env";
 import { MARGARET_ACCOUNT_ID } from "@/server/seed";
 import type { AccountSummary } from "@/types/api";
 
@@ -21,7 +22,7 @@ export async function getAccountSummary(): Promise<AccountSummary> {
   });
 
   return {
-    demoMode: false,
+    demoMode: env.DEMO_MODE,
     balanceCents: account.balanceCents,
     payees: account.payees,
     recentPayments: account.payments.map((p) => ({

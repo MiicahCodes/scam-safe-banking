@@ -129,13 +129,15 @@ export default function DashboardPage() {
         </Paper>
 
         {/* Demo control: low emphasis, kept away from the real actions. */}
-        <Stack gap="xs" align="flex-start">
-          <Button variant="subtle" size="lg" mih={44} onClick={reset.reset} loading={reset.busy}>
-            Reset demo
-          </Button>
-          <Text size="md" c="dimmed">Puts the demo back the way it started.</Text>
-          {reset.error && <ApiErrorNote message={reset.error} />}
-        </Stack>
+        {summary?.demoMode && (
+          <Stack gap="xs" align="flex-start">
+            <Button variant="subtle" size="lg" mih={44} onClick={reset.reset} loading={reset.busy}>
+              Reset demo
+            </Button>
+            <Text size="md" c="dimmed">Puts the demo back the way it started.</Text>
+            {reset.error && <ApiErrorNote message={reset.error} />}
+          </Stack>
+        )}
       </Stack>
     </Container>
   );
