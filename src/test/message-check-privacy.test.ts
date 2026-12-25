@@ -205,7 +205,7 @@ describe("message check privacy", () => {
             if (!baseline.includes(secret)) expect(rows).not.toContain(secret);
           }
         }),
-        { numRuns: 50 },
+        { numRuns: 100 },
       );
     },
     240_000,
