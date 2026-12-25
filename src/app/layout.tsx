@@ -5,15 +5,13 @@ import {
   AppShellHeader,
   AppShellMain,
   ColorSchemeScript,
-  Group,
-  Text,
-  Title,
   mantineHtmlProps,
 } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
 import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
 import "./globals.css";
+import { AppHeader } from "@/components/AppHeader";
 import { Providers } from "./providers";
 
 const geistSans = Geist({
@@ -27,7 +25,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Harborlight Bank",
+  title: { default: "Harborlight Bank", template: "%s · Harborlight Bank" },
   description: "Harborlight Bank — demo",
 };
 
@@ -45,11 +43,8 @@ export default function RootLayout({
         <Providers>
           <Notifications />
           <AppShell header={{ height: 60 }}>
-            <AppShellHeader px="lg">
-              <Group justify="space-between" h="100%">
-                <Title order={3} c="harbor-navy">Harborlight Bank</Title>
-                <Text size="md" c="dimmed">Margaret Chen</Text>
-              </Group>
+            <AppShellHeader bg="harbor-navy" withBorder={false}>
+              <AppHeader />
             </AppShellHeader>
             <AppShellMain>{children}</AppShellMain>
           </AppShell>
