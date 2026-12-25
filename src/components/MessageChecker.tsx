@@ -14,20 +14,33 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { IconAlertTriangle, IconCircleCheck, IconInfoCircle } from "@tabler/icons-react";
+import { IconAlertTriangle, IconInfoCircle } from "@tabler/icons-react";
 import { ApiErrorNote } from "./ApiErrorNote";
 import { CallUsCard } from "./CallUsCard";
 import { useMessageChecker } from "../lib/useMessageChecker";
 import { BANK_PHONE_HREF, BANK_PHONE_NUMBER } from "../lib/bank";
 import { SAMPLE_MESSAGES } from "../lib/sampleMessages";
 import { formatLongDate } from "../lib/format";
-import { describeLinkVerdict, describePhoneVerdict } from "../lib/messageFindingText";
+import { LINK_FINDINGS, PHONE_FINDINGS, type VerdictFinding } from "../lib/messageFindingText";
+
+function FindingBlock({ finding, danger = false }: { finding: VerdictFinding | null; danger?: boolean }) {
+  if (!finding) return null;
+  const Icon = finding.icon === "alert" ? IconAlertTriangle : IconInfoCircle;
+  return (
+    <Stack gap="xs">
+      <Badge size="lg" variant={danger ? "danger" : "neutral"} leftSection={<Icon size={16} />}>
+        {finding.label}
+      </Badge>
+      <Text size="md">{finding.sentence}</Text>
+    </Stack>
+  );
+}
 
 export function MessageChecker() {
   const checker = useMessageChecker();
   const { result } = checker;
-  const linkText = result ? describeLinkVerdict(result.linkVerdict) : null;
-  const phoneText = result ? describePhoneVerdict(result.phoneVerdict) : null;
+  const linkFinding = result ? LINK_FINDINGS[result.linkVerdict] : null;
+  const phoneFinding = result ? PHONE_FINDINGS[result.phoneVerdict] : null;
 
   return (
     <Stack gap="lg">
@@ -115,46 +128,8 @@ export function MessageChecker() {
               </Stack>
             )}
 
-            {linkText && (
-              <Stack gap="xs">
-                {result.linkVerdict === "flagged" && (
-                  <Badge size="lg" variant="danger" leftSection={<IconAlertTriangle size={16} />}>
-                    Dangerous link found
-                  </Badge>
-                )}
-                {result.linkVerdict === "not-flagged" && (
-                  <Badge size="lg" variant="neutral" leftSection={<IconCircleCheck size={16} />}>
-                    No dangerous links detected
-                  </Badge>
-                )}
-                {result.linkVerdict === "could-not-check" && (
-                  <Badge size="lg" variant="neutral" leftSection={<IconInfoCircle size={16} />}>
-                    Links not checked
-                  </Badge>
-                )}
-                <Text size="md">{linkText}</Text>
-              </Stack>
-            )}
-            {phoneText && (
-              <Stack gap="xs">
-                {result.phoneVerdict === "reported" && (
-                  <Badge size="lg" variant="neutral" leftSection={<IconInfoCircle size={16} />}>
-                    Number reported by others
-                  </Badge>
-                )}
-                {result.phoneVerdict === "not-found" && (
-                  <Badge size="lg" variant="neutral" leftSection={<IconCircleCheck size={16} />}>
-                    Number not found in reports
-                  </Badge>
-                )}
-                {result.phoneVerdict === "could-not-check" && (
-                  <Badge size="lg" variant="neutral" leftSection={<IconInfoCircle size={16} />}>
-                    Numbers not checked
-                  </Badge>
-                )}
-                <Text size="md">{phoneText}</Text>
-              </Stack>
-            )}
+            <FindingBlock finding={linkFinding} danger={result.linkVerdict === "flagged"} />
+            <FindingBlock finding={phoneFinding} />
             {checker.isSuspicious && (
               <Alert
                 icon={<IconAlertTriangle size={20} />}

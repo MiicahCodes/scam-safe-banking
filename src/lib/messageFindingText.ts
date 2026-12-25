@@ -51,30 +51,12 @@ export function describeConfirmFinding(result: MessageCheckResult | null): {
 
 /** The sentence about links, or null when the message had none. */
 export function describeLinkVerdict(verdict: LinkVerdict): string | null {
-  switch (verdict) {
-    case "flagged":
-      return "The message contains a link that has been flagged as dangerous.";
-    case "not-flagged":
-      return "No dangerous links were detected. This does not mean the message is safe.";
-    case "could-not-check":
-      return "Links could not be checked right now.";
-    case "no-links":
-      return null;
-  }
+  return LINK_FINDINGS[verdict]?.sentence ?? null;
 }
 
 /** The sentence about phone numbers, or null when the message had none. */
 export function describePhoneVerdict(verdict: PhoneVerdict): string | null {
-  switch (verdict) {
-    case "reported":
-      return "A phone number in this message has been reported by other people. The reports are not verified.";
-    case "not-found":
-      return "A phone number in this message was not found in the FCC’s unwanted call reports. This does not mean it is safe.";
-    case "could-not-check":
-      return "Phone numbers could not be checked right now.";
-    case "no-numbers":
-      return null;
-  }
+  return PHONE_FINDINGS[verdict]?.sentence ?? null;
 }
 
 export type FindingIcon = "alert" | "info";
@@ -85,17 +67,43 @@ export interface VerdictFinding {
   sentence: string;
 }
 
-// Stubs: the real tables arrive with CM-T19.2.
+// One table per signal: the badge label, icon and sentence for each verdict live here only.
 export const LINK_FINDINGS: Record<LinkVerdict, VerdictFinding | null> = {
-  flagged: null,
-  "not-flagged": null,
-  "could-not-check": null,
+  flagged: {
+    label: "Dangerous link found",
+    icon: "alert",
+    sentence: "The message contains a link that has been flagged as dangerous.",
+  },
+  "not-flagged": {
+    label: "No dangerous links detected",
+    icon: "info",
+    sentence: "No dangerous links were detected. This does not mean the message is safe.",
+  },
+  "could-not-check": {
+    label: "Links not checked",
+    icon: "info",
+    sentence: "Links could not be checked right now.",
+  },
   "no-links": null,
 };
 
 export const PHONE_FINDINGS: Record<PhoneVerdict, VerdictFinding | null> = {
-  reported: null,
-  "not-found": null,
-  "could-not-check": null,
+  reported: {
+    label: "Number reported by others",
+    icon: "info",
+    sentence:
+      "A phone number in this message has been reported by other people. The reports are not verified.",
+  },
+  "not-found": {
+    label: "Number not found in reports",
+    icon: "info",
+    sentence:
+      "A phone number in this message was not found in the FCC’s unwanted call reports. This does not mean it is safe.",
+  },
+  "could-not-check": {
+    label: "Numbers not checked",
+    icon: "info",
+    sentence: "Phone numbers could not be checked right now.",
+  },
   "no-numbers": null,
 };
