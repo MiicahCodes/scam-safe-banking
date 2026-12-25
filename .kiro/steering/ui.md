@@ -68,11 +68,11 @@ All buttons use `size="lg"` by default (44px+ height). One primary button per sc
 
 | Need | Component |
 |---|---|
-| Warning / hold state | `Alert` (styled as the held Tone) with a warning icon |
-| Success confirmation | `ThemeIcon` + `Text` (no Alert needed) |
+| Warning / hold state | `Banner` (`src/components/Banner.tsx`) with tone `held` for holds and tone `danger` for scam warnings, and an icon |
+| Success confirmation | `ThemeIcon` + `Text` (no Banner needed) |
 | Inline result badge | `Badge` with appropriate colour + text label |
 
-`Alert` is for situations that need action or attention. Do not use it for neutral information.
+`Banner` is for situations that need action or attention. Do not use it for neutral information.
 
 ### Navigation
 
