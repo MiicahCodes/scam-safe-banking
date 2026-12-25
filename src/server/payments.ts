@@ -3,22 +3,13 @@ import { prisma } from "@/server/db";
 import { holdDecision } from "@/server/holdDecision";
 import { pauseRule } from "@/server/pauseRule";
 import { QUESTIONS } from "@/lib/questions";
-import type { Answers, HoldKind, PauseReason } from "@/types/payment";
+import type { PaymentView } from "@/types/api";
+import type { Answers, PauseReason } from "@/types/payment";
 import type { MessageCheckResult } from "@/types/messageCheck";
 
 export type ServiceError = "not-found" | "wrong-status" | "insufficient-funds" | "unknown-payee" | "invalid-amount" | "invalid-answers";
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: ServiceError };
-
-export interface PaymentView {
-  id: string;
-  payee: string;
-  amountCents: number;
-  memo: string;
-  isNewPayee: boolean;
-  status: "paused" | "held" | "sent" | "cancelled";
-  holdReason: HoldKind | null;
-}
 
 export interface CreatePaymentInput {
   /** Exactly one of payeeId and newPayeeName is given. */

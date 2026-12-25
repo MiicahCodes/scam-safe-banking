@@ -1,0 +1,29 @@
+import type { HoldKind } from "@/types/payment";
+
+export interface PaymentView {
+  id: string;
+  payee: string;
+  amountCents: number;
+  memo: string;
+  isNewPayee: boolean;
+  status: "paused" | "held" | "sent" | "cancelled";
+  holdReason: HoldKind | null;
+}
+
+export interface RecentPayment {
+  id: string;
+  payee: string;
+  amountCents: number;
+  createdAt: string;
+  status: "sent" | "held";
+}
+
+export interface AccountSummary {
+  balanceCents: number;
+  payees: { id: string; name: string }[];
+  recentPayments: RecentPayment[];
+}
+
+export interface ErrorResponse {
+  error: { code: string; message: string };
+}
