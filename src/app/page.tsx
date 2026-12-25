@@ -17,10 +17,12 @@ import { ApiErrorNote } from "../components/ApiErrorNote";
 import { formatCents, formatDate } from "../lib/format";
 import { useAccountSummary } from "../lib/useAccountSummary";
 import { useResetDemo } from "../lib/useResetDemo";
+import { useReviewHeldPayment } from "../lib/useReviewHeldPayment";
 
 export default function DashboardPage() {
   const { summary, loading, error, reload } = useAccountSummary();
   const reset = useResetDemo(reload);
+  const review = useReviewHeldPayment();
 
   const rows = (summary?.recentPayments ?? []).map((p) => (
     <Table.Tr key={p.id}>
@@ -44,6 +46,19 @@ export default function DashboardPage() {
       </Table.Td>
       <Table.Td ta="right">
         <Text size="md">{formatCents(p.amountCents)}</Text>
+      </Table.Td>
+      <Table.Td>
+        {p.status === "held" && (
+          <Button
+            variant="outline"
+            size="lg"
+            mih={44}
+            onClick={() => review.review(p.id)}
+            loading={review.busyId === p.id}
+          >
+            Review payment
+          </Button>
+        )}
       </Table.Td>
     </Table.Tr>
   ));
@@ -98,6 +113,7 @@ export default function DashboardPage() {
                   <Table.Tbody>{rows}</Table.Tbody>
                 </Table>
               ))}
+            {review.error && <ApiErrorNote message={review.error} />}
           </Stack>
         </Paper>
 
