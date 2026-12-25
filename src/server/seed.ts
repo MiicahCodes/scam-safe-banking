@@ -1,6 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 
-const ACCOUNT_ID = "margaret";
+export const MARGARET_ACCOUNT_ID = "margaret";
 
 // Noon UTC keeps the calendar date the same in every timezone the demo might run in.
 const SEED_PAYEES = [
@@ -20,21 +20,21 @@ export async function resetDemoData(client: PrismaClient): Promise<void> {
       balanceCents: 1_245_000,
     };
     await tx.account.upsert({
-      where: { id: ACCOUNT_ID },
+      where: { id: MARGARET_ACCOUNT_ID },
       update: account,
-      create: { id: ACCOUNT_ID, ...account },
+      create: { id: MARGARET_ACCOUNT_ID, ...account },
     });
     await tx.payee.createMany({
       data: SEED_PAYEES.map((p) => ({
         id: p.id,
-        accountId: ACCOUNT_ID,
+        accountId: MARGARET_ACCOUNT_ID,
         name: p.name,
         createdAt: new Date(p.sentAt),
       })),
     });
     await tx.payment.createMany({
       data: SEED_PAYEES.map((p) => ({
-        accountId: ACCOUNT_ID,
+        accountId: MARGARET_ACCOUNT_ID,
         payeeName: p.name,
         amountCents: p.amountCents,
         memo: "",

@@ -2,6 +2,7 @@ import { Prisma, type Payment } from "@prisma/client";
 import { prisma } from "@/server/db";
 import { holdDecision } from "@/server/holdDecision";
 import { pauseRule } from "@/server/pauseRule";
+import { MARGARET_ACCOUNT_ID } from "@/server/seed";
 import { QUESTIONS } from "@/lib/questions";
 import type { PaymentView } from "@/types/api";
 import type { Answers, PauseReason } from "@/types/payment";
@@ -19,7 +20,6 @@ export interface CreatePaymentInput {
   memo: string;
 }
 
-const MARGARET_ACCOUNT_ID = "margaret";
 
 /** Thrown inside a transaction so the status change rolls back with the failed debit. */
 class InsufficientFunds extends Error {}
