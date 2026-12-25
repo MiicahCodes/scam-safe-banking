@@ -22,7 +22,13 @@ import { useMessageChecker } from "../lib/useMessageChecker";
 import { BANK_PHONE_HREF, BANK_PHONE_NUMBER } from "../lib/bank";
 import { SAMPLE_MESSAGES } from "../lib/sampleMessages";
 import { formatLongDate } from "../lib/format";
-import { LINK_FINDINGS, describeScamKeywords, PHONE_FINDINGS, type VerdictFinding } from "../lib/messageFindingText";
+import {
+  LINK_FINDINGS,
+  describeScamKeywords,
+  describeSentMatchPrompt,
+  PHONE_FINDINGS,
+  type VerdictFinding,
+} from "../lib/messageFindingText";
 
 function FindingBlock({ finding, danger = false }: { finding: VerdictFinding | null; danger?: boolean }) {
   if (!finding) return null;
@@ -42,6 +48,7 @@ export function MessageChecker() {
   const { result } = checker;
   const linkFinding = result ? LINK_FINDINGS[result.linkVerdict] : null;
   const phoneFinding = result ? PHONE_FINDINGS[result.phoneVerdict] : null;
+  const matchPrompt = describeSentMatchPrompt();
   const scamNotes = describeScamKeywords(result?.scamKeywords ?? []);
 
   return (
@@ -113,6 +120,11 @@ export function MessageChecker() {
                   We sent this on {result.sentAt ? formatLongDate(result.sentAt) : "an earlier date"}: &ldquo;
                   {result.subject}&rdquo;
                 </Text>
+                <Text size="md" fw={600}>{matchPrompt.question}</Text>
+                <Group gap="xs" wrap="nowrap" align="flex-start">
+                  <IconInfoCircle size={20} aria-hidden />
+                  <Text size="md">{matchPrompt.warning}</Text>
+                </Group>
               </Stack>
             )}
             {result.codeVerdict === "no-record" && (

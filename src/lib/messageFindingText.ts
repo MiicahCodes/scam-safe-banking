@@ -129,7 +129,10 @@ export function describeScamKeywords(keywords: string[]): ScamKeywordNote[] {
   return notes;
 }
 
-/** The question and warning shown under "We sent this". Stub: filled in by task 22.2. */
+/** The question and warning shown under "We sent this". A real code can be copied onto a fake message. */
 export function describeSentMatchPrompt(): { question: string; warning: string } {
-  return { question: "", warning: "" };
+  return {
+    question: "Does your message match this one?",
+    warning: "Someone could copy a real reference code onto a different message.",
+  };
 }
