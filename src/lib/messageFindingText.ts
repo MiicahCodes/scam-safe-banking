@@ -109,7 +109,7 @@ export const PHONE_FINDINGS: Record<PhoneVerdict, VerdictFinding | null> = {
 };
 
 export interface ScamKeywordNote {
-  icon: "info";
+  kind: "payment" | "rushing";
   text: string;
 }
 
@@ -121,10 +121,10 @@ const RUSHING_WORDS = /^(urgent|emergency)$/;
 export function describeScamKeywords(keywords: string[]): ScamKeywordNote[] {
   const notes: ScamKeywordNote[] = [];
   if (keywords.some((word) => PAYMENT_METHOD_WORDS.test(word))) {
-    notes.push({ icon: "info", text: "Harborlight will never ask you to pay with gift cards or crypto." });
+    notes.push({ kind: "payment", text: "Harborlight will never ask you to pay with gift cards or crypto." });
   }
   if (keywords.some((word) => RUSHING_WORDS.test(word))) {
-    notes.push({ icon: "info", text: "Harborlight will never rush you to act or to pay." });
+    notes.push({ kind: "rushing", text: "Harborlight will never rush you to act or to pay." });
   }
   return notes;
 }

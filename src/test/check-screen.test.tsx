@@ -82,7 +82,7 @@ describe("Check a message — empty and warning states", () => {
     await checkMessage("HBL-2026-9999", "Pay now");
 
     expect(await screen.findByText("This message shows warning signs")).toBeInTheDocument();
-    expect(screen.getByText(BANK_PHONE_NUMBER)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: `Call us: ${BANK_PHONE_NUMBER}` })).toBeInTheDocument();
   });
 
   it("UP-22: a clean result shows the call us note and no warning", async () => {
@@ -233,7 +233,8 @@ describe("Check a message — wording for each verdict", () => {
           fireEvent.change(screen.getByLabelText("The message"), { target: { value: "Hello" } });
           await user.click(screen.getByRole("button", { name: "Check this message" }));
           await screen.findByText("What we found");
-          const text = (document.body.textContent ?? "").replace(/does not mean [^.]*?\bsafe\b/gi, "");
+          const text = (document.body.textContent ?? "").replace(/does not mean [^.]*?\bsafe\b/gi, "")
+            .replace("doesn't make the message safe on its own", "");
           expect(text, `${code.verdict} / ${link.verdict} / ${phone.verdict}`).not.toMatch(/\bsafe\b/i);
           unmount();
         }

@@ -77,7 +77,7 @@ describe("Check a message", () => {
     expect(heightInPixels(check.style.minHeight), "Check this message min-height").toBeGreaterThanOrEqual(44);
     await user.type(screen.getByLabelText("The message"), "Pay now");
     await user.click(check);
-    const call = await screen.findByRole("link", { name: "Call us" });
+    const call = await screen.findByRole("link", { name: /^Call us/ });
     const cancel = screen.getByRole("button", { name: "Cancel my held payment" });
     expect(heightInPixels(call.style.minHeight), "Call us min-height").toBeGreaterThanOrEqual(44);
     expect(heightInPixels(cancel.style.minHeight), "Cancel min-height").toBeGreaterThanOrEqual(44);

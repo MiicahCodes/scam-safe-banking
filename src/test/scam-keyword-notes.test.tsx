@@ -72,10 +72,10 @@ describe("scam word notes on the Check screen", () => {
     expect(describeScamKeywords([])).toEqual([]);
   });
 
-  it("CM-15.4 and CM-15.5: describeScamKeywords gives the two notes with an info icon", () => {
+  it("CM-15.4 and CM-15.5: describeScamKeywords gives the two notes with their kind", () => {
     expect(describeScamKeywords(["itunes", "emergency"])).toEqual([
-      { icon: "info", text: PAYMENT_NOTE },
-      { icon: "info", text: RUSH_NOTE },
+      { kind: "payment", text: PAYMENT_NOTE },
+      { kind: "rushing", text: RUSH_NOTE },
     ]);
   });
 

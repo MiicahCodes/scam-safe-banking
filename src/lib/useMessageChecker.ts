@@ -35,6 +35,11 @@ export function useMessageChecker() {
     return runCheck(code, body);
   }
 
+  /** Runs the check again with the code and message already in the form. */
+  function retry() {
+    return runCheck(code, body);
+  }
+
   /** Fills both fields and checks with those values, because state has not updated yet. */
   function runSample(sample: SampleMessage) {
     setCode(sample.code);
@@ -53,8 +58,12 @@ export function useMessageChecker() {
     /** The result lives in shared state, so the questions screen can use it too. */
     result: messageCheckResult,
     isSuspicious: messageCheckResult !== null && isSuspiciousResult(messageCheckResult),
+    couldNotCheck:
+      messageCheckResult !== null &&
+      (messageCheckResult.linkVerdict === "could-not-check" || messageCheckResult.phoneVerdict === "could-not-check"),
     hasHeldPayment: paymentStatus === "held",
     submit,
+    retry,
     runSample,
     cancel,
     cancelError,

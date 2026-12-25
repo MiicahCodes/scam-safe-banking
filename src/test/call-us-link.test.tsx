@@ -24,7 +24,7 @@ describe("Call us in the check result", () => {
     await user.click(screen.getByRole("button", { name: "Check this message" }));
     await screen.findByText("This message shows warning signs");
 
-    const callUs = screen.getByRole("link", { name: "Call us" });
+    const callUs = screen.getByRole("link", { name: `Call us: ${BANK_PHONE_NUMBER}` });
     expect(callUs).toHaveAttribute("href", `tel:${BANK_PHONE_NUMBER.replace(/\D/g, "")}`);
   });
 });
