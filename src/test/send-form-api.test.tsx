@@ -132,6 +132,18 @@ describe("Send money form — createPayment", () => {
   });
 });
 
+describe("Send money form — zero or negative amounts", () => {
+  it.each(["0", "-5"])("SS-13.1: an amount of %s shows the greater than zero message", async (amount) => {
+    renderScreen(<SendPage />);
+    await choosePayee("Water Board");
+    await typeAmount(amount);
+    await submit();
+    expect(await screen.findByText("Please enter an amount greater than zero.")).toBeInTheDocument();
+    expect(api.createPayment).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+});
+
 describe("Send money form — when the API call fails", () => {
   it("SS-10.7: shows the message, does not navigate, and keeps what was entered", async () => {
     vi.mocked(api.createPayment).mockResolvedValue(failed(UNREACHABLE));
