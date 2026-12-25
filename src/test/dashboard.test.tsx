@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
-import { ACCOUNT, failed, ok, UNREACHABLE } from "./apiFixtures";
+import { ACCOUNT, failed, ok, paymentView, UNREACHABLE } from "./apiFixtures";
 import { heightInPixels } from "./css";
 import DashboardPage from "../app/page";
 import { usePrototype } from "../lib/prototypeState";
@@ -13,10 +13,14 @@ import * as api from "../lib/api";
 // UP-04: the Dashboard has a Send money button and a Check a message card.
 // SS-8.4, SS-8.5, SS-11.1 to SS-11.5, SS-12.1, SS-12.3 to SS-12.5: the summary and Reset demo.
 vi.mock("@/lib/api");
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const user = userEvent.setup();
 
 beforeEach(() => {
+  router.push.mockClear();
+  router.replace.mockClear();
   vi.mocked(api.getAccount).mockResolvedValue(ok(ACCOUNT));
   vi.mocked(api.resetDemo).mockResolvedValue(ok({ reset: true }));
 });
@@ -276,5 +280,88 @@ describe("Reset demo", () => {
     expect(screen.getByText("Water Board")).toBeInTheDocument();
     expect(screen.getByText("payment: Alex Rivera")).toBeInTheDocument();
     expect(api.getAccount).toHaveBeenCalledTimes(1);
+  });
+});
+
+function StateProbe() {
+  const { currentPayment, paymentStatus, holdReason, messageCheckResult } = usePrototype();
+  return (
+    <div>
+      <span>payment: {currentPayment ? JSON.stringify(currentPayment) : "none"}</span>
+      <span>status: {paymentStatus}</span>
+      <span>reason: {holdReason ?? "none"}</span>
+      <span>check: {messageCheckResult ? JSON.stringify(messageCheckResult) : "none"}</span>
+    </div>
+  );
+}
+describe("Review a held payment", () => {
+  beforeEach(() => {
+    vi.mocked(api.getAccount).mockResolvedValue(ok(SUMMARY));
+  });
+  it("SS-14.4: a held row shows a Review payment button at least 44px tall", async () => {
+    renderScreen(<DashboardPage />);
+    const button = await screen.findByRole("button", { name: "Review payment" });
+    expect(heightInPixels(button.style.minHeight)).toBeGreaterThanOrEqual(44);
+    expect(screen.getByText("Alex Rivera").closest("tr")).toContainElement(button);
+  });
+  it("SS-14.4: a sent row does not show Review payment", async () => {
+    vi.mocked(api.getAccount).mockResolvedValue(
+      ok({ ...SUMMARY, recentPayments: [SUMMARY.recentPayments[0]] }),
+    );
+    renderScreen(<DashboardPage />);
+    expect(await screen.findByText("Water Board")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Review payment" })).not.toBeInTheDocument();
+  });
+  it("SS-14.5: choosing it loads the payment, restores it in state, and goes to /held", async () => {
+    vi.mocked(api.getPayment).mockResolvedValue(
+      ok({
+        payment: paymentView({
+          id: "p-2",
+          status: "held",
+          holdReason: "suspicious-message",
+          messageCheck: SUSPICIOUS,
+        }),
+      }),
+    );
+    renderScreen(
+      <>
+        <DashboardPage />
+        <StateProbe />
+      </>,
+    );
+    await user.click(await screen.findByRole("button", { name: "Review payment" }));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/held"));
+    expect(api.getPayment).toHaveBeenCalledWith("p-2");
+    expect(screen.getByText(/"id":"p-2"/)).toBeInTheDocument();
+    expect(screen.getByText(/"payee":"Alex Rivera"/)).toBeInTheDocument();
+    expect(screen.getByText(/"amountCents":60000/)).toBeInTheDocument();
+    expect(screen.getByText("status: held")).toBeInTheDocument();
+    expect(screen.getByText("reason: suspicious-message")).toBeInTheDocument();
+    expect(screen.getByText(/"codeVerdict":"no-record"/)).toBeInTheDocument();
+  });
+  it("SS-14.6: a payment no longer held shows the message and stays on the Dashboard", async () => {
+    vi.mocked(api.getPayment).mockResolvedValue(
+      ok({ payment: paymentView({ id: "p-2", status: "sent" }) }),
+    );
+    renderScreen(
+      <>
+        <DashboardPage />
+        <StateProbe />
+      </>,
+    );
+    await user.click(await screen.findByRole("button", { name: "Review payment" }));
+    expect(
+      await screen.findByText("This payment has already been dealt with."),
+    ).toBeInTheDocument();
+    expect(router.push).not.toHaveBeenCalled();
+    expect(screen.getByText("payment: none")).toBeInTheDocument();
+  });
+  it("SS-14.6: a failed load shows the error and stays on the Dashboard", async () => {
+    vi.mocked(api.getPayment).mockResolvedValue(failed());
+    renderScreen(<DashboardPage />);
+    await user.click(await screen.findByRole("button", { name: "Review payment" }));
+    expect(await screen.findByText(UNREACHABLE)).toBeInTheDocument();
+    expect(router.push).not.toHaveBeenCalled();
+    expect(screen.getByText("Alex Rivera")).toBeInTheDocument();
   });
 });
