@@ -21,6 +21,7 @@ export interface RecentPayment {
 }
 
 export interface AccountSummary {
+  ownerName: string;
   balanceCents: number;
   payees: { id: string; name: string }[];
   recentPayments: RecentPayment[];

@@ -17,6 +17,7 @@ const user = userEvent.setup();
 
 // Payees that differ from the prototype's built-in list, so the tests show where the list comes from.
 const SUMMARY = {
+  ownerName: "Margaret Chen",
   balanceCents: 100_000,
   payees: [
     { id: "p-1", name: "Water Board" },

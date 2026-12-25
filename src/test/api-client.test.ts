@@ -23,7 +23,7 @@ const PAYMENT: PaymentView = {
   messageCheck: null,
 };
 
-const SUMMARY: AccountSummary = { balanceCents: 1245000, payees: [], recentPayments: [], demoMode: true };
+const SUMMARY: AccountSummary = { ownerName: "Margaret Chen", balanceCents: 1245000, payees: [], recentPayments: [], demoMode: true };
 
 const CHECK_ID = "check-1";
 

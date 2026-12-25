@@ -22,6 +22,8 @@ export async function getAccountSummary(): Promise<AccountSummary> {
   });
 
   return {
+    // Stub: the real owner name arrives in the code step (PD-T4.2).
+    ownerName: "",
     demoMode: env.DEMO_MODE,
     balanceCents: account.balanceCents,
     payees: account.payees,
