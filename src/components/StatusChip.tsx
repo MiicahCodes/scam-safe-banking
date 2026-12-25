@@ -1,3 +1,4 @@
+import { Badge } from "@mantine/core";
 import type { ReactNode } from "react";
 import type { ToneName } from "../lib/colors";
 
@@ -6,8 +7,7 @@ interface StatusChipProps {
   children: ReactNode;
 }
 
-// Stub for the test step. The code step renders a Mantine Badge with the Tone as its variant.
-export function StatusChip(props: StatusChipProps) {
-  void props;
-  return null;
+// The theme maps each Tone name to a Badge variant, so no color is set here.
+export function StatusChip({ tone, children }: StatusChipProps) {
+  return <Badge variant={tone}>{children}</Badge>;
 }
