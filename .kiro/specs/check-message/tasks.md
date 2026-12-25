@@ -8,122 +8,122 @@ Test names start with the criterion ID, for example `CM-4.2:`. Commit messages u
 
 ## Tasks
 
-- [ ] 1. Add the models and the key setting
-  - [ ] 1.1 Add the Prisma models and the environment variable
+- [x] 1. Add the models and the key setting
+  - [x] 1.1 Add the Prisma models and the environment variable
     - Add `SentMessage`, `MessageCheck`, and `ApiCache` as in the design. Add `messageCheckId` and the `check` relation to `Payment`, and keep the old `messageCheck` Json column until task 9.
     - Run `npm run db:push` for the demo database and make the test database setup pass `--accept-data-loss` when it pushes.
     - Add `GOOGLE_SAFE_BROWSING_API_KEY` (optional, `undefined` when empty) to `src/server/env.ts`, and an empty placeholder with a comment to `.env.example`.
     - _Requirements: 1.1, 7.1, 13.1, 13.2_
-  - [ ] 1.2 Write the model and environment tests
+  - [x] 1.2 Write the model and environment tests
     - `src/test/message-models.test.ts` against the test database: `CM-1.1` a sent message saves, and a duplicate code is rejected. `CM-7.1` a check saves with its three verdicts and the matched sent message. `CM-6.1` an API cache row saves and a key is unique. `CM-9.3` the `MessageCheck` table has no column that could hold text, links, or numbers (read the column names). `CM-13.1` the key is `undefined` when empty or unset and its name does not start with `NEXT_PUBLIC_`, and `CM-13.2` `.env.example` lists the variable with an empty value.
     - These describe behavior the schema and env file already give, so they cannot fail first. Show they can fail by temporarily removing the unique index and the placeholder line, then restore both.
     - _Requirements: 1.1, 6.1, 7.1, 9.3, 13.1, 13.2_
 
-- [ ] 2. Sent-message log in the seed
-  - [ ] 2.1 Write the seed tests
+- [x] 2. Sent-message log in the seed
+  - [x] 2.1 Write the seed tests
     - Extend `src/test/seed.test.ts`: `CM-1.2` the seed creates HBL-2026-0892 "Your statement is ready" on November 1, 2026 and HBL-2026-0901 "Your automatic payment was processed" on November 15, 2026. `CM-1.4` loading twice gives the same state. `CM-1.3` and `CM-10.6` after adding a saved check, a cache row, and a payment linked to the check, a reset removes all three and restores the log. Confirm they fail.
     - _Requirements: 1.2, 1.3, 1.4, 10.6_
-  - [ ] 2.2 Implement the seed changes
+  - [x] 2.2 Implement the seed changes
     - `resetDemoData` deletes payments first, then checks and cache rows, then restores `SentMessage` with noon UTC timestamps. Make task 2.1 pass.
     - _Requirements: 1.2, 1.3, 1.4, 10.6_
 
-- [ ] 3. Link finder, number finder, and verdicts
-  - [ ] 3.1 Write the example tests and stubs
+- [x] 3. Link finder, number finder, and verdicts
+  - [x] 3.1 Write the example tests and stubs
     - Add `src/server/messageText.ts` (`findLinks`, `findPhoneNumbers`, `MAX_LINKS`, `MAX_PHONE_NUMBERS`) and `src/server/verdicts.ts` (`combineLinkVerdicts`, `combinePhoneVerdicts`, `normalizeCode`) as stubs that return empty values.
     - `src/test/messageText.test.ts`: `CM-3.1` links with trailing punctuation, duplicates, `http` and `https`, and an 11th link dropped. `CM-3.2` each of the five number formats, an 11-digit number with a leading 1, duplicates, and a 4th number dropped. `CM-3.3` text with neither.
     - `src/test/verdicts.test.ts`: `CM-4.7` and `CM-5.6` the combined verdicts, `no-links` and `no-numbers` for empty lists. `CM-7.2` and `CM-7.3` one exhaustive table over every code, link, and phone verdict (3 x 4 x 4) against `isSuspiciousResult`.
     - Confirm they fail for the right reason.
     - _Requirements: 3.1, 3.2, 3.3, 4.7, 5.6, 7.2, 7.3_
-  - [ ] 3.2 Implement the finders and verdicts
+  - [x] 3.2 Implement the finders and verdicts
     - Make task 3.1 pass.
     - _Requirements: 3.1, 3.2, 3.3, 4.7, 5.6, 7.2, 7.3_
 
-- [ ] 4. Reference code lookup
-  - [ ] 4.1 Write the lookup tests and a stub
+- [x] 4. Reference code lookup
+  - [x] 4.1 Write the lookup tests and a stub
     - Add `src/server/codeLookup.ts` with a `lookupCode(code)` stub returning `no-code`. `src/test/codeLookup.test.ts` against the seeded test database: `CM-2.1` a logged code in several letter cases and with leading, trailing, and inner-edge spaces returns `sent` with the subject and sent time. `CM-2.2` an unknown code returns `no-record`. `CM-2.3` missing, empty, and spaces-only codes return `no-code`. Confirm they fail.
     - _Requirements: 2.1, 2.2, 2.3_
-  - [ ] 4.2 Implement `lookupCode`
+  - [x] 4.2 Implement `lookupCode`
     - Use `normalizeCode` and one database query. Make task 4.1 pass.
     - _Requirements: 2.1, 2.2, 2.3_
 
-- [ ] 5. Hash-keyed cache
-  - [ ] 5.1 Write the cache tests and stubs
+- [x] 5. Hash-keyed cache
+  - [x] 5.1 Write the cache tests and stubs
     - Add `src/server/apiCache.ts` with stubs for `cacheKey`, `getFresh`, `getAny`, and `put`. `src/test/apiCache.test.ts` against the test database: `CM-6.1` `put` stores a verdict under a 64-character hex key and the row has no link or number in any column. `CM-6.3` `getFresh` returns a verdict under 1 hour old and nothing for an older one (fake clock). `CM-6.4` `getAny` returns an older verdict. `CM-6.2` the same value under the kinds `link` and `phone` gets different keys. Confirm they fail.
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
-  - [ ] 5.2 Implement the cache
+  - [x] 5.2 Implement the cache
     - SHA-256 with `node:crypto`, and an upsert. Make task 5.1 pass.
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
 
-- [ ] 6. Safe Browsing client
-  - [ ] 6.1 Write the Safe Browsing tests and stubs
+- [x] 6. Safe Browsing client
+  - [x] 6.1 Write the Safe Browsing tests and stubs
     - Add `src/server/safeBrowsing.ts` with a `checkLinks` stub that returns `could-not-check` for every link, and a `fetchWithTimeout` stub in `src/server/http.ts` that calls `fetch`. `src/test/safeBrowsing.test.ts` with `fetch` stubbed (`vi.stubGlobal`) and the real test database for the cache: `CM-4.1` one request for all links with the four threat types, the platform, and the entry type. `CM-4.8` the key is in the `x-goog-api-key` header and not in the URL. `CM-4.2` a match gives `flagged` for that link only. `CM-4.3` an empty `{}` gives `not-flagged`. `CM-4.4` no links, no request. `CM-4.5` no key, no request, `could-not-check`. `CM-4.6` network error, HTTP 500, unreadable body, and a request that never finishes (fake timers past 3 seconds) each give a cached verdict when one exists and `could-not-check` otherwise. `CM-6.3` a fresh cached link is not sent. `CM-6.5` a failed request stores nothing. `CM-6.1` a successful request stores one verdict per link. Confirm they fail.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.8, 6.1, 6.3, 6.5_
-  - [ ] 6.2 Implement `checkLinks` and `fetchWithTimeout`
+  - [x] 6.2 Implement `checkLinks` and `fetchWithTimeout`
     - As in the design. Log only a fixed label and the error name on failure. Make task 6.1 pass.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.8, 6.1, 6.3, 6.5_
 
-- [ ] 7. FCC client
-  - [ ] 7.1 Write the FCC tests and stubs
+- [x] 7. FCC client
+  - [x] 7.1 Write the FCC tests and stubs
     - Add `src/server/fccCalls.ts` with `formatForFcc` and a `checkNumbers` stub that returns `could-not-check`. `src/test/fccCalls.test.ts` with `fetch` stubbed and the real test database for the cache: `CM-5.1` one request per number with `$select=count(*)` and a `$where` on both number fields in `NNN-NNN-NNNN` form, and a count above 0 gives `reported`. `CM-5.2` a count of 0 gives `not-found`. `CM-5.3` no numbers, no request. `CM-5.4` `formatForFcc` accepts only 10 digits, and a digit string cannot add quotes or SoQL text to the query. `CM-5.5` network error, HTTP 500, unreadable body, and a request that never finishes each give a cached verdict when one exists and `could-not-check` otherwise. `CM-6.3` a fresh cached number is not sent. `CM-6.5` a failed lookup stores nothing. `CM-6.1` a successful lookup stores one verdict per number. Confirm they fail.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.3, 6.5_
-  - [ ] 7.2 Implement `checkNumbers`
+  - [x] 7.2 Implement `checkNumbers`
     - One `GET` per uncached number in parallel, with `URLSearchParams` and the 3 second limit. Make task 7.1 pass.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.3, 6.5_
 
-- [ ] 8. Check service and route
-  - [ ] 8.1 Write the service and route tests and stubs
+- [x] 8. Check service and route
+  - [x] 8.1 Write the service and route tests and stubs
     - Add `src/server/messageCheck.ts` (`checkMessage`, `getMessageCheck`) as stubs, the `checkMessageSchema` stub in `schemas.ts`, a `POST /api/message-checks` route returning 501, and the new `MessageCheckResult` shape in `src/types/messageCheck.ts` (`id`, `phoneVerdict`, `sentAt`; update fixtures so existing tests compile).
     - `src/test/message-check-service.test.ts` (test database, `fetch` stubbed): `CM-7.1` a check is saved and its id returned. `CM-9.1` and `CM-9.3` after a check, no row in any table contains the message text, a link, a number, or the code. `CM-9.2` a console spy sees none of them, including when both services fail.
     - `src/test/message-check-route.test.ts`: `CM-8.1` the 200 body has exactly the documented keys, with `sentAt` and `subject` only for `sent`. `CM-8.2` message of 5,000 and 5,001 characters, code of 40 and 41. `CM-8.3` the empty-message text. `CM-8.4` invalid JSON and wrong types. `CM-8.5` the response never contains the text, a link, a number, or the code. `CM-8.6` with no key and both services down, the answer is 200 with `could-not-check`. `CM-8.7` a thrown error gives the generic 500. Confirm they fail.
     - _Requirements: 7.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 9.1, 9.2, 9.3_
-  - [ ] 8.2 Write the property test for privacy
+  - [x] 8.2 Write the property test for privacy
     - **Property 1: Nothing from the message leaves the server except the links and the phone numbers**
     - **Validates: Requirements 3.4, 5.4, 8.5, 9.1, 9.2, 9.3**
-  - [ ] 8.3 Implement the service, schema, and route
+  - [x] 8.3 Implement the service, schema, and route
     - `checkMessage` runs the code lookup, the finders, and both clients in parallel, combines the outcomes, and saves the check. Add `checkMessageSchema` and `emptyMessage` to `MESSAGES`, and the route. Make tasks 8.1 and 8.2 pass.
     - _Requirements: 3.4, 5.4, 7.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 9.1, 9.2, 9.3_
 
 - [ ] 9. Use the saved check in a payment
-  - [ ] 9.1 Write the payment tests
+  - [~] 9.1 Write the payment tests
     - Update the existing tests that pass a `messageCheck` object (`payments-lifecycle`, `payments-get`, `api-routes`, `api-client`, `questions-api`, `holdDecision` fixtures) to the id-based request. New tests: `CM-10.1` the answers route accepts `messageCheckId` and rejects a `messageCheck` object. `CM-10.2` an unknown id gives 400 and the message from the design. `CM-10.3` a saved suspicious check holds the payment with `suspicious-message` when every answer is no. `CM-10.4` a saved suspicious check is ignored when "contacted first" is No. `CM-10.5` a held payment links the check and the payment request returns it. `CM-11.8` the questions screen sends the stored check's id. Add stubs so the build passes. Confirm the new tests fail.
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 11.8_
-  - [ ] 9.2 Implement the id-based flow
+  - [~] 9.2 Implement the id-based flow
     - `submitAnswers(id, answers, messageCheckId)` with `unknown-check`, the strict `answersSchema` with `messageCheckId`, `toView` through the `check` relation, `api.submitAnswers`, and `useScamQuestions`. Drop the old `messageCheck` Json column from the schema. Make task 9.1 pass.
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 11.8_
 
 - [ ] 10. Check screen
-  - [ ] 10.1 Write the screen tests and stubs
+  - [~] 10.1 Write the screen tests and stubs
     - Add `checkMessage` to `src/lib/api.ts` (stub), `describeLinkVerdict` and `describePhoneVerdict` to `messageFindingText.ts` (stubs returning `null`), and `formatLongDate` to `format.ts` (stub).
     - Tests: `CM-11.1` choosing "Check this message" sends the code and text, shows a loading state, and shows the result. `CM-11.2` a failed request shows the error, keeps both fields, and shows no result. `CM-11.3` to `CM-11.5` wording for every code, link, and phone verdict (table-driven). `CM-11.6` no combination of verdicts says a message, link, or number is "safe", except the phrase "does not mean ... is safe". `CM-11.7` a suspicious result shows the warning, Call us, and Cancel my held payment when a payment is held. `CM-11.9` text size, icons, and 44px targets, extending the existing tests. Confirm they fail.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.9_
-  - [ ] 10.2 Implement the screen changes
+  - [~] 10.2 Implement the screen changes
     - `checkMessage` in the API client, async `useMessageChecker` with `checking` and `checkError`, the wording functions, `formatLongDate`, and the link and phone sections in `MessageChecker.tsx` with `ApiErrorNote`. Make task 10.1 pass.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.9_
 
 - [ ] 11. Sample messages
-  - [ ] 11.1 Write the sample tests and a stub
+  - [~] 11.1 Write the sample tests and a stub
     - Add `src/lib/sampleMessages.ts` exporting an empty list. Tests: `CM-12.1` three samples with the codes and content described in the design. `CM-12.3` every link in every sample ends in `.example` except the Google malware test page, and every phone number is in the 555-01xx range. `CM-12.2` choosing a sample fills the code and text and runs the check once (API mocked). `CM-12.4` each sample is a labeled button at least 44px tall. Confirm they fail.
     - _Requirements: 12.1, 12.2, 12.3, 12.4_
-  - [ ] 11.2 Implement the samples
+  - [~] 11.2 Implement the samples
     - The three samples, `runSample` in `useMessageChecker`, and the "Try a sample message" buttons. Make task 11.1 pass.
     - _Requirements: 12.1, 12.2, 12.3, 12.4_
 
 - [ ] 12. Remove the fakes
-  - [ ] 12.1 Write the removal test
+  - [~] 12.1 Write the removal test
     - `CM-14.1` and `CM-14.2` a source scan test: `src/lib/fakeDecisions.ts` does not exist, nothing under `src` mentions `fakeMessageCheck`, `SENT_MESSAGES`, or `SEEDED_BAD_URL`, and `isSuspiciousResult` has exactly one definition (`CM-14.3`). Confirm it fails.
     - _Requirements: 14.1, 14.2, 14.3_
-  - [ ] 12.2 Delete the fakes
+  - [~] 12.2 Delete the fakes
     - Delete `fakeDecisions.ts` and its tests, remove the fake data from `prototypeData.ts` along with anything in that file nothing imports, and update `structure.md` where it names the fakes. Make task 12.1 pass.
     - _Requirements: 14.1, 14.2, 14.3_
 
 - [ ] 13. Documentation
-  - [ ] 13.1 Write the documentation
+  - [~] 13.1 Write the documentation
     - No tests: this is a docs task. Update the README with: the key is optional, Safe Browsing's free tier is non-commercial and a real bank would use Web Risk, the FCC data is unverified, updated daily, needs no key, and is looked up by number, and what the Check screen shows without a key. Say the live demo cannot show "reported" because the sample numbers use 555-01xx, and that "flagged" needs a Safe Browsing key.
     - Add a "Deploy" section to the README with the steps in task 14: after merging, run `prisma db push` and the seed against the Neon database, and add the Google key in Vercel's environment variables.
     - Update `product.md`, `architecture.md`, and `docs/plan.md` to name the FCC complaints data, not the FTC data, as the phone check source. Keep the "Demo mode" and "With more time" README sections.
     - _Requirements: 13.3, 13.4, 13.5, 13.6_
 
-- [ ] 14. Final checkpoint
+- [~] 14. Final checkpoint
   - Run `npm run build`, `npm run lint`, and `npm test`; all must pass.
   - Check the FCC lookup with curl: read one number from the newest records of dataset `3xyp-aqkj` and confirm that looking it up as an exact match returns a count above 0. Do not store the number.
   - Check Safe Browsing with a real key in `.env` (never committed): start the app, choose the dangerous-link sample, and confirm "flagged" shows. Then remove the key and confirm "could not check" shows and the result is still suspicious from the unknown code. If there is no key, record that this step was not done.
