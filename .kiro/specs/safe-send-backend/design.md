@@ -109,7 +109,7 @@ export function holdDecision(answers: Answers, messageCheck: MessageCheckResult 
 ### Payment service (`src/server/payments.ts`)
 
 ```ts
-type ServiceError = "not-found" | "wrong-status" | "insufficient-funds" | "unknown-payee" | "invalid-amount";
+type ServiceError = "not-found" | "wrong-status" | "insufficient-funds" | "unknown-payee" | "invalid-amount" | "invalid-answers";
 type Result<T> = { ok: true; value: T } | { ok: false; error: ServiceError };
 
 createPayment(input: CreatePaymentInput): Promise<Result<{ payment: PaymentView; pauseReasons: PauseReason[] }>>
@@ -173,7 +173,7 @@ interface ErrorResponse { error: { code: string; message: string } }
 |---|---|---|---|
 | `GET /api/account` | none | 200 `AccountSummary` | 500 |
 | `POST /api/payments` | `{ payeeId } or { newPayeeName }`, `amountCents`, `memo` | 201 `{ payment, pauseReasons }` | 400 `invalid-request`, `invalid-amount`, `unknown-payee`; 409 `insufficient-funds`; 500 |
-| `POST /api/payments/[id]/answers` | `{ answers, messageCheck? }` | 200 `{ payment }` | 400; 404 `not-found`; 409 `wrong-status`, `insufficient-funds`; 500 |
+| `POST /api/payments/[id]/answers` | `{ answers, messageCheck? }` | 200 `{ payment }` | 400 `invalid-answers`; 404 `not-found`; 409 `wrong-status`, `insufficient-funds`; 500 |
 | `POST /api/payments/[id]/release` | none | 200 `{ payment }` | 400; 404; 409; 500 |
 | `POST /api/payments/[id]/cancel` | none | 200 `{ payment }` | 400; 404; 409; 500 |
 | `POST /api/demo/reset` | none | 200 `{ reset: true }` | 500 |
@@ -185,6 +185,7 @@ Messages shown to Margaret:
 | `invalid-amount` | Please enter an amount greater than zero. |
 | `insufficient-funds` | You don't have enough in your account for this payment. |
 | `unknown-payee` | Please choose who you're paying. |
+| `invalid-answers` | Please answer every question with Yes or No. |
 | `not-found` | We couldn't find that payment. |
 | `wrong-status` | This payment has already been dealt with. |
 | other validation failures | Something in that request wasn't right. Please check it and try again. |
@@ -253,7 +254,7 @@ model Payment {
 ## Error Handling
 
 - **Validation** happens in the route through Zod. A bad body, bad JSON, or bad id returns 400 with the first issue's message, mapped to the plain-language table above. No Zod issue text is sent to the browser.
-- **Service errors** map to fixed statuses: `invalid-amount` 400, `unknown-payee` 400, `not-found` 404, `wrong-status` and `insufficient-funds` 409.
+- **Service errors** map to fixed statuses: `invalid-amount` 400, `unknown-payee` 400, `invalid-answers` 400, `not-found` 404, `wrong-status` and `insufficient-funds` 409.
 - **Unexpected errors** (including Prisma errors) are caught by `withErrorHandling`, logged with `console.error`, and answered with 500 and the generic message. The response never contains a stack, a Prisma message, or a table name.
 - **Concurrency**: the status guard in `markSent` means a second simultaneous release gets `wrong-status` and debits nothing.
 - **Client**: `api.ts` never throws. Every screen that calls it shows `ApiErrorNote`, stays put, and keeps what Margaret typed. Buttons show a loading state while a call is in flight, so a double tap does not send two requests.

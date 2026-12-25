@@ -98,7 +98,7 @@ describe("submitAnswers", () => {
     if (result.ok) expect(result.value.payment.holdReason).toBe("suspicious-message");
     const row = await stored(id);
     expect(row.status).toBe("held");
-    expect(row.holdReason).toBe("suspicious-message");
+    expect(row.holdReason).toBe("suspicious_message");
     expect(await balance()).toBe(SEEDED_BALANCE);
   });
 
@@ -117,12 +117,7 @@ describe("submitAnswers", () => {
 
       const result = await submitAnswers(id, answers as Answers, null);
 
-      // The payment exists and is paused, so the rejection must not be a not-found or wrong-status error.
-      expect(result.ok).toBe(false);
-      if (!result.ok) {
-        expect(result.error).not.toBe("not-found");
-        expect(result.error).not.toBe("wrong-status");
-      }
+      expect(result).toEqual({ ok: false, error: "invalid-answers" });
       const row = await stored(id);
       expect(row.status).toBe("paused");
       expect(row.holdReason).toBeNull();

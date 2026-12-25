@@ -15,6 +15,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     globalSetup: ["./src/test/globalSetup.ts"],
+    // Database test files share one test database and reset it, so files must not run at the same time.
+    fileParallelism: false,
   },
   resolve: {
     alias: {

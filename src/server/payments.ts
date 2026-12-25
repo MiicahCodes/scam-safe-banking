@@ -1,11 +1,12 @@
-// createPayment is real. The other functions are stubs until task 5.3.
 import { Prisma, type Payment } from "@prisma/client";
 import { prisma } from "@/server/db";
+import { holdDecision } from "@/server/holdDecision";
 import { pauseRule } from "@/server/pauseRule";
+import { QUESTIONS } from "@/lib/questions";
 import type { Answers, HoldKind, PauseReason } from "@/types/payment";
 import type { MessageCheckResult } from "@/types/messageCheck";
 
-export type ServiceError = "not-found" | "wrong-status" | "insufficient-funds" | "unknown-payee" | "invalid-amount";
+export type ServiceError = "not-found" | "wrong-status" | "insufficient-funds" | "unknown-payee" | "invalid-amount" | "invalid-answers";
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: ServiceError };
 
@@ -128,23 +129,67 @@ export async function createPayment(
     throw error;
   }
 }
+
+/** The service is the trust boundary for answers, so it checks them even though routes validate too. */
+function hasValidAnswers(answers: Answers): boolean {
+  const keys = Object.keys(answers);
+  return (
+    keys.length === QUESTIONS.length &&
+    QUESTIONS.every((question) => answers[question.id] === "yes" || answers[question.id] === "no")
+  );
+}
+
+async function sendInTransaction(
+  id: string,
+  allowedFrom: Payment["status"][],
+): Promise<Result<{ payment: PaymentView }>> {
+  try {
+    return await prisma.$transaction((tx) => markSent(tx, id, allowedFrom));
+  } catch (error) {
+    // The rollback leaves the payment in its old status, so a held payment stays held.
+    if (error instanceof InsufficientFunds) return { ok: false, error: "insufficient-funds" };
+    throw error;
+  }
+}
+
+/** Called after a guarded update changed nothing: the payment is either missing or in the wrong status. */
+async function explainNoChange(id: string): Promise<Result<never>> {
+  const existing = await prisma.payment.findUnique({ where: { id } });
+  return { ok: false, error: existing ? "wrong-status" : "not-found" };
+}
+
 export async function submitAnswers(
   id: string,
   answers: Answers,
   messageCheck: MessageCheckResult | null,
 ): Promise<Result<{ payment: PaymentView }>> {
-  void id;
-  void answers;
-  void messageCheck;
-  return { ok: false, error: "not-found" };
+  if (!hasValidAnswers(answers)) return { ok: false, error: "invalid-answers" };
+
+  const decision = holdDecision(answers, messageCheck);
+  if (decision.outcome === "proceed") return sendInTransaction(id, ["paused"]);
+
+  const moved = await prisma.payment.updateMany({
+    where: { id, status: "paused" },
+    data: {
+      status: "held",
+      holdReason: decision.reason === "suspicious-message" ? "suspicious_message" : "questions",
+    },
+  });
+  if (moved.count === 0) return explainNoChange(id);
+  const payment = await prisma.payment.findUniqueOrThrow({ where: { id } });
+  return { ok: true, value: { payment: toView(payment) } };
 }
 
 export async function releasePayment(id: string): Promise<Result<{ payment: PaymentView }>> {
-  void id;
-  return { ok: false, error: "not-found" };
+  return sendInTransaction(id, ["held"]);
 }
 
 export async function cancelPayment(id: string): Promise<Result<{ payment: PaymentView }>> {
-  void id;
-  return { ok: false, error: "not-found" };
+  const moved = await prisma.payment.updateMany({
+    where: { id, status: { in: ["paused", "held"] } },
+    data: { status: "cancelled", holdReason: null },
+  });
+  if (moved.count === 0) return explainNoChange(id);
+  const payment = await prisma.payment.findUniqueOrThrow({ where: { id } });
+  return { ok: true, value: { payment: toView(payment) } };
 }
