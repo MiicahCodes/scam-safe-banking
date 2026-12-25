@@ -1,4 +1,5 @@
 import type { AccountSummary, CreatePaymentBody, PaymentView } from "@/types/api";
+import type { MessageCheckResult } from "@/types/messageCheck";
 import type { Answers, PauseReason } from "@/types/payment";
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; message: string };
@@ -64,6 +65,15 @@ export function cancelPayment(id: string): Promise<ApiResult<{ payment: PaymentV
   return post(`/api/payments/${encodeURIComponent(id)}/cancel`);
 }
 
+// Stub until CM-T10.2.
+export function checkMessage(
+  code: string,
+  message: string,
+): Promise<ApiResult<{ check: MessageCheckResult }>> {
+  void code;
+  void message;
+  return Promise.resolve({ ok: false, message: "not implemented" });
+}
 export function resetDemo(): Promise<ApiResult<{ reset: true }>> {
   return post("/api/demo/reset");
 }

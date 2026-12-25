@@ -6,7 +6,9 @@ import { YesNoQuestion } from "../components/YesNoQuestion";
 import SendPage from "../app/send/page";
 import CheckPage from "../app/check/page";
 import DashboardPage from "../app/page";
-import { ACCOUNT, ok } from "./apiFixtures";
+import userEvent from "@testing-library/user-event";
+import { ACCOUNT, checkResult, ok } from "./apiFixtures";
+import { NEW_PAYEE_PAYMENT } from "./renderScreen";
 import * as api from "../lib/api";
 
 // UP-01: every interactive element is at least 44px tall, and its text is 18px or larger.
@@ -61,6 +63,24 @@ describe("Back links", () => {
     const link = screen.getByRole("link", { name: /Back to account/ });
 
     expect(heightInPixels(link.style.minHeight), "back link min-height").toBeGreaterThanOrEqual(44);
+  });
+});
+
+describe("Check a message", () => {
+  it("CM-11.9: Check this message, Call us, and Cancel my held payment are at least 44px tall", async () => {
+    vi.mocked(api.checkMessage).mockResolvedValue(
+      ok({ check: checkResult({ codeVerdict: "no-record", sentAt: undefined, subject: undefined }) }),
+    );
+    const user = userEvent.setup();
+    renderScreen(<CheckPage />, NEW_PAYEE_PAYMENT, { paymentStatus: "held" });
+    const check = screen.getByRole("button", { name: "Check this message" });
+    expect(heightInPixels(check.style.minHeight), "Check this message min-height").toBeGreaterThanOrEqual(44);
+    await user.type(screen.getByLabelText("Paste the message here"), "Pay now");
+    await user.click(check);
+    const call = await screen.findByRole("link", { name: "Call us" });
+    const cancel = screen.getByRole("button", { name: "Cancel my held payment" });
+    expect(heightInPixels(call.style.minHeight), "Call us min-height").toBeGreaterThanOrEqual(44);
+    expect(heightInPixels(cancel.style.minHeight), "Cancel min-height").toBeGreaterThanOrEqual(44);
   });
 });
 

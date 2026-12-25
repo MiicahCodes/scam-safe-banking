@@ -1,4 +1,4 @@
-import type { MessageCheckResult } from "../types/messageCheck";
+import type { LinkVerdict, MessageCheckResult, PhoneVerdict } from "../types/messageCheck";
 
 // Plain-language text for what a message check found. "We have no record" is only true when the
 // code is not in our log, so each finding has its own wording. Calm and direct, no alarm words.
@@ -47,4 +47,16 @@ export function describeConfirmFinding(result: MessageCheckResult | null): {
     title: "That message has a dangerous link",
     text: `The message you checked has a link that was flagged as dangerous. ${SCAM_WARNING}`,
   };
+}
+
+// Stubs until CM-T10.2.
+/** The sentence about links, or null when the message had none. */
+export function describeLinkVerdict(verdict: LinkVerdict): string | null {
+  void verdict;
+  return null;
+}
+/** The sentence about phone numbers, or null when the message had none. */
+export function describePhoneVerdict(verdict: PhoneVerdict): string | null {
+  void verdict;
+  return null;
 }

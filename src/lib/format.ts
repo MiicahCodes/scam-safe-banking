@@ -27,3 +27,10 @@ export function formatDate(iso: string): string {
 export function formatWholeDollars(cents: number): string {
   return USD_WHOLE.format(cents / 100);
 }
+
+// Stub until CM-T10.2.
+/** Formats an ISO timestamp as a long date, for example "November 1, 2026". */
+export function formatLongDate(iso: string): string {
+  void iso;
+  return "";
+}

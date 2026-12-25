@@ -5,7 +5,7 @@ import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import { answerQuestion as answer } from "./answerQuestion";
 import QuestionsPage from "../app/questions/page";
 import * as api from "../lib/api";
-import { ok, paymentView } from "./apiFixtures";
+import { answerCheck, ok, paymentView } from "./apiFixtures";
 
 // UP-12, UP-13, UP-14: checking a message happens on the Scam questions screen.
 // The earlier tests copied the routing logic, so they passed while Q1 only linked away to /check.
@@ -31,6 +31,7 @@ async function checkMessage(code: string, message: string) {
 }
 
 beforeEach(() => {
+  vi.mocked(api.checkMessage).mockImplementation(async (code, message) => answerCheck(code, message));
   router.push.mockClear();
   router.replace.mockClear();
   vi.mocked(api.submitAnswers).mockResolvedValue(

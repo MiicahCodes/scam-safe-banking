@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatCents, formatDate, formatWholeDollars } from "../lib/format";
+import { formatCents, formatDate, formatLongDate, formatWholeDollars } from "../lib/format";
 
 describe("formatDate", () => {
   it("SS-T11.2: formats an ISO timestamp as a short US date", () => {
@@ -38,5 +38,14 @@ describe("formatWholeDollars", () => {
 
   it("UP-09a: keeps the thousands separator", () => {
     expect(formatWholeDollars(100_000)).toBe("$1,000");
+  });
+});
+
+describe("formatLongDate", () => {
+  it("CM-11.3: formats an ISO timestamp as a long US date", () => {
+    expect(formatLongDate("2026-11-01T12:00:00.000Z")).toBe("November 1, 2026");
+  });
+  it("CM-11.3: keeps the UTC day for a noon timestamp", () => {
+    expect(formatLongDate("2026-12-31T12:00:00.000Z")).toBe("December 31, 2026");
   });
 });
