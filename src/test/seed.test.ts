@@ -15,7 +15,11 @@ beforeAll(async () => {
 beforeEach(async () => {
   // Start empty so each test shows what resetDemoData itself creates, not leftovers
   // from other test files.
+  // Children first: payments reference checks, and checks reference sent messages.
   await prisma.payment.deleteMany();
+  await prisma.messageCheck.deleteMany();
+  await prisma.apiCache.deleteMany();
+  await prisma.sentMessage.deleteMany();
   await prisma.payee.deleteMany();
   await prisma.account.deleteMany();
   await resetDemoData(prisma);
@@ -29,10 +33,12 @@ async function snapshot() {
   const account = await prisma.account.findMany();
   const payees = await prisma.payee.findMany({ orderBy: { id: "asc" } });
   const payments = await prisma.payment.findMany({ orderBy: { createdAt: "desc" } });
+  const sentMessages = await prisma.sentMessage.findMany({ orderBy: { code: "asc" } });
   // Payment ids are generated, so they are left out of the comparison.
   return {
     account,
     payees,
+    sentMessages: sentMessages.map((m) => [m.code, m.subject, m.sentAt.toISOString()]),
     payments: payments.map((p) => [p.payeeName, p.amountCents, p.status, p.createdAt.toISOString()]),
   };
 }
@@ -90,5 +96,58 @@ describe("resetDemoData", () => {
     expect(await prisma.payee.count()).toBe(3);
     expect(await prisma.payment.count()).toBe(3);
     expect((await prisma.account.findFirstOrThrow()).balanceCents).toBe(1_245_000);
+  });
+
+  it("CM-1.2: creates the two sent messages with their subjects and noon UTC dates", async () => {
+    const messages = await prisma.sentMessage.findMany({ orderBy: { code: "asc" } });
+    expect(messages.map((m) => [m.code, m.subject, m.sentAt.toISOString()])).toEqual([
+      ["HBL-2026-0892", "Your statement is ready", "2026-11-01T12:00:00.000Z"],
+      ["HBL-2026-0901", "Your automatic payment was processed", "2026-11-15T12:00:00.000Z"],
+    ]);
+  });
+
+  it("CM-1.4: loading twice gives identical state including the sent-message log", async () => {
+    const first = await snapshot();
+    expect(first.sentMessages).toHaveLength(2);
+    await resetDemoData(prisma);
+    expect(await snapshot()).toEqual(first);
+  });
+
+  it("CM-1.3: CM-10.6: a reset removes a saved check, a cache row and a linked payment, and restores the log", async () => {
+    // Upsert so the check can be saved whether or not the seed has created the log yet.
+    const sent = await prisma.sentMessage.upsert({
+      where: { code: "HBL-2026-0892" },
+      update: {},
+      create: { code: "HBL-2026-0892", subject: "Your statement is ready", sentAt: new Date("2026-11-01T12:00:00Z") },
+    });
+    const check = await prisma.messageCheck.create({
+      data: {
+        codeVerdict: "sent",
+        linkVerdict: "no-links",
+        phoneVerdict: "no-numbers",
+        sentMessageId: sent.id,
+      },
+    });
+    await prisma.apiCache.create({ data: { key: "a".repeat(64), kind: "link", verdict: "flagged" } });
+    await prisma.payment.create({
+      data: {
+        accountId: "margaret",
+        payeeName: "Extra Payee",
+        amountCents: 100,
+        isNewPayee: true,
+        status: "held",
+        holdReason: "suspicious_message",
+        messageCheckId: check.id,
+      },
+    });
+
+    await resetDemoData(prisma);
+
+    expect(await prisma.messageCheck.count()).toBe(0);
+    expect(await prisma.apiCache.count()).toBe(0);
+    expect(await prisma.payment.count({ where: { messageCheckId: { not: null } } })).toBe(0);
+    expect(await prisma.payment.count()).toBe(3);
+    const codes = (await prisma.sentMessage.findMany({ orderBy: { code: "asc" } })).map((m) => m.code);
+    expect(codes).toEqual(["HBL-2026-0892", "HBL-2026-0901"]);
   });
 });
