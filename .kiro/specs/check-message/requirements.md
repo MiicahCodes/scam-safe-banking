@@ -41,6 +41,8 @@ Assumptions made where the request was silent. All of them were agreed in review
 - **Check_Screen**: The Check a message form and results, shown at `/check` and inline on the Scam questions screen.
 - **Sample_Message**: A ready-made message on the Check_Screen for the demo.
 - **Seed_Data**: The fictional demo data restored by Reset demo.
+- **Scam_Keyword**: One of the words on the shared scam keyword list: gift card, crypto, Bitcoin, urgent, emergency, iTunes.
+- **Demo_Number_Script**: The command `npm run demo:reported-number`, which prints a real reported phone number for the live demo.
 
 ## Requirements
 
@@ -75,6 +77,7 @@ Assumptions made where the request was silent. All of them were agreed in review
 2. THE Number_Finder SHALL return the US phone numbers in the message text written as `(555) 555-0100`, `555-555-0100`, `555.555.0100`, `1-800-555-0100`, or `+1 555 555 0100`, normalized to 10 digits, without duplicates, and at most 3.
 3. WHEN the message text has no links or no phone numbers, THE Link_Finder and THE Number_Finder SHALL return an empty list.
 4. THE Message_Check_Service SHALL send only the links to Safe Browsing and only the phone numbers to the FCC, and SHALL NOT send the message text or the Reference_Code to either service.
+5. THE Message_Check_Service SHALL leave Harborlight's own phone number from `src/lib/bank.ts` out of the numbers it looks up, so a message that contains only that number has a Phone_Verdict of `no-numbers`.
 
 ### Requirement 4: Link check with Google Safe Browsing
 
@@ -116,6 +119,7 @@ Assumptions made where the request was silent. All of them were agreed in review
 3. WHEN a cached verdict is less than 1 hour old, THE Message_Check_Service SHALL use it and make no request for that link or number.
 4. WHEN an external request fails and an older cached verdict exists, THE Message_Check_Service SHALL use the older verdict.
 5. WHEN an external request fails, THE Message_Check_Service SHALL NOT store anything for it in the API_Cache.
+6. IF saving a verdict to the API_Cache fails after Safe Browsing or the FCC answered, THEN THE Message_Check_Service SHALL still return the verdict the service gave, and SHALL NOT fail the check.
 
 ### Requirement 7: Check result and what counts as suspicious
 
@@ -150,6 +154,7 @@ Assumptions made where the request was silent. All of them were agreed in review
 1. THE Message_Check_Service SHALL NOT write the message text, a link, or a phone number to the database.
 2. THE Message_Check_Service SHALL NOT write the message text, a link, a phone number, an API key, or a request URL to any log or error output, including when an external request fails.
 3. THE saved Check_Result SHALL hold only the verdicts, the matched sent message, and the time.
+4. IF an unexpected error occurs, THEN THE Check_API and THE Payment_API SHALL log only the error's name and code, and SHALL NOT log its message, its stack, or any query arguments.
 
 ### Requirement 10: Using the saved check in a payment
 
@@ -179,6 +184,9 @@ Assumptions made where the request was silent. All of them were agreed in review
 7. WHEN the check is a Suspicious_Message, THE Check_Screen SHALL show the warning, the Call us option, and, when a payment is held, the Cancel my held payment button.
 8. WHEN Margaret uses the Check_Screen inside a payment, THE Scam questions screen SHALL keep the Check_Result and send its id with the answers.
 9. THE Check_Screen SHALL use text of at least 18px, an icon or text with every status, and touch targets of at least 44px.
+10. WHEN the Code_Verdict is `sent`, THE Check_Screen SHALL ask "Does your message match this one?" and say that someone could copy a real reference code onto a different message.
+11. THE Check_Screen SHALL NOT show a check-mark icon in any check result, so that a result that found nothing does not look like approval. Results that found nothing SHALL use the info icon.
+12. THE Check_Screen SHALL take each link and phone verdict's badge label, icon, and sentence from one table in `src/lib/messageFindingText.ts`.
 
 ### Requirement 12: Sample messages for the demo
 
@@ -213,3 +221,32 @@ Assumptions made where the request was silent. All of them were agreed in review
 1. WHEN no code uses `fakeMessageCheck`, THE codebase SHALL no longer contain `fakeMessageCheck` or `src/lib/fakeDecisions.ts`.
 2. WHEN no code uses the fake sent-message list or the seeded bad link, THE codebase SHALL no longer contain them in `src/lib/prototypeData.ts`.
 3. THE shared rule for a Suspicious_Message SHALL have one definition used by the Hold_Decision and the Check_Screen.
+
+### Requirement 15: Scam words as an extra signal
+
+**User Story:** As Margaret, I want a calm reminder when a message uses words scammers favor, so that I remember what Harborlight will never ask.
+
+#### Acceptance Criteria
+
+1. THE Message_Check_Service SHALL find the Scam_Keywords in the message text, ignoring letter case.
+2. THE Pause_Rule and THE Message_Check_Service SHALL read the Scam_Keywords from one list that is defined once.
+3. THE Check_API SHALL return the Scam_Keywords it found, which are words from the list and never text from the message, and SHALL NOT store them.
+4. WHEN a message contains gift card, crypto, Bitcoin, or iTunes, THE Check_Screen SHALL show the note "Harborlight will never ask you to pay with gift cards or crypto." with an icon.
+5. WHEN a message contains urgent or emergency, THE Check_Screen SHALL show the note "Harborlight will never rush you to act or to pay." with an icon.
+6. WHEN a message contains no Scam_Keyword, THE Check_Screen SHALL show no note.
+7. THE Scam_Keywords SHALL NOT change whether a message is a Suspicious_Message or what the Hold_Decision does.
+8. THE notes SHALL NOT say or imply that Margaret is being scammed.
+
+### Requirement 16: Seeing "reported" live
+
+**User Story:** As a reviewer, I want to see a real "reported" result in the live demo, so that I can see that case without storing a real person's number.
+
+#### Acceptance Criteria
+
+1. WHEN a reviewer runs `npm run demo:reported-number`, THE Demo_Number_Script SHALL ask the FCC complaints data for the toll-free caller ID number with the most complaints in the last 30 days, and print that number with a one-line example message that contains it.
+2. THE Demo_Number_Script SHALL NOT write the number to any file, log, or database.
+3. IF the FCC cannot be reached or returns no number, THEN THE Demo_Number_Script SHALL print a plain message and exit with a failure status.
+4. WHERE the environment variable `RUN_LIVE_CHECKS` is `true`, an optional live test SHALL get a number the same way, send a message with it to the check route, and confirm the Phone_Verdict is `reported` and that no table holds the number.
+5. WHILE `RUN_LIVE_CHECKS` is not `true`, THE live test SHALL be skipped, and THE normal test suite SHALL NOT call the FCC.
+6. THE README SHALL explain the Demo_Number_Script and the live test, and say why the sample messages use fictional numbers.
+7. THE README SHALL list expiring saved checks under "With more time".
