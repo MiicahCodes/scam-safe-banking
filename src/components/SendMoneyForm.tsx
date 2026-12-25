@@ -4,6 +4,7 @@ import {
   Anchor,
   Button,
   Container,
+  Group,
   NumberInput,
   Paper,
   Select,
@@ -12,9 +13,13 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
+import { IconArrowLeft, IconShieldCheck } from "@tabler/icons-react";
 import Link from "next/link";
 import { useSendMoneyForm } from "../lib/useSendMoneyForm";
 import { ApiErrorNote } from "./ApiErrorNote";
+
+// Bold labels match the mockup and keep each field easy to tell apart.
+const BOLD_LABEL = { label: { fontWeight: 700 } };
 
 /** The Send money screen's content. Its field state lives here so a changed `key` clears it. */
 export function SendMoneyForm() {
@@ -27,10 +32,23 @@ export function SendMoneyForm() {
   return (
     <Container size="xs" py="xl">
       <Stack gap="lg">
-        <Anchor component={Link} href="/" size="md">← Back to account</Anchor>
-        <Title order={2}>Send money</Title>
+        <Anchor component={Link} href="/" size="md">
+          <Group gap={6} wrap="nowrap" component="span" display="inline-flex">
+            <IconArrowLeft size={20} aria-hidden />
+            Back to account
+          </Group>
+        </Anchor>
+        <Stack gap="xs">
+          <Title order={2}>Send money</Title>
+          <Group gap="xs" wrap="nowrap" align="center">
+            <IconShieldCheck size={24} color="var(--mantine-color-harbor-teal-6)" aria-hidden />
+            <Text size="md" c="dimmed">
+              We&apos;ll check anything unusual before it goes.
+            </Text>
+          </Group>
+        </Stack>
 
-        <Paper p="lg" withBorder>
+        <Paper p="lg" radius="lg" withBorder>
           <form onSubmit={form.submit} noValidate>
             <Stack gap="md">
               {form.summaryLoading && <Text size="md">Loading your account…</Text>}
@@ -50,6 +68,7 @@ export function SendMoneyForm() {
                 onChange={form.setPayeeId}
                 error={form.payeeError}
                 size="md"
+                styles={BOLD_LABEL}
               />
 
               {form.isNewPayee && (
@@ -59,6 +78,7 @@ export function SendMoneyForm() {
                   value={form.newPayeeName}
                   onChange={(e) => form.setNewPayeeName(e.currentTarget.value)}
                   size="md"
+                styles={BOLD_LABEL}
                 />
               )}
 
@@ -71,6 +91,7 @@ export function SendMoneyForm() {
                 onChange={form.setAmount}
                 error={form.amountError}
                 size="md"
+                styles={BOLD_LABEL}
               />
 
               <TextInput
@@ -79,6 +100,7 @@ export function SendMoneyForm() {
                 value={form.memo}
                 onChange={(e) => form.setMemo(e.currentTarget.value)}
                 size="md"
+                styles={BOLD_LABEL}
               />
 
               {form.submitError && <ApiErrorNote message={form.submitError} />}
