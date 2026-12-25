@@ -76,3 +76,26 @@ export function describePhoneVerdict(verdict: PhoneVerdict): string | null {
       return null;
   }
 }
+
+export type FindingIcon = "alert" | "info";
+
+export interface VerdictFinding {
+  label: string;
+  icon: FindingIcon;
+  sentence: string;
+}
+
+// Stubs: the real tables arrive with CM-T19.2.
+export const LINK_FINDINGS: Record<LinkVerdict, VerdictFinding | null> = {
+  flagged: null,
+  "not-flagged": null,
+  "could-not-check": null,
+  "no-links": null,
+};
+
+export const PHONE_FINDINGS: Record<PhoneVerdict, VerdictFinding | null> = {
+  reported: null,
+  "not-found": null,
+  "could-not-check": null,
+  "no-numbers": null,
+};
