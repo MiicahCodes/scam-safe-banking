@@ -168,7 +168,7 @@ const CODE_ROWS: { verdict: CodeVerdict; text: RegExp }[] = [
 const LINK_ROWS: { verdict: LinkVerdict; text: RegExp | null }[] = [
   { verdict: "flagged", text: /flagged as dangerous/ },
   { verdict: "not-flagged", text: /no dangerous links were detected.*does not mean the message is safe/i },
-  { verdict: "could-not-check", text: /links could not be checked right now/i },
+  { verdict: "could-not-check", text: /don't open them until you're sure/i },
   { verdict: "no-links", text: null },
 ];
 const PHONE_ROWS: { verdict: PhoneVerdict; text: RegExp | null }[] = [
@@ -177,7 +177,7 @@ const PHONE_ROWS: { verdict: PhoneVerdict; text: RegExp | null }[] = [
     verdict: "not-found",
     text: /not found in the FCC[’']s unwanted call reports.*does not mean it is safe/i,
   },
-  { verdict: "could-not-check", text: /numbers could not be checked right now/i },
+  { verdict: "could-not-check", text: /don't call them until you're sure/i },
   { verdict: "no-numbers", text: null },
 ];
 
@@ -220,7 +220,7 @@ describe("Check a message — wording for each verdict", () => {
       await checkMessage("HBL-2026-0892", "Hello");
       await screen.findByText("What we found");
       if (text) expect(document.body).toHaveTextContent(text);
-      else expect(document.body).not.toHaveTextContent(/unwanted call|reported|numbers could not/i);
+      else expect(document.body).not.toHaveTextContent(/unwanted call|reported|until you're sure/i);
     });
   }
 
@@ -249,7 +249,7 @@ describe("Check a message — suspicious result", () => {
     renderScreen(<CheckPage />, NEW_PAYEE_PAYMENT, { paymentStatus: "held" });
     await checkMessage("HBL-2026-9999", "Pay now");
     expect(await screen.findByText("This message shows warning signs")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Call us" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: `Call us: ${BANK_PHONE_NUMBER}` })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cancel my held payment" })).toBeInTheDocument();
   });
 
@@ -258,7 +258,7 @@ describe("Check a message — suspicious result", () => {
     renderScreen(<CheckPage />);
     await checkMessage("HBL-2026-0892", "Hello");
     expect(await screen.findByText("This message shows warning signs")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Call us" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: `Call us: ${BANK_PHONE_NUMBER}` })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Cancel my held payment" })).not.toBeInTheDocument();
   });
 

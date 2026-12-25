@@ -24,8 +24,9 @@ async function showResult(scamKeywords: string[] | undefined) {
 
 function expectNote(text: string) {
   const note = screen.getByText(text);
-  expect(note.style.fontSize).toBe("var(--mantine-font-size-md)");
-  expect(note.parentElement?.querySelector(".tabler-icon-info-circle")).not.toBeNull();
+  expect(note.getAttribute("data-size")).toBe("md");
+  // PD-11.4: the note is a finding row, and its icon (a gift for gift cards) sits beside the chip.
+  expect(note.closest(".mantine-Group-root")?.querySelector("svg")).not.toBeNull();
 }
 
 describe("scam word notes on the Check screen", () => {
