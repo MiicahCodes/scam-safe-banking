@@ -220,7 +220,7 @@ Findings from the code review of this branch, plus changes you asked for after i
     - No tests: this is a docs task. In the README, explain `npm run demo:reported-number` (what it queries, that it prints to the terminal only, how to use the number in Check a message) and the optional live test (`RUN_LIVE_CHECKS=true`, never in the normal suite), and why the samples use fictional numbers (real numbers belong to real lines and would change; 555-01xx is reserved for fiction). Add "saved checks expire" under "With more time". Leave rate limiting to the Security review.
     - _Requirements: 16.6, 16.7_
 
-- [ ] 26. Final checkpoint for the review fixes
+- [x] 26. Final checkpoint for the review fixes
   - Run `npm run build`, `npm run lint`, and `npm test`; all must pass. Run `npm run demo:reported-number` once and confirm it prints a number and an example. Push the branch.
 
 ## Notes
