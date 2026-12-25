@@ -129,7 +129,7 @@ export function MessageChecker() {
             )}
             {result.codeVerdict === "no-record" && (
               <Stack gap="xs">
-                <Badge size="lg" variant="noRecord">No record</Badge>
+                <Badge size="lg" variant="danger">No record</Badge>
                 <Text size="md">We have no record of this message.</Text>
               </Stack>
             )}

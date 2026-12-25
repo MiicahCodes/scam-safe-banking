@@ -1,8 +1,7 @@
 import { beforeEach, describe, it, expect, vi } from "vitest";
-import { DEFAULT_THEME, mergeMantineTheme } from "@mantine/core";
 import { ALERT_SCREENS } from "./alertScreens";
 import { AA_NON_TEXT, contrastRatio } from "./contrast";
-import { theme } from "../app/theme";
+import { TONES } from "../lib/colors";
 import * as api from "../lib/api";
 import { answerCheck } from "./apiFixtures";
 
@@ -16,9 +15,8 @@ beforeEach(() => {
 });
 
 const BASE_SIZE = "var(--mantine-font-size-md)";
-const effectiveTheme = mergeMantineTheme(DEFAULT_THEME, theme);
 // The lightest amber shade is what an amber alert is tinted with.
-const AMBER_ALERT_BACKGROUND = effectiveTheme.colors["harbor-amber"][0];
+const AMBER_ALERT_BACKGROUND = TONES.held.backgroundColor;
 
 describe("Alert text size", () => {
   for (const { name, render } of ALERT_SCREENS) {

@@ -34,8 +34,7 @@ export default function DashboardPage() {
           <Text size="md">{p.payee}</Text>
           {p.status === "held" && (
             <Badge
-              color="harbor-amber"
-              c="harbor-navy.9"
+              variant="held"
               size="lg"
               leftSection={<IconAlertTriangle size={16} aria-hidden="true" />}
             >
