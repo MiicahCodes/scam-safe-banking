@@ -60,7 +60,7 @@ describe("After a payment is sent", () => {
 
     showScreen(<SentPage />);
 
-    expect(screen.getByText("Your payment of $89.00 to Dr. Patel has been sent.")).toBeInTheDocument();
+    expect(screen.getByText("$89.00 to Dr. Patel")).toBeInTheDocument();
   });
 
   it("UP-08c: after the questions are all No, /held sends the customer back to /send", async () => {
@@ -92,7 +92,7 @@ describe("After a payment is sent", () => {
 
     showScreen(<SentPage />);
 
-    expect(screen.getByText("Your payment of $600.00 to Alex Rivera has been sent.")).toBeInTheDocument();
+    expect(screen.getByText("$600.00 to Alex Rivera")).toBeInTheDocument();
   });
 
   it("UP-08c: after Yes, send in the confirm dialog, /questions sends the customer back to /send", async () => {

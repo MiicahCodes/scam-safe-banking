@@ -1,8 +1,15 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import SentPage from "../app/sent/page";
 import CancelledPage from "../app/cancelled/page";
+import * as api from "../lib/api";
+import { ACCOUNT, ok } from "./apiFixtures";
+
+vi.mock("@/lib/api");
+beforeEach(() => {
+  vi.mocked(api.getAccount).mockResolvedValue(ok(ACCOUNT));
+});
 
 // UP-18a and UP-18b: what the Payment sent and Payment cancelled screens show.
 
@@ -12,7 +19,7 @@ describe("Payment sent screen", () => {
 
     expect(screen.getByRole("heading", { name: "Payment sent" })).toBeInTheDocument();
     expect(
-      screen.getByText("Your payment of $600.00 to Alex Rivera has been sent."),
+      screen.getByText("$600.00 to Alex Rivera"),
     ).toBeInTheDocument();
   });
 
@@ -34,7 +41,7 @@ describe("Payment cancelled screen", () => {
     renderScreen(<CancelledPage />);
 
     expect(screen.getByRole("heading", { name: "Payment cancelled" })).toBeInTheDocument();
-    expect(screen.getByText("Payment cancelled — nothing was sent.")).toBeInTheDocument();
+    expect(screen.getByText("Nothing was sent. Your balance hasn't changed.")).toBeInTheDocument();
   });
 
   it("UP-18a: shows no payment details", () => {
