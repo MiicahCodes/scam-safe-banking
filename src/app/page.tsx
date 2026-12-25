@@ -90,11 +90,14 @@ export default function DashboardPage() {
         <Paper p="lg" withBorder>
           <Stack gap="md">
             <Title order={3}>Recent payments</Title>
-            {summary && (
-              <Table>
-                <Table.Tbody>{rows}</Table.Tbody>
-              </Table>
-            )}
+            {summary &&
+              (rows.length === 0 ? (
+                <Text size="md">No recent payments yet.</Text>
+              ) : (
+                <Table>
+                  <Table.Tbody>{rows}</Table.Tbody>
+                </Table>
+              ))}
           </Stack>
         </Paper>
 
