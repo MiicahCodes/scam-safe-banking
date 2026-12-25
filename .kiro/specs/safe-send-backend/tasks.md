@@ -153,63 +153,63 @@ Test names start with the criterion ID, for example `SS-4.2:`. Commit messages u
 
 Findings from the code review of this branch against `main`. Nothing here is started.
 
-- [ ] 14. Make every test run against the test database by default
+- [x] 14. Make every test run against the test database by default
   - Review finding (checklist 9 and 10). `vitest.config.mts` loads `.env`, so `DATABASE_URL` is the demo database unless a test calls `useTestDatabase()`. A new database test that forgets the call would run `resetDemoData` against the demo data. Separately, `src/server/env.ts` holds a literal connection string as the `TEST_DATABASE_URL` default.
-  - [ ] 14.1 Write the test
+  - [x] 14.1 Write the test
     - A test that, with no setup call, the `DATABASE_URL` seen by a test file ends in `_test`, and that the test URL is derived from `DATABASE_URL` by swapping the database name and not from a literal in `env.ts`. Confirm it fails.
     - _Requirements: 3.1, 3.6_
-  - [ ] 14.2 Fix it
+  - [x] 14.2 Fix it
     - Set `DATABASE_URL` to the test URL for the whole test run in `vitest.config.mts`, derive the test URL in `env.ts` when `TEST_DATABASE_URL` is not set, and drop the literal.
     - _Requirements: 3.1, 3.6_
 
-- [ ] 15. Show text in the recent payments card when there is nothing to list
+- [x] 15. Show text in the recent payments card when there is nothing to list
   - Review finding (checklist 2). The Dashboard's Recent payments card is an empty heading while loading, after a load error, and when the list is empty.
-  - [ ] 15.1 Write the test
+  - [x] 15.1 Write the test
     - Dashboard render tests: an empty `recentPayments` shows "No recent payments yet."; a failed load shows no empty table. Confirm they fail.
     - _Requirements: 8.1, 11.4, 11.5_
-  - [ ] 15.2 Fix it
+  - [x] 15.2 Fix it
     - Show the empty-state text in `src/app/page.tsx`, and hide the card body while loading or after an error.
     - _Requirements: 8.1, 11.4, 11.5_
 
-- [ ] 16. Map the hold reason to and from the database in one place
+- [x] 16. Map the hold reason to and from the database in one place
   - Review finding (checklist 7). `toView` and `submitAnswers` in `src/server/payments.ts` each convert `suspicious-message` and `suspicious_message` by hand.
-  - [ ] 16.1 Write the test
+  - [x] 16.1 Write the test
     - A unit test for `toDbHoldReason` and `fromDbHoldReason` for both reasons and null. Add a minimal stub so the build passes. Confirm it fails.
     - _Requirements: 5.3_
-  - [ ] 16.2 Fix it
+  - [x] 16.2 Fix it
     - Implement the two functions and use them in `toView` and `submitAnswers`. Existing lifecycle tests stay green.
     - _Requirements: 5.3_
 
-- [ ] 17. Let Margaret review a held payment from the Dashboard
+- [x] 17. Let Margaret review a held payment from the Dashboard
   - Decision from the review: a held row on the Dashboard links back to the held screen, with a route to fetch a payment. The check result is stored with the payment so the held wording stays true after a reload.
-  - [ ] 17.1 Write the server tests
+  - [x] 17.1 Write the server tests
     - Add `messageCheck Json?` to the `Payment` model and push it to the test database, with a `getPayment(id)` stub returning `not-found`. Tests: `SS-14.3` the check sent with the answers is stored on a held payment (and none when none was sent). `SS-14.1` `getPayment` returns status, hold reason, and the stored check. `SS-14.2` an unknown id gives `not-found`. Route tests: `SS-14.1` GET `/api/payments/[id]` returns `{ payment }`, `SS-14.2` malformed id gives 400 and unknown id 404. Update the response-key test (`SS-9.9`) for the new `messageCheck` key. Confirm they fail.
     - _Requirements: 14.1, 14.2, 14.3_
-  - [ ] 17.2 Implement the server side
+  - [x] 17.2 Implement the server side
     - Store `messageCheck` in `submitAnswers`, return it in `toView`, implement `getPayment`, and add `GET` to `src/app/api/payments/[id]/route.ts`. Add `getPayment` to the API client with a test.
     - _Requirements: 14.1, 14.2, 14.3_
-  - [ ] 17.3 Write the Dashboard tests
+  - [x] 17.3 Write the Dashboard tests
     - With the API mocked: `SS-14.4` a held row shows a "Review payment" button at least 44px tall and a sent row does not. `SS-14.5` choosing it loads the payment, restores it in state with its hold reason and check, and goes to `/held`. `SS-14.6` a payment that is no longer held, or a failed load, shows the message and stays on the Dashboard. Confirm they fail.
     - _Requirements: 14.4, 14.5, 14.6_
-  - [ ] 17.4 Implement the Dashboard review button
+  - [x] 17.4 Implement the Dashboard review button
     - Add `useReviewHeldPayment` in `src/lib/` and the button in `src/app/page.tsx`, with `ApiErrorNote` for failures.
     - _Requirements: 14.4, 14.5, 14.6_
 
-- [ ] 18. Put Reset demo behind DEMO_MODE
+- [x] 18. Put Reset demo behind DEMO_MODE
   - Decision from the review: Reset demo stays on for the deployed demo, behind an environment flag that is on in Vercel and off by default.
-  - [ ] 18.1 Write the tests
+  - [x] 18.1 Write the tests
     - `SS-15.1` `DEMO_MODE` is on only for the value `true`. `SS-15.2` with it off, the reset route answers 403 "Reset isn't available here." and the data is unchanged. `SS-15.3` with it on, reset works as before. `SS-15.4` the account summary has `demoMode`, and the Dashboard shows Reset demo only when it is true. Confirm they fail.
     - _Requirements: 15.1, 15.2, 15.3, 15.4_
-  - [ ] 18.2 Implement the flag
+  - [x] 18.2 Implement the flag
     - Add `DEMO_MODE` to `src/server/env.ts`, `.env.example` (`true` for local use), the reset route, `getAccountSummary`, and the Dashboard. Add a README section saying `DEMO_MODE=true` is set in Vercel and is off by default (`SS-15.5`). Tell the user to set the variable in the Vercel dashboard, since it cannot be done from the repo.
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5_
 
-- [ ] 19. Add a calm note under the other scam questions
+- [x] 19. Add a calm note under the other scam questions
   - Review finding (checklist 2). Only the first question responds to Yes. The other three say nothing about why they matter.
-  - [ ] 19.1 Write the tests
+  - [x] 19.1 Write the tests
     - Render tests with `renderScreen`: `SS-16.1` to `SS-16.3` each of the three questions shows its exact note after Yes, with an icon. `SS-16.4` the note text is at least 18px (follow `text-size.test.tsx`) and no note contains "scam". `SS-16.5` changing the answer to No removes the note. `SS-16.6` the first question shows no note. A render test for the new `AnswerNote` component. Confirm they fail.
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6_
-  - [ ] 19.2 Implement the notes
+  - [x] 19.2 Implement the notes
     - Add `yesNote` to the three questions in `src/lib/questions.ts`, an `AnswerNote` component in `src/components/`, and render it in `src/app/questions/page.tsx`.
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6_
 

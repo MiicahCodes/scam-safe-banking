@@ -604,6 +604,286 @@
         "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
         "timestamp": 1798160864005
       }
+    ],
+    "14.1 Write the test": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545444
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161550836
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161603010
+      }
+    ],
+    "14.2 Fix it": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545486
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161606036
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161808580
+      }
+    ],
+    "15.1 Write the test": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545519
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161810631
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161878126
+      }
+    ],
+    "15.2 Fix it": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545550
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161836277
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161880626
+      }
+    ],
+    "16.1 Write the test": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545577
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161882803
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161948759
+      }
+    ],
+    "16.2 Fix it": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545601
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161902486
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161951236
+      }
+    ],
+    "17.1 Write the server tests": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545627
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161954919
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162436224
+      }
+    ],
+    "17.2 Implement the server side": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545653
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162330660
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162438844
+      }
+    ],
+    "17.3 Write the Dashboard tests": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545680
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162442179
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162481510
+      }
+    ],
+    "17.4 Implement the Dashboard review button": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545704
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162484344
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162539323
+      }
+    ],
+    "18.1 Write the tests": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545727
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162543323
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162850958
+      }
+    ],
+    "18.2 Implement the flag": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545760
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162670228
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162854374
+      }
+    ],
+    "19.1 Write the tests": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545792
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162857993
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162950301
+      }
+    ],
+    "19.2 Implement the notes": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161545816
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162901393
+      },
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162952509
+      }
+    ],
+    "14. Make every test run against the test database by default": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161808627
+      }
+    ],
+    "15. Show text in the recent payments card when there is nothing to list": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161880665
+      }
+    ],
+    "16. Map the hold reason to and from the database in one place": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798161951266
+      }
+    ],
+    "17. Let Margaret review a held payment from the Dashboard": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162539368
+      }
+    ],
+    "18. Put Reset demo behind DEMO_MODE": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162854411
+      }
+    ],
+    "19. Add a calm note under the other scam questions": [
+      {
+        "executionId": "68306a9c-c428-43ad-8bd3-2527be657583",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798162952545
+      }
     ]
   }
 }
