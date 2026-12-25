@@ -135,88 +135,88 @@ Test names start with the criterion ID, for example `CM-4.2:`. Commit messages u
 
 Findings from the code review of this branch, plus changes you asked for after it. Tests come first in each pair.
 
-- [ ] 15. Keep a cache write failure from changing a verdict
-  - [ ] 15.1 Write the tests
+- [x] 15. Keep a cache write failure from changing a verdict
+  - [x] 15.1 Write the tests
     - `CM-6.6` with `put` throwing after Safe Browsing flags a link, `checkLinks` still returns `flagged` and nothing is logged beyond a fixed label and the error name. With `put` throwing after a count above 0, `checkNumbers` still returns `reported` and the check does not fail. Confirm they fail.
     - _Requirements: 6.6_
-  - [ ] 15.2 Fix it
+  - [x] 15.2 Fix it
     - Move the cache write out of the request `try` in both clients and make it best effort.
     - _Requirements: 6.6_
 
-- [ ] 16. Log only the error name and code
-  - [ ] 16.1 Write the tests
+- [x] 16. Log only the error name and code
+  - [x] 16.1 Write the tests
     - `CM-9.4` with the database throwing an error whose message and arguments contain the entered code, the check route and the payment routes answer the generic 500 and no console call contains the code, the message, or the stack. Confirm they fail.
     - _Requirements: 9.4_
-  - [ ] 16.2 Fix it
+  - [x] 16.2 Fix it
     - Make `withErrorHandling` log only `name` and `code`. This also closes the Security review item for the safe-send routes.
     - _Requirements: 9.4_
 
-- [ ] 17. Give two criteria a test with their ID
-  - [ ] 17.1 Write the tests
+- [x] 17. Give two criteria a test with their ID
+  - [x] 17.1 Write the tests
     - `CM-3.4` a Safe Browsing request holds only links and fixed parameters and an FCC request only a formatted number. `CM-5.7` a `reported` phone verdict with a sent code is not suspicious and does not change the Hold_Decision. If both pass already they cannot fail first; show they can fail by temporarily breaking the code, then restore it.
     - _Requirements: 3.4, 5.7_
-  - [ ] 17.2 Fix it
+  - [x] 17.2 Fix it
     - Only if a test fails. Otherwise record that no code change was needed.
     - _Requirements: 3.4, 5.7_
 
-- [ ] 18. Run the privacy property 100 times
-  - [ ] 18.1 Write the test
+- [x] 18. Run the privacy property 100 times
+  - [x] 18.1 Write the test
     - Set `numRuns` to 100 and add a check that the file reads it. Confirm the file stays under about 5 seconds.
     - _Requirements: 3.4, 9.1, 9.2_
-  - [ ] 18.2 Fix it
+  - [x] 18.2 Fix it
     - Only if it is too slow, reduce the per-run reset work.
     - _Requirements: 3.4, 9.1, 9.2_
 
-- [ ] 19. One table for each verdict's badge, icon, and sentence, and no check marks
-  - [ ] 19.1 Write the tests
+- [x] 19. One table for each verdict's badge, icon, and sentence, and no check marks
+  - [x] 19.1 Write the tests
     - Add `LINK_FINDINGS` and `PHONE_FINDINGS` stubs to `messageFindingText.ts`. `CM-11.12` unit tests: every verdict has a label, an icon key (`alert` or `info`), and a sentence, or `null` for `no-links` and `no-numbers`. `CM-11.11` for every verdict combination, the rendered result has no check-mark icon, and `not-flagged` and `not-found` use the info icon. `CM-11.9` every status still has an icon and text. Confirm they fail.
     - _Requirements: 11.9, 11.11, 11.12_
-  - [ ] 19.2 Fix it
+  - [x] 19.2 Fix it
     - Build the tables, make the describe functions and `MessageChecker.tsx` read from them, and remove `IconCircleCheck` from the component.
     - _Requirements: 11.9, 11.11, 11.12_
 
-- [ ] 20. Leave Harborlight's own number out of the phone check
-  - [ ] 20.1 Write the tests
+- [x] 20. Leave Harborlight's own number out of the phone check
+  - [x] 20.1 Write the tests
     - `CM-3.5` a message whose only number is the bank number gives `no-numbers` and makes no FCC request. A message with the bank number and another number looks up only the other number. Confirm they fail.
     - _Requirements: 3.5_
-  - [ ] 20.2 Fix it
+  - [x] 20.2 Fix it
     - Filter the bank number's digits out in `checkMessage`, reading `BANK_PHONE_NUMBER`.
     - _Requirements: 3.5_
 
-- [ ] 21. Scam words as an extra signal
-  - [ ] 21.1 Write the tests
+- [x] 21. Scam words as an extra signal
+  - [x] 21.1 Write the tests
     - Add stubs: `src/server/scamKeywords.ts` (`SCAM_KEYWORDS`, `findScamKeywords`) and `describeScamKeywords` in `messageFindingText.ts`. `CM-15.1` words found in any letter case. `CM-15.2` `pauseRule.ts` and the message check read the same list (one definition under `src`). `CM-15.3` the route returns `scamKeywords` with words from the list only, and nothing is saved or returned by `getMessageCheck`. `CM-15.4` and `CM-15.5` the two calm notes with an icon. `CM-15.6` no note when none are found. `CM-15.7` a message with scam words and a sent code is still not suspicious, and the Hold_Decision is unchanged. `CM-15.8` no note contains "scam" or says she is being scammed. Confirm they fail.
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 15.8_
-  - [ ] 21.2 Fix it
+  - [x] 21.2 Fix it
     - Implement the shared list and finder, use it in `pauseRule.ts` and `checkMessage`, return `scamKeywords` from the route, and show the notes on the Check screen.
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 15.8_
 
-- [ ] 22. Ask whether the message matches the one we sent
-  - [ ] 22.1 Write the tests
+- [x] 22. Ask whether the message matches the one we sent
+  - [x] 22.1 Write the tests
     - `CM-11.10` for a `sent` code the result shows "Does your message match this one?" and the line that a real code can be copied, and no other verdict shows it. Confirm they fail.
     - _Requirements: 11.10_
-  - [ ] 22.2 Fix it
+  - [x] 22.2 Fix it
     - Add the text to `messageFindingText.ts` and render it under "We sent this".
     - _Requirements: 11.10_
 
-- [ ] 23. Demo number helper and script
-  - [ ] 23.1 Write the tests
+- [x] 23. Demo number helper and script
+  - [x] 23.1 Write the tests
     - Add `src/server/reportedNumber.ts` with a stub that returns `null`. `CM-16.1` with `fetch` stubbed: the request asks for caller ID counts in the last 30 days, only toll-free area codes, grouped, ordered by count descending, limit 1; a response with a number returns it formatted. `CM-16.2` the helper and the script write no file and no database row (spy on `fs` writes and check the tables). `CM-16.3` an error, an unreadable body, and an empty answer return `null`, and the script prints a plain message and exits non-zero. A script test runs it with a stubbed fetch. Add the `demo:reported-number` script entry and `scripts/demoReportedNumber.ts` as stubs. Confirm they fail.
     - _Requirements: 16.1, 16.2, 16.3_
-  - [ ] 23.2 Fix it
+  - [x] 23.2 Fix it
     - Implement the helper and the script, printing the number and one example message such as "Final notice from your bank: call <number> today to avoid fees." to the terminal only.
     - _Requirements: 16.1, 16.2, 16.3_
 
-- [ ] 24. Optional live check
-  - [ ] 24.1 Write the tests
+- [x] 24. Optional live check
+  - [x] 24.1 Write the tests
     - `CM-16.5` an always-on test reads `src/test/live-checks.test.ts` and confirms it uses `skipIf(process.env.RUN_LIVE_CHECKS !== "true")` and that the default `npm test` skips it. `CM-16.4` the live test itself: with `RUN_LIVE_CHECKS=true`, get a number from the helper, post a message containing it to the check route against the test database with the real network, expect `phoneVerdict` `reported`, and expect no table to hold the number. Confirm that without the variable it is skipped.
     - _Requirements: 16.4, 16.5_
-  - [ ] 24.2 Run it once for real
+  - [x] 24.2 Run it once for real
     - Run `RUN_LIVE_CHECKS=true npx vitest run src/test/live-checks.test.ts` and fix anything that fails. Never print or commit the number.
     - _Requirements: 16.4_
 
-- [ ] 25. Documentation for the review fixes
-  - [ ] 25.1 Write the documentation
+- [x] 25. Documentation for the review fixes
+  - [x] 25.1 Write the documentation
     - No tests: this is a docs task. In the README, explain `npm run demo:reported-number` (what it queries, that it prints to the terminal only, how to use the number in Check a message) and the optional live test (`RUN_LIVE_CHECKS=true`, never in the normal suite), and why the samples use fictional numbers (real numbers belong to real lines and would change; 555-01xx is reserved for fiction). Add "saved checks expire" under "With more time". Leave rate limiting to the Security review.
     - _Requirements: 16.6, 16.7_
 

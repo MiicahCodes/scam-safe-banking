@@ -555,6 +555,442 @@
         "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
         "timestamp": 1798176594958
       }
+    ],
+    "15.1 Write the tests": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177814803
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177821565
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177892325
+      }
+    ],
+    "15.2 Fix it": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177814882
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177894867
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177957964
+      }
+    ],
+    "16.1 Write the tests": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177814905
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177962131
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178150499
+      }
+    ],
+    "16.2 Fix it": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177814925
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178005602
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178154224
+      }
+    ],
+    "17.1 Write the tests": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177814953
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178157694
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178249420
+      }
+    ],
+    "17.2 Fix it": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177814973
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178250425
+      }
+    ],
+    "18.1 Write the test": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177814991
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178253536
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178284836
+      }
+    ],
+    "18.2 Fix it": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815013
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178285203
+      }
+    ],
+    "19.1 Write the tests": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815036
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178289426
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178444295
+      }
+    ],
+    "19.2 Fix it": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815059
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178373992
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178447390
+      }
+    ],
+    "20.1 Write the tests": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815081
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178449990
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178519921
+      }
+    ],
+    "20.2 Fix it": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815099
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178522414
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178631918
+      }
+    ],
+    "21.1 Write the tests": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815117
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178636819
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178747649
+      }
+    ],
+    "21.2 Fix it": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815136
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178751600
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178934567
+      }
+    ],
+    "22.1 Write the tests": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815157
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178937317
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179024114
+      }
+    ],
+    "22.2 Fix it": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815177
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179026391
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179087538
+      }
+    ],
+    "23.1 Write the tests": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815198
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179094002
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179190715
+      }
+    ],
+    "23.2 Fix it": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815217
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179196157
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179361918
+      }
+    ],
+    "24.1 Write the tests": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815240
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179367177
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179446447
+      }
+    ],
+    "24.2 Run it once for real": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815261
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179449074
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179536924
+      }
+    ],
+    "25.1 Write the documentation": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815285
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179540995
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179607653
+      }
+    ],
+    "26. Final checkpoint for the review fixes": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177815305
+      },
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179611528
+      }
+    ],
+    "15. Keep a cache write failure from changing a verdict": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798177958001
+      }
+    ],
+    "16. Log only the error name and code": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178154252
+      }
+    ],
+    "17. Give two criteria a test with their ID": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178250449
+      }
+    ],
+    "18. Run the privacy property 100 times": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178285226
+      }
+    ],
+    "19. One table for each verdict's badge, icon, and sentence, and no check marks": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178447418
+      }
+    ],
+    "20. Leave Harborlight's own number out of the phone check": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178631966
+      }
+    ],
+    "21. Scam words as an extra signal": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798178934594
+      }
+    ],
+    "22. Ask whether the message matches the one we sent": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179087564
+      }
+    ],
+    "23. Demo number helper and script": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179361973
+      }
+    ],
+    "24. Optional live check": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179536949
+      }
+    ],
+    "25. Documentation for the review fixes": [
+      {
+        "executionId": "d39b3f9e-c911-4222-a761-be735d7b4301",
+        "chatSessionId": "sess_6ee031c6-522f-46a2-b6e2-22e7d1c6c9ad",
+        "timestamp": 1798179607683
+      }
     ]
   }
 }
