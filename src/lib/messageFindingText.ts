@@ -113,9 +113,18 @@ export interface ScamKeywordNote {
   text: string;
 }
 
+// Patterns, not a second word list: the list itself lives only in server/scamKeywords.ts.
+const PAYMENT_METHOD_WORDS = /^(gift card|crypto|bitcoin|itunes)$/;
+const RUSHING_WORDS = /^(urgent|emergency)$/;
+
 /** Calm reminders for scam words found in a message. Empty when none were found. */
-export function describeScamKeywords(keywords: string[]): Array<{ icon: "info"; text: string }> {
-  // Stub for the test step: the real notes arrive in the code step.
-  void keywords;
-  return [];
+export function describeScamKeywords(keywords: string[]): ScamKeywordNote[] {
+  const notes: ScamKeywordNote[] = [];
+  if (keywords.some((word) => PAYMENT_METHOD_WORDS.test(word))) {
+    notes.push({ icon: "info", text: "Harborlight will never ask you to pay with gift cards or crypto." });
+  }
+  if (keywords.some((word) => RUSHING_WORDS.test(word))) {
+    notes.push({ icon: "info", text: "Harborlight will never rush you to act or to pay." });
+  }
+  return notes;
 }

@@ -4,6 +4,7 @@ import { lookupCode } from "./codeLookup";
 import { prisma } from "./db";
 import { checkNumbers } from "./fccCalls";
 import { checkLinks } from "./safeBrowsing";
+import { findScamKeywords } from "./scamKeywords";
 import { findLinks, findPhoneNumbers } from "./messageText";
 import { combineLinkVerdicts, combinePhoneVerdicts } from "./verdicts";
 
@@ -51,7 +52,8 @@ export async function checkMessage(input: { code?: string; message: string }): P
     },
     include: { sentMessage: true },
   });
-  return toResult(saved);
+  // Only words from our own list leave the server, and they are not saved.
+  return { ...toResult(saved), scamKeywords: findScamKeywords(input.message) };
 }
 
 export async function getMessageCheck(id: string): Promise<MessageCheckResult | null> {

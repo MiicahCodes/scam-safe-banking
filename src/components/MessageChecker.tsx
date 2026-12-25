@@ -7,6 +7,7 @@ import {
   Alert,
   Badge,
   Button,
+  Group,
   Paper,
   Stack,
   Text,
@@ -21,7 +22,7 @@ import { useMessageChecker } from "../lib/useMessageChecker";
 import { BANK_PHONE_HREF, BANK_PHONE_NUMBER } from "../lib/bank";
 import { SAMPLE_MESSAGES } from "../lib/sampleMessages";
 import { formatLongDate } from "../lib/format";
-import { LINK_FINDINGS, PHONE_FINDINGS, type VerdictFinding } from "../lib/messageFindingText";
+import { LINK_FINDINGS, describeScamKeywords, PHONE_FINDINGS, type VerdictFinding } from "../lib/messageFindingText";
 
 function FindingBlock({ finding, danger = false }: { finding: VerdictFinding | null; danger?: boolean }) {
   if (!finding) return null;
@@ -41,6 +42,7 @@ export function MessageChecker() {
   const { result } = checker;
   const linkFinding = result ? LINK_FINDINGS[result.linkVerdict] : null;
   const phoneFinding = result ? PHONE_FINDINGS[result.phoneVerdict] : null;
+  const scamNotes = describeScamKeywords(result?.scamKeywords ?? []);
 
   return (
     <Stack gap="lg">
@@ -130,6 +132,14 @@ export function MessageChecker() {
 
             <FindingBlock finding={linkFinding} danger={result.linkVerdict === "flagged"} />
             <FindingBlock finding={phoneFinding} />
+            {scamNotes.map((note) => (
+              <Group key={note.text} gap="xs" wrap="nowrap" align="flex-start">
+                <IconInfoCircle size={20} aria-hidden />
+                <Text size="md" style={{ fontSize: "var(--mantine-font-size-md)" }}>
+                  {note.text}
+                </Text>
+              </Group>
+            ))}
             {checker.isSuspicious && (
               <Alert
                 icon={<IconAlertTriangle size={20} />}

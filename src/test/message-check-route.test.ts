@@ -65,7 +65,7 @@ describe("POST /api/message-checks", () => {
     expect(status).toBe(200);
     expect(Object.keys(json)).toEqual(["check"]);
     const check = json.check as Record<string, unknown>;
-    expect(Object.keys(check).sort()).toEqual(["codeVerdict", "id", "linkVerdict", "phoneVerdict", "sentAt", "subject"]);
+    expect(Object.keys(check).sort()).toEqual(["codeVerdict", "id", "linkVerdict", "phoneVerdict", "scamKeywords", "sentAt", "subject"]);
     expect(check).toMatchObject({
       codeVerdict: "sent",
       linkVerdict: "no-links",
@@ -79,7 +79,7 @@ describe("POST /api/message-checks", () => {
     const { status, json } = await send({ code: "HBL-2026-9999", message: "Hello" });
     expect(status).toBe(200);
     const check = json.check as Record<string, unknown>;
-    expect(Object.keys(check).sort()).toEqual(["codeVerdict", "id", "linkVerdict", "phoneVerdict"]);
+    expect(Object.keys(check).sort()).toEqual(["codeVerdict", "id", "linkVerdict", "phoneVerdict", "scamKeywords"]);
     expect(check.codeVerdict).toBe("no-record");
   });
   it("CM-8.1: a missing code is allowed and gives no-code", async () => {
