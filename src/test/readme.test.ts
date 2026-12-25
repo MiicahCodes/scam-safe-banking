@@ -113,15 +113,14 @@ describe("README structure", () => {
     expect(subHeadingsOf("What I'd change with more time", 2)).toContain("Known gaps");
   });
 
-  it("PD-16.9: AI tools is last and holds only a placeholder note", () => {
+  it("PD-16.9: AI tools is last, names Kiro and Claude, and is no longer a placeholder", () => {
     const last = HEADINGS[HEADINGS.length - 1];
     expect(last?.text).toBe("AI tools");
     expect(last?.level).toBe(2);
     const body = (sectionOf("AI tools", 2) ?? "").trim();
-    expect(body).not.toBe("");
-    const paragraphs = body.split(/\n\s*\n/).filter((p) => p.trim() !== "");
-    expect(paragraphs).toHaveLength(1);
-    expect(body).toMatch(/placeholder|to be filled|fill (this )?in|add .* here|TODO/i);
+    expect(body).toContain("Kiro");
+    expect(body).toContain("Claude");
+    expect(body).not.toMatch(/placeholder|to be filled|TODO/i);
     expect(HEADINGS.filter((h) => h.line > (last?.line ?? 0))).toHaveLength(0);
   });
 });
