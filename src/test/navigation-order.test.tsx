@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import { answerQuestion } from "./answerQuestion";
 import HeldPage from "../app/held/page";
 import ConfirmReleasePage from "../app/confirm-release/page";
 import QuestionsPage from "../app/questions/page";
+import * as api from "../lib/api";
+import { ok, paymentView } from "./apiFixtures";
 
 // UP-17, UP-18, UP-08c: each button sends the customer to one place. The guard that sends people
 // back to /send when no payment is in progress must not also fire while a screen is being left.
@@ -18,10 +20,15 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
+vi.mock("@/lib/api");
+
 const user = userEvent.setup();
 
 beforeEach(() => {
   calls.length = 0;
+  vi.mocked(api.releasePayment).mockResolvedValue(ok({ payment: paymentView({ status: "sent" }) }));
+  vi.mocked(api.cancelPayment).mockResolvedValue(ok({ payment: paymentView({ status: "cancelled" }) }));
+  vi.mocked(api.submitAnswers).mockResolvedValue(ok({ payment: paymentView({ status: "sent" }) }));
 });
 
 describe("Where each button goes", () => {
@@ -30,7 +37,7 @@ describe("Where each button goes", () => {
 
     await user.click(screen.getByRole("button", { name: "Cancel payment" }));
 
-    expect(calls).toEqual(["push /cancelled"]);
+    await waitFor(() => expect(calls).toEqual(["push /cancelled"]));
   });
 
   it("UP-18: Cancel payment on the confirm-release screen goes only to /cancelled", async () => {
@@ -38,7 +45,7 @@ describe("Where each button goes", () => {
 
     await user.click(screen.getByRole("button", { name: "Cancel payment" }));
 
-    expect(calls).toEqual(["push /cancelled"]);
+    await waitFor(() => expect(calls).toEqual(["push /cancelled"]));
   });
 
   it("UP-16: Release anyway after the questions goes only to /sent", async () => {
@@ -46,7 +53,7 @@ describe("Where each button goes", () => {
 
     await user.click(screen.getByRole("button", { name: "Release anyway" }));
 
-    expect(calls).toEqual(["push /sent"]);
+    await waitFor(() => expect(calls).toEqual(["push /sent"]));
   });
 
   it("UP-18: Send the payment anyway goes only to /sent", async () => {
@@ -54,7 +61,7 @@ describe("Where each button goes", () => {
 
     await user.click(screen.getByRole("button", { name: "Send the payment anyway" }));
 
-    expect(calls).toEqual(["push /sent"]);
+    await waitFor(() => expect(calls).toEqual(["push /sent"]));
   });
 
   it("UP-10: Continue with every answer No goes only to /sent", async () => {
@@ -63,10 +70,13 @@ describe("Where each button goes", () => {
 
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
-    expect(calls).toEqual(["push /sent"]);
+    await waitFor(() => expect(calls).toEqual(["push /sent"]));
   });
 
   it("UP-11: Continue with a Yes answer goes only to /held", async () => {
+    vi.mocked(api.submitAnswers).mockResolvedValue(
+      ok({ payment: paymentView({ status: "held", holdReason: "questions" }) }),
+    );
     renderScreen(<QuestionsPage />, NEW_PAYEE_PAYMENT);
     await answerQuestion(0, "No");
     await answerQuestion(1, "Yes");
@@ -75,6 +85,6 @@ describe("Where each button goes", () => {
 
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
-    expect(calls).toEqual(["push /held"]);
+    await waitFor(() => expect(calls).toEqual(["push /held"]));
   });
 });

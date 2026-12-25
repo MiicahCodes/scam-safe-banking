@@ -8,8 +8,8 @@ import type { MessageCheckResult } from "../types/messageCheck";
 // UP-12 and UP-17: starting or clearing a payment resets everything that belongs to it,
 // so answers and check results from one payment never carry over to the next.
 
-const FIRST: CurrentPayment = { payee: "Alex Rivera", amountCents: 60_000, memo: "", isNewPayee: true };
-const SECOND: CurrentPayment = { payee: "Dr. Patel", amountCents: 15_000, memo: "", isNewPayee: false };
+const FIRST: CurrentPayment = { id: "pay-1", payee: "Alex Rivera", amountCents: 60_000, memo: "", isNewPayee: true };
+const SECOND: CurrentPayment = { id: "pay-2", payee: "Dr. Patel", amountCents: 15_000, memo: "", isNewPayee: false };
 const SUSPICIOUS: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "not-flagged" };
 
 function Wrapper({ children }: { children: ReactNode }) {

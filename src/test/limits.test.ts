@@ -9,7 +9,7 @@ import type { CurrentPayment } from "../types/payment";
 vi.mock("../lib/limits", () => ({ LARGE_NEW_PAYEE_AMOUNT_CENTS: 100_000 }));
 
 function newPayeePayment(amountCents: number): CurrentPayment {
-  return { payee: "Alex Rivera", amountCents, memo: "", isNewPayee: true };
+  return { id: "pay-1", payee: "Alex Rivera", amountCents, memo: "", isNewPayee: true };
 }
 
 describe("New payee limit", () => {

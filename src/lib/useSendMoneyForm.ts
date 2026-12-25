@@ -43,7 +43,8 @@ export function useSendMoneyForm() {
       return;
     }
 
-    const payment = { payee: resolvedPayee, amountCents, memo, isNewPayee };
+    // Placeholder id until the server creates the payment.
+    const payment = { id: "", payee: resolvedPayee, amountCents, memo, isNewPayee };
     startPayment(payment);
 
     const { decision } = fakePauseRule(payment);

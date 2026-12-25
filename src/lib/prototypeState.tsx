@@ -15,12 +15,15 @@ import type {
   CurrentPayment,
   HoldKind,
   HoldReason,
+  PauseReason,
   PaymentStatus,
 } from "../types/payment";
 import type { MessageCheckResult } from "../types/messageCheck";
 
 interface PrototypeState {
   currentPayment: CurrentPayment | null;
+  /** Why the payment was paused, as the server reported it. */
+  pauseReasons: PauseReason[];
   /** "none" while the payment is being set up, "held" while it waits, "sent" once it is finished. */
   paymentStatus: PaymentStatus;
   /** Why the payment is held. Always set while the status is "held", and null otherwise. */
@@ -31,7 +34,7 @@ interface PrototypeState {
   setAnswers: (answers: Answers) => void;
   setMessageCheckResult: (result: MessageCheckResult | null) => void;
   /** Starts a new payment with a clean slate, so old answers and checks never carry over. */
-  startPayment: (payment: CurrentPayment) => void;
+  startPayment: (payment: CurrentPayment, pauseReasons?: PauseReason[]) => void;
   /** Holds the payment and records why, in one step. */
   holdPayment: (reason: HoldKind) => void;
   /** Marks the payment as sent. A finished payment has no hold reason. */
@@ -48,6 +51,7 @@ export function PrototypeProvider({
   initialHoldReason = null,
   initialMessageCheckResult = null,
   initialPaymentStatus = "none",
+  initialPauseReasons = [],
 }: {
   children: ReactNode;
   /** Lets a test start with a payment in progress, as if the Send money form had run. */
@@ -58,8 +62,11 @@ export function PrototypeProvider({
   initialMessageCheckResult?: MessageCheckResult | null;
   /** Lets a test start with a payment already held. */
   initialPaymentStatus?: PaymentStatus;
+  /** Lets a test start with the pause reasons the server gave. */
+  initialPauseReasons?: PauseReason[];
 }) {
   const [currentPayment, setCurrentPayment] = useState<CurrentPayment | null>(initialPayment);
+  const [pauseReasons, setPauseReasons] = useState<PauseReason[]>(initialPauseReasons);
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>(initialPaymentStatus);
   const [holdReason, setHoldReason] = useState<HoldReason>(initialHoldReason);
   const [answers, setAnswers] = useState<Answers>({});
@@ -77,11 +84,13 @@ export function PrototypeProvider({
 
   function clearPayment() {
     setCurrentPayment(null);
+    setPauseReasons([]);
     resetPaymentFlow();
   }
 
-  function startPayment(payment: CurrentPayment) {
+  function startPayment(payment: CurrentPayment, reasons: PauseReason[] = []) {
     setCurrentPayment(payment);
+    setPauseReasons(reasons);
     resetPaymentFlow();
   }
 
@@ -99,6 +108,7 @@ export function PrototypeProvider({
     <PrototypeContext.Provider
       value={{
         currentPayment,
+        pauseReasons,
         paymentStatus,
         holdReason,
         answers,

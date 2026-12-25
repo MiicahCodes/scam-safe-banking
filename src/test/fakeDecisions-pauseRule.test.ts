@@ -6,7 +6,7 @@ import type { CurrentPayment } from "../types/payment";
 // fakePauseRule is a placeholder for src/server/pauseRule.ts.
 
 function payment(amountCents: number, memo: string, isNewPayee: boolean): CurrentPayment {
-  return { payee: "Test payee", amountCents, memo, isNewPayee };
+  return { id: "pay-1", payee: "Test payee", amountCents, memo, isNewPayee };
 }
 
 describe("fakePauseRule — new payee and amount rule", () => {
