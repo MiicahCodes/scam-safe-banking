@@ -54,6 +54,8 @@ export const messageCheckSchema = z
 export const answersSchema = z
   .object({
     answers: z.strictObject(answerShape, { error: MESSAGES.invalidAnswers }),
+    messageCheckId: z.string().nullish(),
+    // Stub until task 9.2: the browser must not send a result, but the old field is still accepted.
     messageCheck: messageCheckSchema.nullish(),
   })
   .strict();

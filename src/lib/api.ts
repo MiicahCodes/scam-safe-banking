@@ -1,5 +1,4 @@
 import type { AccountSummary, CreatePaymentBody, PaymentView } from "@/types/api";
-import type { MessageCheckResult } from "@/types/messageCheck";
 import type { Answers, PauseReason } from "@/types/payment";
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; message: string };
@@ -49,9 +48,9 @@ export function createPayment(
 export function submitAnswers(
   id: string,
   answers: Answers,
-  messageCheck: MessageCheckResult | null,
+  messageCheckId: string | null,
 ): Promise<ApiResult<{ payment: PaymentView }>> {
-  return post(`/api/payments/${encodeURIComponent(id)}/answers`, { answers, messageCheck });
+  return post(`/api/payments/${encodeURIComponent(id)}/answers`, { answers, messageCheckId });
 }
 
 export function getPayment(id: string): Promise<ApiResult<{ payment: PaymentView }>> {

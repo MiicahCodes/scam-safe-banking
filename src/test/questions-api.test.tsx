@@ -30,18 +30,18 @@ beforeEach(() => {
 });
 
 describe("Scam questions screen — submitAnswers", () => {
-  it("SS-10.4: sends the payment id, the answers, and no message check when none was made", async () => {
+  it("CM-11.8: sends the payment id, the answers, and a null check id when none was made", async () => {
     renderScreen(<QuestionsPage />, NEW_PAYEE_PAYMENT);
     await answerAllNo();
     await cont();
     await waitFor(() => expect(api.submitAnswers).toHaveBeenCalledWith("pay-1", ALL_NO, null));
   });
 
-  it("SS-10.4: sends the stored message check result", async () => {
+  it("CM-11.8: sends the id of the stored message check result", async () => {
     renderScreen(<QuestionsPage />, NEW_PAYEE_PAYMENT, { messageCheckResult: SUSPICIOUS });
     await answerAllNo();
     await cont();
-    await waitFor(() => expect(api.submitAnswers).toHaveBeenCalledWith("pay-1", ALL_NO, SUSPICIOUS));
+    await waitFor(() => expect(api.submitAnswers).toHaveBeenCalledWith("pay-1", ALL_NO, "check-1"));
   });
 
   it("SS-10.4: a sent payment goes to /sent", async () => {

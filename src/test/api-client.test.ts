@@ -9,7 +9,6 @@ import {
   submitAnswers,
 } from "@/lib/api";
 import type { AccountSummary, PaymentView } from "@/types/api";
-import type { MessageCheckResult } from "@/types/messageCheck";
 
 const UNREACHABLE = "We couldn't reach Harborlight. Please try again.";
 
@@ -26,7 +25,7 @@ const PAYMENT: PaymentView = {
 
 const SUMMARY: AccountSummary = { balanceCents: 1245000, payees: [], recentPayments: [], demoMode: true };
 
-const CHECK: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
+const CHECK_ID = "check-1";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -73,15 +72,22 @@ describe("api client", () => {
     expect(result).toEqual({ ok: true, data });
   });
 
-  it("SS-10.1: submitAnswers posts answers and messageCheck to the answers URL", async () => {
+  it("CM-10.1: submitAnswers posts answers and messageCheckId to the answers URL", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ payment: PAYMENT }));
     const answers = { "contacted-first": "yes" as const };
-    const result = await submitAnswers("p1", answers, CHECK);
+    const result = await submitAnswers("p1", answers, CHECK_ID);
     const { url, init } = lastCall();
     expect(url).toBe("/api/payments/p1/answers");
     expect(init?.method).toBe("POST");
-    expect(JSON.parse(String(init?.body))).toEqual({ answers, messageCheck: CHECK });
+    expect(JSON.parse(String(init?.body))).toEqual({ answers, messageCheckId: CHECK_ID });
     expect(result).toEqual({ ok: true, data: { payment: PAYMENT } });
+  });
+
+  it("CM-10.1: submitAnswers posts a null messageCheckId when no message was checked", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ payment: PAYMENT }));
+    const answers = { "contacted-first": "no" as const };
+    await submitAnswers("p1", answers, null);
+    expect(JSON.parse(String(lastCall().init?.body))).toEqual({ answers, messageCheckId: null });
   });
 
   it("SS-14.1: getPayment gets the payment URL and returns the data", async () => {

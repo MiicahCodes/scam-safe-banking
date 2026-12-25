@@ -10,7 +10,7 @@ import type { PaymentView } from "@/types/api";
 import type { Answers, PauseReason } from "@/types/payment";
 import type { MessageCheckResult } from "@/types/messageCheck";
 
-export type ServiceError = "not-found" | "wrong-status" | "insufficient-funds" | "unknown-payee" | "invalid-amount" | "invalid-answers";
+export type ServiceError = "not-found" | "wrong-status" | "insufficient-funds" | "unknown-payee" | "invalid-amount" | "invalid-answers" | "unknown-check";
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: ServiceError };
 
@@ -157,13 +157,20 @@ async function explainNoChange(id: string): Promise<Result<never>> {
   return { ok: false, error: existing ? "wrong-status" : "not-found" };
 }
 
+function loadCheckStub(): MessageCheckResult | null {
+  return null;
+}
+
 export async function submitAnswers(
   id: string,
   answers: Answers,
-  messageCheck: MessageCheckResult | null,
+  messageCheckId: string | null,
 ): Promise<Result<{ payment: PaymentView }>> {
   if (!hasValidAnswers(answers)) return { ok: false, error: "invalid-answers" };
 
+  // Stub until task 9.2: the id is accepted but not loaded yet.
+  void messageCheckId;
+  const messageCheck = loadCheckStub();
   const decision = holdDecision(answers, messageCheck);
   if (decision.outcome === "proceed") return sendInTransaction(id, ["paused"]);
 

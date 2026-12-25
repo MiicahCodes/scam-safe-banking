@@ -3,7 +3,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { HoldReason, PaymentStatus, PrismaClient } from "@prisma/client";
 import { useTestDatabase } from "./db";
 import type { Answers } from "@/types/payment";
-import type { MessageCheckResult } from "@/types/messageCheck";
 
 let prisma: PrismaClient;
 let submitAnswers: typeof import("@/server/payments").submitAnswers;
@@ -20,7 +19,7 @@ const ALL_NO: Answers = {
   "gift-cards-or-crypto": "no",
 };
 
-const SUSPICIOUS_CHECK: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
+const FIRST_YES: Answers = { ...ALL_NO, "contacted-first": "yes" };
 
 beforeAll(async () => {
   useTestDatabase();
@@ -61,6 +60,14 @@ async function insertPayment(
   return payment.id;
 }
 
+/** Saves a check the way checkMessage would. A no-record code is suspicious. */
+async function saveCheck(codeVerdict: "no-record" | "no-code" = "no-record"): Promise<string> {
+  const check = await prisma.messageCheck.create({
+    data: { codeVerdict, linkVerdict: "no-links", phoneVerdict: "no-numbers" },
+  });
+  return check.id;
+}
+
 async function stored(id: string) {
   return prisma.payment.findUniqueOrThrow({ where: { id } });
 }
@@ -91,14 +98,49 @@ describe("submitAnswers", () => {
 
   it("SS-5.3: holds with reason suspicious-message when the check is suspicious, balance unchanged", async () => {
     const id = await insertPayment("paused");
+    const checkId = await saveCheck();
 
-    const result = await submitAnswers(id, ALL_NO, SUSPICIOUS_CHECK);
+    const result = await submitAnswers(id, FIRST_YES, checkId);
 
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.value.payment.holdReason).toBe("suspicious-message");
     const row = await stored(id);
     expect(row.status).toBe("held");
     expect(row.holdReason).toBe("suspicious_message");
+    expect(await balance()).toBe(SEEDED_BALANCE);
+  });
+
+  it("CM-10.3: holds with suspicious-message when a saved check is suspicious and the other answers are no", async () => {
+    const id = await insertPayment("paused");
+    const checkId = await saveCheck("no-code");
+
+    const result = await submitAnswers(id, FIRST_YES, checkId);
+
+    expect(result.ok && result.value.payment.holdReason).toBe("suspicious-message");
+    expect((await stored(id)).status).toBe("held");
+    expect(await balance()).toBe(SEEDED_BALANCE);
+  });
+
+  it("CM-10.4: ignores a saved suspicious check when contacted first is no, so the payment is sent", async () => {
+    const id = await insertPayment("paused");
+    const checkId = await saveCheck();
+
+    const result = await submitAnswers(id, ALL_NO, checkId);
+
+    expect(result.ok && result.value.payment.status).toBe("sent");
+    const row = await stored(id);
+    expect(row.status).toBe("sent");
+    expect(row.messageCheckId).toBeNull();
+    expect(await balance()).toBe(SEEDED_BALANCE - AMOUNT);
+  });
+
+  it("CM-10.2: gives unknown-check for an id that is not saved and leaves the payment paused", async () => {
+    const id = await insertPayment("paused");
+
+    const result = await submitAnswers(id, FIRST_YES, "no-such-check");
+
+    expect(result).toEqual({ ok: false, error: "unknown-check" });
+    expect((await stored(id)).status).toBe("paused");
     expect(await balance()).toBe(SEEDED_BALANCE);
   });
 

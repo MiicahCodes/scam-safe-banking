@@ -10,6 +10,7 @@ const SERVICE_ERRORS: Record<ServiceError, { status: number; message: string }> 
   "unknown-payee": { status: 400, message: MESSAGES.unknownPayee },
   "invalid-amount": { status: 400, message: MESSAGES.invalidAmount },
   "invalid-answers": { status: 400, message: MESSAGES.invalidAnswers },
+  "unknown-check": { status: 400, message: "We couldn't find that message check. Please check the message again." },
   "not-found": { status: 404, message: "We couldn't find that payment." },
   "wrong-status": { status: 409, message: "This payment has already been dealt with." },
   "insufficient-funds": { status: 409, message: "You don't have enough in your account for this payment." },
