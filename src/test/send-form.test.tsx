@@ -1,20 +1,26 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderScreen } from "./renderScreen";
 import { choosePayee, submitSendForm as submit, typeAmount } from "./sendFormSteps";
 import SendPage from "../app/send/page";
+import * as api from "../lib/api";
+import { ACCOUNT, ok, paymentView } from "./apiFixtures";
 
 // UP-06, UP-07, UP-08, UP-08a, UP-08b: the Send money form.
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
+vi.mock("@/lib/api");
+
 const user = userEvent.setup();
 
 beforeEach(() => {
   router.push.mockClear();
   router.replace.mockClear();
+  vi.mocked(api.getAccount).mockResolvedValue(ok(ACCOUNT));
+  vi.mocked(api.createPayment).mockResolvedValue(ok({ payment: paymentView({ status: "sent" }), pauseReasons: [] }));
 });
 
 describe("Send money form — errors", () => {
@@ -64,10 +70,13 @@ describe("Send money form — where it goes", () => {
 
     await submit();
 
-    expect(router.push).toHaveBeenCalledWith("/sent");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/sent"));
   });
 
   it("UP-06: a new payee with $500 or more goes to /questions", async () => {
+    vi.mocked(api.createPayment).mockResolvedValue(
+      ok({ payment: paymentView({ status: "paused" }), pauseReasons: [{ kind: "new-payee-large-amount" }] }),
+    );
     renderScreen(<SendPage />);
     await choosePayee("Someone new");
     await user.type(await screen.findByLabelText("Their name"), "Alex Rivera");
@@ -75,10 +84,16 @@ describe("Send money form — where it goes", () => {
 
     await submit();
 
-    expect(router.push).toHaveBeenCalledWith("/questions");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/questions"));
   });
 
   it("UP-06: a scam keyword in the note goes to /questions", async () => {
+    vi.mocked(api.createPayment).mockResolvedValue(
+      ok({
+        payment: paymentView({ status: "paused", isNewPayee: false }),
+        pauseReasons: [{ kind: "memo-keyword", keyword: "gift card" }],
+      }),
+    );
     renderScreen(<SendPage />);
     await choosePayee("Dr. Patel");
     await typeAmount("50");
@@ -86,7 +101,7 @@ describe("Send money form — where it goes", () => {
 
     await submit();
 
-    expect(router.push).toHaveBeenCalledWith("/questions");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/questions"));
   });
 
   it("UP-06: a new payee with a small amount and no keyword goes to /sent", async () => {
@@ -97,6 +112,6 @@ describe("Send money form — where it goes", () => {
 
     await submit();
 
-    expect(router.push).toHaveBeenCalledWith("/sent");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/sent"));
   });
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import { answerQuestion } from "./answerQuestion";
@@ -9,6 +9,8 @@ import QuestionsPage from "../app/questions/page";
 import HeldPage from "../app/held/page";
 import ConfirmReleasePage from "../app/confirm-release/page";
 import SentPage from "../app/sent/page";
+import * as api from "../lib/api";
+import { ACCOUNT, ok, paymentView } from "./apiFixtures";
 
 // UP-08c and UP-18b: once a payment is sent or cancelled it is no longer in progress,
 // so the screens that need a payment in progress send the customer back to /send.
@@ -22,10 +24,19 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
+vi.mock("@/lib/api");
+
 const user = userEvent.setup();
 
 beforeEach(() => {
   calls.length = 0;
+  vi.mocked(api.getAccount).mockResolvedValue(ok(ACCOUNT));
+  vi.mocked(api.createPayment).mockResolvedValue(
+    ok({ payment: paymentView({ payee: "Dr. Patel", amountCents: 8_900, isNewPayee: false, status: "sent" }), pauseReasons: [] }),
+  );
+  vi.mocked(api.submitAnswers).mockResolvedValue(ok({ payment: paymentView({ status: "sent" }) }));
+  vi.mocked(api.releasePayment).mockResolvedValue(ok({ payment: paymentView({ status: "sent" }) }));
+  vi.mocked(api.cancelPayment).mockResolvedValue(ok({ payment: paymentView({ status: "cancelled" }) }));
 });
 
 describe("After a payment is sent", () => {
@@ -34,6 +45,7 @@ describe("After a payment is sent", () => {
     await choosePayee("Dr. Patel");
     await typeAmount("89");
     await submitSendForm();
+    await waitFor(() => expect(calls).toContain("push /sent"));
     calls.length = 0;
 
     showScreen(<QuestionsPage />);
@@ -56,6 +68,7 @@ describe("After a payment is sent", () => {
     const { showScreen } = renderScreen(<QuestionsPage />, NEW_PAYEE_PAYMENT);
     for (let i = 0; i < 4; i++) await answerQuestion(i, "No");
     await user.click(screen.getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(calls).toContain("push /sent"));
     calls.length = 0;
 
     showScreen(<HeldPage />);
@@ -66,6 +79,7 @@ describe("After a payment is sent", () => {
   it("UP-08c: after Release anyway, /confirm-release sends the customer back to /send", async () => {
     const { showScreen } = renderScreen(<HeldPage />, NEW_PAYEE_PAYMENT, { holdReason: "questions" });
     await user.click(screen.getByRole("button", { name: "Release anyway" }));
+    await waitFor(() => expect(calls).toContain("push /sent"));
     calls.length = 0;
 
     showScreen(<ConfirmReleasePage />);
@@ -87,6 +101,7 @@ describe("After a payment is sent", () => {
       holdReason: "suspicious-message",
     });
     await user.click(screen.getByRole("button", { name: "Send the payment anyway" }));
+    await waitFor(() => expect(calls).toContain("push /sent"));
     calls.length = 0;
 
     showScreen(<QuestionsPage />);
@@ -99,6 +114,7 @@ describe("After a payment is cancelled", () => {
   it("UP-08c: after Cancel payment, /confirm-release sends the customer back to /send", async () => {
     const { showScreen } = renderScreen(<HeldPage />, NEW_PAYEE_PAYMENT, { holdReason: "questions" });
     await user.click(screen.getByRole("button", { name: "Cancel payment" }));
+    await waitFor(() => expect(calls).toContain("push /cancelled"));
     calls.length = 0;
 
     showScreen(<ConfirmReleasePage />);

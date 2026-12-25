@@ -1,20 +1,25 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import { answerQuestion as answer } from "./answerQuestion";
 import QuestionsPage from "../app/questions/page";
+import * as api from "../lib/api";
+import { ok, paymentView } from "./apiFixtures";
 
 // UP-09, UP-10, UP-11: the Continue button on the Scam questions screen.
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
+vi.mock("@/lib/api");
+
 const user = userEvent.setup();
 
 beforeEach(() => {
   router.push.mockClear();
   router.replace.mockClear();
+  vi.mocked(api.submitAnswers).mockResolvedValue(ok({ payment: paymentView({ status: "sent" }) }));
 });
 
 describe("Scam questions screen — Continue", () => {
@@ -40,10 +45,13 @@ describe("Scam questions screen — Continue", () => {
 
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
-    expect(router.push).toHaveBeenCalledWith("/sent");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/sent"));
   });
 
   it("UP-11: one Yes answer goes to /held", async () => {
+    vi.mocked(api.submitAnswers).mockResolvedValue(
+      ok({ payment: paymentView({ status: "held", holdReason: "questions" }) }),
+    );
     renderScreen(<QuestionsPage />, NEW_PAYEE_PAYMENT);
     await answer(0, "No");
     await answer(1, "Yes");
@@ -52,6 +60,6 @@ describe("Scam questions screen — Continue", () => {
 
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
-    expect(router.push).toHaveBeenCalledWith("/held");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/held"));
   });
 });

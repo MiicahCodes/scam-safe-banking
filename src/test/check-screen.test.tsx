@@ -5,10 +5,18 @@ import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import { BANK_PHONE_NUMBER } from "../lib/bank";
 import { SEEDED_BAD_URL } from "../lib/prototypeData";
 import CheckPage from "../app/check/page";
+import * as api from "../lib/api";
+import * as fakeDecisions from "../lib/fakeDecisions";
 
 // UP-19 to UP-22: what the Check a message screen shows for each result.
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+
+vi.mock("@/lib/api");
+vi.mock("@/lib/fakeDecisions", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../lib/fakeDecisions")>();
+  return { ...actual, fakeMessageCheck: vi.fn(actual.fakeMessageCheck) };
+});
 
 const user = userEvent.setup();
 
@@ -107,5 +115,17 @@ describe("Check a message — held payment", () => {
     await screen.findByText("This message shows warning signs");
 
     expect(screen.queryByRole("button", { name: "Cancel my held payment" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Check a message — still the prototype check", () => {
+  it("SS-10.10: checking a message uses fakeMessageCheck and makes no API call", async () => {
+    renderScreen(<CheckPage />);
+    await checkMessage("HBL-2026-0892", "Your statement is ready");
+    await screen.findByText("We sent this");
+    expect(fakeDecisions.fakeMessageCheck).toHaveBeenCalledWith("HBL-2026-0892", "Your statement is ready");
+    for (const call of Object.values(vi.mocked(api))) {
+      if (vi.isMockFunction(call)) expect(call).not.toHaveBeenCalled();
+    }
   });
 });

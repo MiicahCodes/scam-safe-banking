@@ -1,0 +1,68 @@
+import { NextResponse } from "next/server";
+import type { ZodError } from "zod";
+import type { ErrorResponse } from "@/types/api";
+import type { ServiceError } from "./payments";
+import { MESSAGES } from "./schemas";
+
+const GENERIC_MESSAGE = "Something went wrong. Please try again.";
+
+const SERVICE_ERRORS: Record<ServiceError, { status: number; message: string }> = {
+  "unknown-payee": { status: 400, message: MESSAGES.unknownPayee },
+  "invalid-amount": { status: 400, message: MESSAGES.invalidAmount },
+  "invalid-answers": { status: 400, message: MESSAGES.invalidAnswers },
+  "not-found": { status: 404, message: "We couldn't find that payment." },
+  "wrong-status": { status: 409, message: "This payment has already been dealt with." },
+  "insufficient-funds": { status: 409, message: "You don't have enough in your account for this payment." },
+};
+
+/** Thrown by readJson and validators so withErrorHandling can answer 400 without logging. */
+export class RequestError extends Error {
+  constructor(readonly code: string, readonly status: number, readonly userMessage: string) {
+    super(code);
+  }
+}
+
+export function errorResponse(status: number, code: string, message: string): NextResponse<ErrorResponse> {
+  return NextResponse.json({ error: { code, message } }, { status });
+}
+
+export function serviceErrorResponse(error: ServiceError): NextResponse<ErrorResponse> {
+  const { status, message } = SERVICE_ERRORS[error];
+  return errorResponse(status, error, message);
+}
+
+const CODE_BY_MESSAGE: Record<string, string> = {
+  [MESSAGES.invalidAmount]: "invalid-amount",
+  [MESSAGES.invalidAnswers]: "invalid-answers",
+};
+const KNOWN_MESSAGES: string[] = Object.values(MESSAGES);
+
+/** Only our own plain-language messages reach the browser, never Zod's wording. */
+export function zodErrorResponse(error: ZodError): NextResponse<ErrorResponse> {
+  const first = error.issues[0]?.message;
+  const message = first !== undefined && KNOWN_MESSAGES.includes(first) ? first : MESSAGES.invalidRequest;
+  return errorResponse(400, CODE_BY_MESSAGE[message] ?? "invalid-request", message);
+}
+
+export async function readJson(request: Request): Promise<unknown> {
+  try {
+    return await request.json();
+  } catch {
+    throw new RequestError("invalid-request", 400, MESSAGES.invalidRequest);
+  }
+}
+
+export async function withErrorHandling(handler: () => Promise<Response>): Promise<Response> {
+  try {
+    return await handler();
+  } catch (error) {
+    if (error instanceof RequestError) return errorResponse(error.status, error.code, error.userMessage);
+    if (isZodError(error)) return zodErrorResponse(error);
+    console.error(error);
+    return errorResponse(500, "server-error", GENERIC_MESSAGE);
+  }
+}
+
+function isZodError(error: unknown): error is ZodError {
+  return typeof error === "object" && error !== null && "issues" in error && Array.isArray((error as ZodError).issues);
+}

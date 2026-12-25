@@ -169,19 +169,56 @@
 **Decision:** A zero or negative amount shows "Please enter an amount greater than zero." This is built in the safe-send spec. The prototype keeps its `min={0.01}` clamp.
 **Reason:** UP-08 requires the error. The prototype is a throwaway, and `validatePayment` already has the rule and its tests.
 **Alternatives:** Fix the prototype's amount field now.
+Built in the safe-send-backend spec.
 ---
 **Date:** 2026-12-24
 **Decision:** Changing the first answer back to No clears the stored message check result. This is built in the safe-send spec. The prototype keeps the result.
 **Reason:** A result for a message the customer no longer says contacted her should not keep deciding whether the payment is held.
 **Alternatives:** Keep the result until a new payment starts, which is what the prototype does.
+Built in the safe-send-backend spec.
 ---
 **Date:** 2026-12-24
 **Decision:** The balance and recent payments stay fixed in the prototype. In the safe-send spec they come from the database.
 **Reason:** UP-23 and UP-24 say the prototype data is fixed, and real balances belong with the database.
 **Alternatives:** Update the fixed balance and payments in the prototype after a send.
+Built in the safe-send-backend spec.
 ---
 **Date:** 2026-12-24
 **Decision:** The bank number in the held and confirm-release cards is a `tel:` link. This is built in the safe-send spec. The prototype keeps plain text there.
 **Reason:** A customer on a phone can tap to call. The "Call us" button in the check result is already a `tel:` link.
 **Alternatives:** Leave the number as plain text.
+Built in the safe-send-backend spec.
 ---
+**Date:** 2026-12-24  
+**Decision:** In the safe-send backend, the form sends a payee id for a saved payee or a name for "Someone new". The server sets the new-payee flag, and "Someone new" always counts as new even when the name matches a saved payee.  
+**Reason:** A scammer can use a name Margaret knows, and the client should not be able to claim a payee is known.  
+**Alternatives:** Match by name, ignoring letter case, which the matching-name trick defeats. Trust a client flag.  
+---
+**Date:** 2026-12-24  
+**Decision:** Until the Check a message spec is built, the browser sends its fake message check result with the answers. This is temporary. Reset demo has no protection, which is demo-only.  
+**Reason:** The server cannot look up checks yet. A browser could claim a message was clean, so this is not safe for production.  
+**Alternatives:** Store checks on the server now, which belongs to the Check a message spec.  
+---
+---
+**Date:** 2026-12-24
+**Decision:** Add `zod` (dependency) and `fast-check` (dev dependency) for the safe-send backend.
+**Reason:** `zod` validates request bodies at the API edge and gives typed results, so nothing in `src/server/` trusts raw input. `fast-check` runs property tests on the pause rule and hold decision across many inputs, which examples alone miss.
+**Alternatives:** Valibot, which is smaller but less familiar, and the size saving does not matter on the server. Hand-written checks, which repeat code and lose the inferred types. Example-only tests, which cover chosen cases but not the whole input space.
+---
+
+**Date:** 2026-12-24
+**Decision:** A held payment on the Dashboard links back to the held screen (a "Review payment" button), through a new route that fetches one payment. The message check result sent with the answers is stored with the payment.
+**Reason:** After a reload or after leaving the held screen, a held payment had no way to be released or cancelled. The held wording depends on the check result, so it has to be stored too, or a restored payment could say "we have no record" when the finding was a flagged link.
+**Alternatives:** Leave held payments stuck until a reset. Restore the payment without the result and use neutral wording, which loses what the check found.
+---
+**Date:** 2026-12-24
+**Decision:** Reset demo stays on for the deployed demo, behind a `DEMO_MODE` environment flag that is on in Vercel and off by default.
+**Reason:** The route deletes all data and has no sign-in, so a copy of the app should not expose it by accident. The deployed demo still needs it to be repeatable.
+**Alternatives:** Always on, which exposes it everywhere. Remove it from the deployed app, which makes the demo harder to rerun.
+---
+**Date:** 2026-12-24
+**Decision:** Held payments do not reserve money in the demo. This is listed under "with more time" in the README.
+**Reason:** Two held payments can add up to more than the balance, and the second release then fails with a clear message. Reserving funds adds a second balance and release logic that the demo does not need.
+**Alternatives:** Reserve the amount when a payment is held and give it back on cancel, which is closer to a real bank.
+---
+

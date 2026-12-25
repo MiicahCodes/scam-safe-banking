@@ -1,5 +1,5 @@
-import { Paper, Stack, Text, Title } from "@mantine/core";
-import { BANK_PHONE_NUMBER } from "../lib/bank";
+import { Anchor, Paper, Stack, Text, Title } from "@mantine/core";
+import { BANK_PHONE_HREF, BANK_PHONE_NUMBER } from "../lib/bank";
 
 const CARD_NOTE = "Or use the number on the back of your card.";
 
@@ -23,7 +23,15 @@ export function CallUsCard(props: CallUsCardProps) {
     <Paper p="md" withBorder>
       <Stack gap="xs">
         <Title order={3} size="md">{props.title}</Title>
-        <Text size="lg" fw={700}>{BANK_PHONE_NUMBER}</Text>
+        <Anchor
+          href={BANK_PHONE_HREF}
+          size="lg"
+          fw={700}
+          mih={44}
+          style={{ display: "flex", alignItems: "center", minHeight: 44 }}
+        >
+          {BANK_PHONE_NUMBER}
+        </Anchor>
         <Text size="md" c="dimmed">{CARD_NOTE}</Text>
       </Stack>
     </Paper>

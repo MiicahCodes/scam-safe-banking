@@ -3,7 +3,7 @@ import { render } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { cssVariablesResolver, theme } from "../app/theme";
 import { PrototypeProvider } from "../lib/prototypeState";
-import type { CurrentPayment, HoldReason, PaymentStatus } from "../types/payment";
+import type { CurrentPayment, HoldReason, PauseReason, PaymentStatus } from "../types/payment";
 import type { MessageCheckResult } from "../types/messageCheck";
 
 interface RenderOptions {
@@ -15,6 +15,8 @@ interface RenderOptions {
   messageCheckResult?: MessageCheckResult | null;
   /** Start with a payment already held. */
   paymentStatus?: PaymentStatus;
+  /** Start with the pause reasons the server gave. */
+  pauseReasons?: PauseReason[];
 }
 
 /**
@@ -29,6 +31,7 @@ export function renderScreen(screen: ReactElement, payment: CurrentPayment | nul
         initialHoldReason={options.holdReason ?? null}
         initialMessageCheckResult={options.messageCheckResult ?? null}
         initialPaymentStatus={options.paymentStatus ?? "none"}
+        initialPauseReasons={options.pauseReasons ?? []}
       >
         {ui}
       </PrototypeProvider>
@@ -44,6 +47,7 @@ export function renderScreen(screen: ReactElement, payment: CurrentPayment | nul
 }
 
 export const NEW_PAYEE_PAYMENT: CurrentPayment = {
+  id: "pay-1",
   payee: "Alex Rivera",
   amountCents: 60_000,
   memo: "",

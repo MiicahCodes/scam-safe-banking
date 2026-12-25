@@ -13,11 +13,12 @@ import { describeConfirmFinding } from "../../lib/messageFindingText";
 import { usePaymentActions } from "../../lib/usePaymentActions";
 import { usePrototype } from "../../lib/prototypeState";
 import { useRequirePayment } from "../../lib/useRequirePayment";
+import { ApiErrorNote } from "../../components/ApiErrorNote";
 import { CallUsCard } from "../../components/CallUsCard";
 
 export default function ConfirmReleasePage() {
   const { messageCheckResult } = usePrototype();
-  const { sendAnyway, cancel } = usePaymentActions();
+  const { sendAnyway, cancel, error, busyAction } = usePaymentActions();
   const currentPayment = useRequirePayment();
 
   if (!currentPayment) return null;
@@ -42,10 +43,26 @@ export default function ConfirmReleasePage() {
         </Paper>
 
         <Stack gap="sm">
-          <Button variant="filled" size="lg" fullWidth onClick={sendAnyway}>
+          {error && <ApiErrorNote message={error} />}
+          <Button
+            variant="filled"
+            size="lg"
+            fullWidth
+            loading={busyAction === "release"}
+            disabled={busyAction === "cancel"}
+            onClick={sendAnyway}
+          >
             Send the payment anyway
           </Button>
-          <Button variant="outline" color="red" size="lg" fullWidth onClick={cancel}>
+          <Button
+            variant="outline"
+            color="red"
+            size="lg"
+            fullWidth
+            loading={busyAction === "cancel"}
+            disabled={busyAction === "release"}
+            onClick={cancel}
+          >
             Cancel payment
           </Button>
           <CallUsCard title="Call us first" />

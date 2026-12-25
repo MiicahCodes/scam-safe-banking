@@ -1,6 +1,8 @@
 // Shared payment types. Defined once here and imported everywhere.
 
 export interface CurrentPayment {
+  /** The server's id for this payment. */
+  id: string;
   /** Display name of the payee. */
   payee: string;
   /** Amount in integer cents. */

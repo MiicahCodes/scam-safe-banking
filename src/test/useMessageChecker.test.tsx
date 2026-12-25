@@ -4,11 +4,14 @@ import type { ReactNode } from "react";
 import { PrototypeProvider, usePrototype } from "../lib/prototypeState";
 import { useMessageChecker } from "../lib/useMessageChecker";
 import { NEW_PAYEE_PAYMENT } from "./renderScreen";
+import { paymentView } from "./apiFixtures";
+import * as api from "../lib/api";
 import type { PaymentStatus } from "../types/payment";
 
 // UP-19, UP-20, UP-21: the message check form's behavior, without any screen around it.
 
 const calls = vi.hoisted(() => [] as string[]);
+vi.mock("@/lib/api");
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
     push: (path: string) => calls.push(`push ${path}`),
@@ -92,10 +95,16 @@ describe("useMessageChecker", () => {
     expect(setup("none").result.current.checker.hasHeldPayment).toBe(false);
   });
 
-  it("UP-21: cancelling a held payment goes to /cancelled and clears the payment", () => {
+  it("UP-21: cancelling a held payment goes to /cancelled and clears the payment", async () => {
+    vi.mocked(api.cancelPayment).mockResolvedValue({
+      ok: true,
+      data: { payment: paymentView({ status: "cancelled" }) },
+    });
     const { result } = setup("held");
 
-    act(() => result.current.checker.cancel());
+    await act(async () => {
+      await result.current.checker.cancel();
+    });
 
     expect(calls).toEqual(["push /cancelled"]);
     expect(result.current.state.currentPayment).toBeNull();

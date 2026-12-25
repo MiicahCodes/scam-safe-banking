@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import CheckPage from "../app/check/page";
 import HeldPage from "../app/held/page";
+import * as api from "../lib/api";
+import { ok, paymentView } from "./apiFixtures";
 
 // UP-17 and UP-21: cancelling a held payment from the check result takes the customer to
 // the Payment cancelled screen and clears the payment, like Cancel payment on the held screen.
@@ -16,6 +18,8 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
+vi.mock("@/lib/api");
+
 const user = userEvent.setup();
 
 async function checkSuspiciousMessage() {
@@ -26,6 +30,7 @@ async function checkSuspiciousMessage() {
 
 beforeEach(() => {
   calls.length = 0;
+  vi.mocked(api.cancelPayment).mockResolvedValue(ok({ payment: paymentView({ status: "cancelled" }) }));
 });
 
 describe("Cancel my held payment", () => {
@@ -34,7 +39,7 @@ describe("Cancel my held payment", () => {
 
     await user.click(await checkSuspiciousMessage());
 
-    expect(calls).toEqual(["push /cancelled"]);
+    await waitFor(() => expect(calls).toEqual(["push /cancelled"]));
   });
 
   it("UP-17: clears the payment, so the held screen sends the customer back to /send", async () => {
@@ -43,6 +48,7 @@ describe("Cancel my held payment", () => {
       holdReason: "questions",
     });
     await user.click(await checkSuspiciousMessage());
+    await waitFor(() => expect(calls).toEqual(["push /cancelled"]));
     calls.length = 0;
 
     showScreen(<HeldPage />);

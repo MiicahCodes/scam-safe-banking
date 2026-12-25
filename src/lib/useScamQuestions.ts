@@ -1,39 +1,60 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { fakeHoldDecision, fakePauseRule } from "./fakeDecisions";
-import { QUESTIONS } from "./questions";
+import { submitAnswers } from "./api";
+import { CONTACTED_FIRST_QUESTION_ID, QUESTIONS } from "./questions";
 import { usePrototype } from "./prototypeState";
 import type { Answer, CurrentPayment } from "../types/payment";
 
 /** Everything the Scam questions screen needs: the answers, why we are asking, and Continue. */
 export function useScamQuestions(payment: CurrentPayment | null) {
   const router = useRouter();
-  const { answers, setAnswers, messageCheckResult, holdPayment, finishPayment } = usePrototype();
+  const {
+    answers,
+    setAnswers,
+    pauseReasons,
+    messageCheckResult,
+    setMessageCheckResult,
+    holdPayment,
+    finishPayment,
+  } = usePrototype();
   const [showError, setShowError] = useState(false);
-
-  const pauseReasons = payment ? fakePauseRule(payment).reasons : [];
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   function setAnswer(questionId: string, value: Answer) {
     setAnswers({ ...answers, [questionId]: value });
     setShowError(false);
+    // A check only matters while she says someone contacted her first. Dropping it when she
+    // changes Yes to No stops a stale result from holding a payment she no longer links to a message.
+    if (questionId === CONTACTED_FIRST_QUESTION_ID && answers[questionId] === "yes" && value === "no") {
+      setMessageCheckResult(null);
+    }
   }
 
   /** Continue stays enabled; an unanswered question shows a message instead of navigating. */
-  function submit() {
+  async function submit() {
+    if (!payment || submitting) return;
     if (QUESTIONS.some((question) => !answers[question.id])) {
       setShowError(true);
       return;
     }
-
-    const hold = fakeHoldDecision(answers, messageCheckResult);
-    if (hold.outcome === "hold") {
-      holdPayment(hold.reason);
-      router.push("/held");
-    } else {
-      finishPayment();
-      router.push("/sent");
+    setSubmitError(null);
+    setSubmitting(true);
+    const result = await submitAnswers(payment.id, answers, messageCheckResult);
+    setSubmitting(false);
+    if (!result.ok) {
+      setSubmitError(result.message);
+      return;
     }
+    const updated = result.data.payment;
+    if (updated.status === "held") {
+      holdPayment(updated.holdReason ?? "questions");
+      router.push("/held");
+      return;
+    }
+    finishPayment();
+    router.push("/sent");
   }
 
-  return { answers, pauseReasons, showError, setAnswer, submit };
+  return { answers, pauseReasons, showError, submitting, submitError, setAnswer, submit };
 }

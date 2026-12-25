@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from "react";
-import { fakeMessageCheck, isSuspiciousResult } from "./fakeDecisions";
+import { fakeMessageCheck } from "./fakeDecisions";
+import { isSuspiciousResult } from "./isSuspiciousResult";
 import { usePaymentActions } from "./usePaymentActions";
 import { usePrototype } from "./prototypeState";
 
 /** The Check a message form: its boxes, its error, its result, and what the buttons do. */
 export function useMessageChecker() {
   const { paymentStatus, messageCheckResult, setMessageCheckResult } = usePrototype();
-  const { cancel } = usePaymentActions();
+  const { cancel, error: cancelError, busy: cancelling } = usePaymentActions();
 
   const [code, setCode] = useState("");
   const [body, setBody] = useState("");
@@ -36,5 +37,7 @@ export function useMessageChecker() {
     hasHeldPayment: paymentStatus === "held",
     submit,
     cancel,
+    cancelError,
+    cancelling,
   };
 }

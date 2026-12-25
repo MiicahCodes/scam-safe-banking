@@ -1,15 +1,23 @@
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderScreen } from "./renderScreen";
 import { heightInPixels } from "./css";
 import { YesNoQuestion } from "../components/YesNoQuestion";
 import SendPage from "../app/send/page";
 import CheckPage from "../app/check/page";
+import DashboardPage from "../app/page";
+import { ACCOUNT, ok } from "./apiFixtures";
+import * as api from "../lib/api";
 
 // UP-01: every interactive element is at least 44px tall, and its text is 18px or larger.
 // jsdom has no layout, so these tests read the sizes the theme sets on each element.
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock("@/lib/api");
+
+beforeEach(() => {
+  vi.mocked(api.getAccount).mockResolvedValue(ok(ACCOUNT));
+});
 
 describe("Yes/No options", () => {
   it("UP-01: each option is at least 44px tall", () => {
@@ -53,5 +61,24 @@ describe("Back links", () => {
     const link = screen.getByRole("link", { name: /Back to account/ });
 
     expect(heightInPixels(link.style.minHeight), "back link min-height").toBeGreaterThanOrEqual(44);
+  });
+});
+
+describe("Dashboard", () => {
+  it("SS-12.1: the Reset demo button is at least 44px tall", async () => {
+    renderScreen(<DashboardPage />);
+
+    const button = await screen.findByRole("button", { name: "Reset demo" });
+
+    expect(heightInPixels(button.style.minHeight), "Reset demo min-height").toBeGreaterThanOrEqual(44);
+  });
+
+  it("SS-11.5: the Try again button is at least 44px tall", async () => {
+    vi.mocked(api.getAccount).mockResolvedValue({ ok: false, message: "Down." });
+    renderScreen(<DashboardPage />);
+
+    const button = await screen.findByRole("button", { name: "Try again" });
+
+    expect(heightInPixels(button.style.minHeight), "Try again min-height").toBeGreaterThanOrEqual(44);
   });
 });

@@ -1,20 +1,26 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import HeldPage from "../app/held/page";
 import ConfirmReleasePage from "../app/confirm-release/page";
+import * as api from "../lib/api";
+import { ok, paymentView } from "./apiFixtures";
 
 // UP-15 to UP-18: what the buttons on the held and confirm-release screens do.
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
+vi.mock("@/lib/api");
+
 const user = userEvent.setup();
 
 beforeEach(() => {
   router.push.mockClear();
   router.replace.mockClear();
+  vi.mocked(api.releasePayment).mockResolvedValue(ok({ payment: paymentView({ status: "sent" }) }));
+  vi.mocked(api.cancelPayment).mockResolvedValue(ok({ payment: paymentView({ status: "cancelled" }) }));
 });
 
 describe("Payment held screen", () => {
@@ -32,7 +38,7 @@ describe("Payment held screen", () => {
 
     await user.click(screen.getByRole("button", { name: "Release anyway" }));
 
-    expect(router.push).toHaveBeenCalledWith("/sent");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/sent"));
   });
 
   it("UP-16: Release anyway after a suspicious message goes to /confirm-release first", async () => {
@@ -56,13 +62,14 @@ describe("Payment held screen", () => {
 
     await user.click(screen.getByRole("button", { name: "Cancel payment" }));
 
-    expect(router.push).toHaveBeenCalledWith("/cancelled");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/cancelled"));
   });
 
   it("UP-17: Cancel payment clears the payment, so a guarded screen sends the user back to /send", async () => {
     const { showScreen } = renderScreen(<HeldPage />, NEW_PAYEE_PAYMENT, { holdReason: "questions" });
 
     await user.click(screen.getByRole("button", { name: "Cancel payment" }));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/cancelled"));
     router.replace.mockClear();
     showScreen(<ConfirmReleasePage />);
 
@@ -84,7 +91,7 @@ describe("Confirm release screen", () => {
 
     await user.click(screen.getByRole("button", { name: "Send the payment anyway" }));
 
-    expect(router.push).toHaveBeenCalledWith("/sent");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/sent"));
   });
 
   it("UP-18: Cancel payment goes to /cancelled", async () => {
@@ -92,6 +99,6 @@ describe("Confirm release screen", () => {
 
     await user.click(screen.getByRole("button", { name: "Cancel payment" }));
 
-    expect(router.push).toHaveBeenCalledWith("/cancelled");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/cancelled"));
   });
 });

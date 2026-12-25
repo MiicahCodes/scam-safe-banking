@@ -8,20 +8,20 @@ import {
   Paper,
   Select,
   Stack,
+  Text,
   TextInput,
   Title,
 } from "@mantine/core";
 import Link from "next/link";
-import { KNOWN_PAYEES } from "../../lib/prototypeData";
+import { ApiErrorNote } from "../../components/ApiErrorNote";
 import { useSendMoneyForm } from "../../lib/useSendMoneyForm";
-
-const PAYEE_OPTIONS = [
-  ...KNOWN_PAYEES.map((p) => ({ value: p.id, label: p.name })),
-  { value: "new", label: "Someone new" },
-];
 
 export default function SendPage() {
   const form = useSendMoneyForm();
+  const payeeOptions = [
+    ...form.payees.map((p) => ({ value: p.id, label: p.name })),
+    { value: "new", label: "Someone new" },
+  ];
 
   return (
     <Container size="xs" py="xl">
@@ -32,10 +32,19 @@ export default function SendPage() {
         <Paper p="lg" withBorder>
           <form onSubmit={form.submit} noValidate>
             <Stack gap="md">
+              {form.summaryLoading && <Text size="md">Loading your account…</Text>}
+              {form.summaryError && (
+                <Stack gap="xs" align="flex-start">
+                  <ApiErrorNote message={form.summaryError} />
+                  <Button variant="outline" size="lg" onClick={form.reloadSummary}>
+                    Try again
+                  </Button>
+                </Stack>
+              )}
               <Select
                 label="Who are you paying?"
                 placeholder="Choose a payee"
-                data={PAYEE_OPTIONS}
+                data={payeeOptions}
                 value={form.payeeId}
                 onChange={form.setPayeeId}
                 error={form.payeeError}
@@ -57,7 +66,6 @@ export default function SendPage() {
                 placeholder="0.00"
                 prefix="$"
                 decimalScale={2}
-                min={0.01}
                 value={form.amount}
                 onChange={form.setAmount}
                 error={form.amountError}
@@ -72,7 +80,15 @@ export default function SendPage() {
                 size="md"
               />
 
-              <Button type="submit" variant="filled" size="lg" fullWidth mt="sm">
+              {form.submitError && <ApiErrorNote message={form.submitError} />}
+              <Button
+                type="submit"
+                variant="filled"
+                size="lg"
+                fullWidth
+                mt="sm"
+                loading={form.submitting}
+              >
                 Continue
               </Button>
             </Stack>

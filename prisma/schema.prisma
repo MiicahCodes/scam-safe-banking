@@ -8,8 +8,55 @@ datasource db {
 }
 
 // Placeholder model so prisma generate produces a valid client.
-// Replace with real models when the first spec is scaffolded.
 model HealthCheck {
   id        Int      @id @default(autoincrement())
   checkedAt DateTime @default(now())
+}
+
+enum PaymentStatus {
+  paused
+  held
+  sent
+  cancelled
+}
+
+enum HoldReason {
+  questions
+  suspicious_message
+}
+
+model Account {
+  id           String    @id // "margaret"
+  ownerName    String
+  balanceCents Int
+  payees       Payee[]
+  payments     Payment[]
+}
+
+model Payee {
+  id        String   @id @default(cuid())
+  accountId String
+  name      String
+  createdAt DateTime @default(now())
+  account   Account  @relation(fields: [accountId], references: [id])
+
+  @@index([accountId])
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  accountId   String
+  payeeName   String
+  amountCents Int
+  memo        String        @default("")
+  isNewPayee  Boolean
+  status      PaymentStatus
+  holdReason  HoldReason?
+  // The prototype's check result sent with the answers; kept so a held payment can be reviewed later.
+  messageCheck Json?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  account     Account       @relation(fields: [accountId], references: [id])
+
+  @@index([accountId, status, createdAt])
 }

@@ -1,15 +1,19 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import { answerQuestion as answer } from "./answerQuestion";
 import QuestionsPage from "../app/questions/page";
+import * as api from "../lib/api";
+import { ok, paymentView } from "./apiFixtures";
 
 // UP-12, UP-13, UP-14: checking a message happens on the Scam questions screen.
 // The earlier tests copied the routing logic, so they passed while Q1 only linked away to /check.
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
+vi.mock("@/lib/api");
 
 const user = userEvent.setup();
 
@@ -29,6 +33,9 @@ async function checkMessage(code: string, message: string) {
 beforeEach(() => {
   router.push.mockClear();
   router.replace.mockClear();
+  vi.mocked(api.submitAnswers).mockResolvedValue(
+    ok({ payment: paymentView({ status: "held", holdReason: "suspicious-message" }) }),
+  );
 });
 
 describe("Scam questions screen — inline message check", () => {
@@ -104,7 +111,7 @@ describe("Scam questions screen — inline message check", () => {
 
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
-    expect(router.push).toHaveBeenCalledWith("/held");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/held"));
   });
 
   it("UP-14: a message we sent shows 'We sent this' inline, with the date and subject", async () => {

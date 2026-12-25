@@ -15,12 +15,14 @@ import { useRequirePayment } from "../../lib/useRequirePayment";
 import { useScamQuestions } from "../../lib/useScamQuestions";
 import { describePauseReason } from "../../lib/pauseReasonText";
 import { CONTACTED_FIRST_QUESTION_ID, QUESTIONS } from "../../lib/questions";
+import { ApiErrorNote } from "../../components/ApiErrorNote";
+import { AnswerNote } from "../../components/AnswerNote";
 import { MessageChecker } from "../../components/MessageChecker";
 import { YesNoQuestion } from "../../components/YesNoQuestion";
 
 export default function QuestionsPage() {
   const currentPayment = useRequirePayment();
-  const { answers, pauseReasons, showError, setAnswer, submit } = useScamQuestions(currentPayment);
+  const { answers, pauseReasons, showError, submitting, submitError, setAnswer, submit } = useScamQuestions(currentPayment);
 
   if (!currentPayment) return null;
 
@@ -64,6 +66,9 @@ export default function QuestionsPage() {
                     <MessageChecker />
                   </Stack>
                 )}
+                {q.id !== CONTACTED_FIRST_QUESTION_ID && answers[q.id] === "yes" && q.yesNote && (
+                  <AnswerNote text={q.yesNote} />
+                )}
               </YesNoQuestion>
             ))}
 
@@ -73,10 +78,12 @@ export default function QuestionsPage() {
               </Text>
             )}
 
+            {submitError && <ApiErrorNote message={submitError} />}
             <Button
               variant="filled"
               size="lg"
               fullWidth
+              loading={submitting}
               onClick={submit}
             >
               Continue
