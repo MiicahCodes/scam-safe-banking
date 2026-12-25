@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import { formatCents } from "../lib/format";
 import userEvent from "@testing-library/user-event";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import { ACCOUNT, failed, ok, paymentView, UNREACHABLE } from "./apiFixtures";
@@ -87,6 +88,18 @@ const SUMMARY: AccountSummary = {
   ],
 };
 
+// The rows are no longer table rows (PD-3.3), so find a row as the smallest ancestor of the
+// payee name that also holds the payee's amount.
+function rowOf(payee: string): HTMLElement {
+  const amount = SUMMARY.recentPayments.find((p) => p.payee === payee);
+  if (!amount) throw new Error(`No payment for ${payee}`);
+  const text = formatCents(amount.amountCents);
+  let node: HTMLElement | null = screen.getByText(payee);
+  while (node && !within(node).queryByText(text)) node = node.parentElement;
+  if (!node) throw new Error(`No row for ${payee}`);
+  return node;
+}
+
 const SUSPICIOUS: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
 
 describe("Dashboard summary", () => {
@@ -151,35 +164,36 @@ describe("Dashboard summary", () => {
 });
 
 describe("Dashboard recent payment status", () => {
-  it("SS-8.4: a held row shows 'On hold' with an icon", async () => {
+  // PD-3.5 renamed the chip from "On hold" to "Held" and dropped the icon. The text label
+  // still keeps the status from relying on colour alone.
+  it("SS-8.4: a held row shows a 'Held' chip with a text label", async () => {
     vi.mocked(api.getAccount).mockResolvedValue(ok(SUMMARY));
     renderScreen(<DashboardPage />);
 
-    const label = await screen.findByText("On hold");
-    const badge = label.closest(".mantine-Badge-root");
+    const label = await screen.findByText("Held");
 
-    expect(badge).not.toBeNull();
-    expect(badge?.querySelector("svg")).not.toBeNull();
-    expect(screen.getByText("Alex Rivera").closest("tr")).toContainElement(label);
+    expect(label.closest(".mantine-Badge-root")).not.toBeNull();
+    expect(rowOf("Alex Rivera")).toContainElement(label);
   });
 
-  it("SS-8.5: a sent row does not show 'On hold'", async () => {
+  it("SS-8.5: a sent row does not show 'Held'", async () => {
     vi.mocked(api.getAccount).mockResolvedValue(
       ok({ ...SUMMARY, recentPayments: [SUMMARY.recentPayments[0]] }),
     );
     renderScreen(<DashboardPage />);
 
     expect(await screen.findByText("Water Board")).toBeInTheDocument();
-    expect(screen.queryByText("On hold")).not.toBeInTheDocument();
+    expect(screen.queryByText("Held")).not.toBeInTheDocument();
   });
 });
 
 describe("Dashboard recent payments empty state", () => {
-  it("SS-8.1: an empty recentPayments list shows 'No recent payments yet.'", async () => {
+  // PD-4.2: the empty card replaced the old text.
+  it("SS-8.1: an empty recentPayments list shows 'No payments yet'", async () => {
     vi.mocked(api.getAccount).mockResolvedValue(ok({ ...SUMMARY, recentPayments: [] }));
     renderScreen(<DashboardPage />);
 
-    expect(await screen.findByText("No recent payments yet.")).toBeInTheDocument();
+    expect(await screen.findByText("No payments yet")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
@@ -189,7 +203,7 @@ describe("Dashboard recent payments empty state", () => {
 
     expect(screen.getByText("Loading your account…")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    expect(screen.queryByText("No recent payments yet.")).not.toBeInTheDocument();
+    expect(screen.queryByText("No payments yet")).not.toBeInTheDocument();
   });
 
   it("SS-11.5: after a load error, the Recent payments card shows no table and no empty text", async () => {
@@ -198,7 +212,7 @@ describe("Dashboard recent payments empty state", () => {
 
     expect(await screen.findByText(UNREACHABLE)).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    expect(screen.queryByText("No recent payments yet.")).not.toBeInTheDocument();
+    expect(screen.queryByText("No payments yet")).not.toBeInTheDocument();
   });
 });
 
@@ -313,7 +327,7 @@ describe("Review a held payment", () => {
     renderScreen(<DashboardPage />);
     const button = await screen.findByRole("button", { name: "Review payment" });
     expect(heightInPixels(button.style.minHeight)).toBeGreaterThanOrEqual(44);
-    expect(screen.getByText("Alex Rivera").closest("tr")).toContainElement(button);
+    expect(rowOf("Alex Rivera")).toContainElement(button);
   });
   it("SS-14.4: a sent row does not show Review payment", async () => {
     vi.mocked(api.getAccount).mockResolvedValue(
