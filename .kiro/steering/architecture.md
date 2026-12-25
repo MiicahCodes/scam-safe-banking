@@ -25,7 +25,7 @@ graph TD
 
     subgraph External["External APIs (via cache)"]
         SafeBrowsing["Google Safe Browsing"]
-        FTC["FTC Do Not Call"]
+        FCC["FCC consumer complaints data"]
     end
 
     Browser -->|"renders"| Pages
@@ -35,7 +35,7 @@ graph TD
     Server --> Prisma
     Prisma --> Postgres
     MessageCheck -->|"cached in ApiCache"| SafeBrowsing
-    MessageCheck -->|"cached in ApiCache"| FTC
+    MessageCheck -->|"cached in ApiCache"| FCC
 ```
 
 ## Rules
@@ -46,6 +46,6 @@ graph TD
 
 **The pause rule is a pure function.** `pauseRule.ts` takes a payment request and returns a decision with no side effects and no database calls. This makes it trivial to unit-test every branch of the rule without a database or HTTP context.
 
-**External APIs are always behind a cache.** `messageCheck.ts` checks `ApiCache` before calling Safe Browsing or FTC. If the external API is unavailable, it returns the cached result or reports "could not check" — it never throws an error that fails the user's request.
+**External APIs are always behind a cache.** `messageCheck.ts` checks `ApiCache` before calling Safe Browsing or the FCC complaints data (numbers are looked up there, unverified). If the external API is unavailable, it returns the cached result or reports "could not check" — it never throws an error that fails the user's request.
 
 **Environment variables are validated once.** `env.ts` reads and validates all required env vars at startup. Everything else imports from `env.ts` — nothing reads `process.env` directly.

@@ -27,7 +27,7 @@ Pauses risky payments and asks Margaret plain-language yes/no scam questions bef
 
 **Linking to Check a message:** if Margaret answers yes to "Did someone contact you first?", she is offered the option to check that message inline, without leaving the payment flow. If the message is suspicious, the payment is kept on hold regardless of her other answers. Scammers coach people on what to say, but cannot fake a valid reference code.
 
-**What counts as suspicious:** no reference code present, a code not in Harborlight's sent-message log, or a URL flagged as dangerous by Safe Browsing. An unflagged URL or a phone number in the FTC database alone does not count.
+**What counts as suspicious:** no reference code present, a code not in Harborlight's sent-message log, or a URL flagged as dangerous by Safe Browsing. An unflagged URL or a phone number in the FCC complaints data alone does not count.
 
 **Outcomes:**
 - No warning signs → payment proceeds.
@@ -45,7 +45,7 @@ Margaret enters a reference code from a suspicious message; the app looks it up 
 
 Every real Harborlight message includes a reference code. A message with no code is itself a warning sign — the app notes this.
 
-Additional signals only (not the core verdict): URL check via Google Safe Browsing; phone number check via FTC reported-call data.
+Additional signals only (not the core verdict): URL check via Google Safe Browsing; phone number check, looked up by number in the FCC consumer complaints data (unverified).
 
 **Linking back to Safe send:** if the result looks like a scam, the results screen shows a way to call the bank, and if Margaret has a payment on hold she can cancel it directly from this screen.
 
@@ -74,7 +74,7 @@ Every screen: minimum 16px body text (prefer 18px), WCAG AA contrast, plain lang
 | API | Purpose | Notes | Fallback |
 |---|---|---|---|
 | Google Safe Browsing | URL checks (Check a message) | Free tier = non-commercial only; production would use Web Risk | "Could not check" — never fail the request |
-| FTC Do Not Call | Phone checks (Check a message) | Complaint data, not a verified registry | "Could not check" — never fail the request |
+| FCC consumer complaints data | Phone checks (Check a message) | Looked up by number. Unverified complaint data, updated daily, no key needed | "Could not check" — never fail the request |
 
 Cache results in the database. Serve cached value when API is unavailable.
 

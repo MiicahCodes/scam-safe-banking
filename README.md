@@ -13,6 +13,18 @@ This README is completed at the end of the build.
 ## Demo mode
 `DEMO_MODE=true` turns on the Reset demo button and its route. It is off by default. It is set to `true` in the Vercel project settings for the deployed demo, and in `.env.example` for local use.
 
+## Check a message
+The Check screen looks up a reference code in Harborlight's sent-message log. It also checks links and phone numbers, as extra signals.
+- **Safe Browsing key (optional).** Set `GOOGLE_SAFE_BROWSING_API_KEY` to check links. The free tier is for non-commercial use only. A real bank would use Web Risk.
+- **Without a key,** links show "could not be checked". An unknown or missing reference code still makes the message suspicious.
+- **Phone numbers** are looked up by number in the FCC consumer complaints data. It is unverified complaint data, it is updated daily, and it needs no key. A number that is not found is not proof that it is safe.
+- **Demo limits.** The live demo cannot show "reported", because the sample numbers are in the fictional 555-01xx range, which never appears in the FCC data. "Flagged" for a link needs a Safe Browsing key.
+## Deploy
+After merging, run both of these against the Neon database, because of the new tables and the dropped column:
+1. `npx prisma db push`
+2. `npm run db:seed`
+
+Then, in Vercel's environment variables, add `GOOGLE_SAFE_BROWSING_API_KEY` (and `DEMO_MODE=true` if it is not already set), and redeploy the app.
 ## With more time
 - Held payments do not reserve money. Two held payments can add up to more than the balance, and the second release then fails with a "not enough" message.
 - Remember checked messages, so a later payment that mentions the same contact is held automatically.
