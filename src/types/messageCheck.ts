@@ -19,8 +19,6 @@ export interface MessageCheckResult {
   phoneVerdict: PhoneVerdict;
   /** ISO time the matched message was sent. Only present when codeVerdict is "sent". */
   sentAt?: string;
-  /** Deprecated display date from the browser fake; removed in task 10. */
-  date?: string;
   /** Only present when codeVerdict is "sent". */
   subject?: string;
 }

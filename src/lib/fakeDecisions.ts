@@ -37,7 +37,6 @@ export function fakeMessageCheck(code: string, body: string): MessageCheckResult
     codeVerdict: "sent",
     linkVerdict,
     phoneVerdict: "no-numbers",
-    date: match.date,
     subject: match.subject,
   };
 }

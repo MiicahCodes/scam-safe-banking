@@ -50,7 +50,9 @@ describe("Check a message — code results", () => {
     await checkMessage("", "Pay now");
 
     expect(
-      await screen.findByText("No reference code — real Harborlight messages always include one."),
+      await screen.findByText(
+        "No reference code — real Harborlight messages always include a reference code.",
+      ),
     ).toBeInTheDocument();
   });
 

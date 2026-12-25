@@ -15,7 +15,6 @@ describe("fakeMessageCheck — reference code lookup", () => {
   it("UP-25: known code HBL-2026-0892 returns 'sent' with correct date and subject", () => {
     const result = fakeMessageCheck(KNOWN_CODE, "Some message body");
     expect(result.codeVerdict).toBe("sent");
-    expect(result.date).toBe("November 1, 2026");
     expect(result.subject).toBe("Your statement is ready");
   });
 

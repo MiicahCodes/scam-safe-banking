@@ -49,14 +49,30 @@ export function describeConfirmFinding(result: MessageCheckResult | null): {
   };
 }
 
-// Stubs until CM-T10.2.
 /** The sentence about links, or null when the message had none. */
 export function describeLinkVerdict(verdict: LinkVerdict): string | null {
-  void verdict;
-  return null;
+  switch (verdict) {
+    case "flagged":
+      return "The message contains a link that has been flagged as dangerous.";
+    case "not-flagged":
+      return "No dangerous links were detected. This does not mean the message is safe.";
+    case "could-not-check":
+      return "Links could not be checked right now.";
+    case "no-links":
+      return null;
+  }
 }
+
 /** The sentence about phone numbers, or null when the message had none. */
 export function describePhoneVerdict(verdict: PhoneVerdict): string | null {
-  void verdict;
-  return null;
+  switch (verdict) {
+    case "reported":
+      return "A phone number in this message has been reported by other people. The reports are not verified.";
+    case "not-found":
+      return "A phone number in this message was not found in the FCC’s unwanted call reports. This does not mean it is safe.";
+    case "could-not-check":
+      return "Phone numbers could not be checked right now.";
+    case "no-numbers":
+      return null;
+  }
 }

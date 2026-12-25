@@ -65,14 +65,11 @@ export function cancelPayment(id: string): Promise<ApiResult<{ payment: PaymentV
   return post(`/api/payments/${encodeURIComponent(id)}/cancel`);
 }
 
-// Stub until CM-T10.2.
 export function checkMessage(
   code: string,
   message: string,
 ): Promise<ApiResult<{ check: MessageCheckResult }>> {
-  void code;
-  void message;
-  return Promise.resolve({ ok: false, message: "not implemented" });
+  return post("/api/message-checks", { code, message });
 }
 export function resetDemo(): Promise<ApiResult<{ reset: true }>> {
   return post("/api/demo/reset");

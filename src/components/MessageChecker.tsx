@@ -14,15 +14,19 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { IconAlertTriangle } from "@tabler/icons-react";
+import { IconAlertTriangle, IconCircleCheck, IconInfoCircle } from "@tabler/icons-react";
 import { ApiErrorNote } from "./ApiErrorNote";
 import { CallUsCard } from "./CallUsCard";
 import { useMessageChecker } from "../lib/useMessageChecker";
 import { BANK_PHONE_HREF, BANK_PHONE_NUMBER } from "../lib/bank";
+import { formatLongDate } from "../lib/format";
+import { describeLinkVerdict, describePhoneVerdict } from "../lib/messageFindingText";
 
 export function MessageChecker() {
   const checker = useMessageChecker();
   const { result } = checker;
+  const linkText = result ? describeLinkVerdict(result.linkVerdict) : null;
+  const phoneText = result ? describePhoneVerdict(result.phoneVerdict) : null;
 
   return (
     <Stack gap="lg">
@@ -48,9 +52,17 @@ export function MessageChecker() {
               size="md"
             />
 
-            <Button type="submit" variant="filled" size="lg" fullWidth>
+            <Button
+              type="submit"
+              variant="filled"
+              size="lg"
+              mih={44}
+              fullWidth
+              loading={checker.checking}
+            >
               Check this message
             </Button>
+            {checker.checkError && <ApiErrorNote message={checker.checkError} />}
           </Stack>
         </form>
       </Paper>
@@ -64,7 +76,8 @@ export function MessageChecker() {
               <Stack gap="xs">
                 <Badge size="lg" variant="sent">We sent this</Badge>
                 <Text size="md">
-                  We sent this on {result.date}: &ldquo;{result.subject}&rdquo;
+                  We sent this on {result.sentAt ? formatLongDate(result.sentAt) : "an earlier date"}: &ldquo;
+                  {result.subject}&rdquo;
                 </Text>
               </Stack>
             )}
@@ -78,25 +91,51 @@ export function MessageChecker() {
               <Stack gap="xs">
                 <Badge size="lg" variant="neutral">No reference code</Badge>
                 <Text size="md">
-                  No reference code — real Harborlight messages always include one.
+                  No reference code — real Harborlight messages always include a reference code.
                 </Text>
               </Stack>
             )}
 
-            {result.linkVerdict === "flagged" && (
+            {linkText && (
               <Stack gap="xs">
-                <Badge size="lg" variant="danger">Dangerous link found</Badge>
-                <Text size="md">
-                  The message contains a link that has been flagged as dangerous.
-                </Text>
+                {result.linkVerdict === "flagged" && (
+                  <Badge size="lg" variant="danger" leftSection={<IconAlertTriangle size={16} />}>
+                    Dangerous link found
+                  </Badge>
+                )}
+                {result.linkVerdict === "not-flagged" && (
+                  <Badge size="lg" variant="neutral" leftSection={<IconCircleCheck size={16} />}>
+                    No dangerous links detected
+                  </Badge>
+                )}
+                {result.linkVerdict === "could-not-check" && (
+                  <Badge size="lg" variant="neutral" leftSection={<IconInfoCircle size={16} />}>
+                    Links not checked
+                  </Badge>
+                )}
+                <Text size="md">{linkText}</Text>
               </Stack>
             )}
-            {result.linkVerdict === "not-flagged" && (
-              <Text size="md" c="dimmed">
-                No dangerous links were detected. This does not mean the message is safe.
-              </Text>
+            {phoneText && (
+              <Stack gap="xs">
+                {result.phoneVerdict === "reported" && (
+                  <Badge size="lg" variant="neutral" leftSection={<IconInfoCircle size={16} />}>
+                    Number reported by others
+                  </Badge>
+                )}
+                {result.phoneVerdict === "not-found" && (
+                  <Badge size="lg" variant="neutral" leftSection={<IconCircleCheck size={16} />}>
+                    Number not found in reports
+                  </Badge>
+                )}
+                {result.phoneVerdict === "could-not-check" && (
+                  <Badge size="lg" variant="neutral" leftSection={<IconInfoCircle size={16} />}>
+                    Numbers not checked
+                  </Badge>
+                )}
+                <Text size="md">{phoneText}</Text>
+              </Stack>
             )}
-
             {checker.isSuspicious && (
               <Alert
                 icon={<IconAlertTriangle size={20} />}
@@ -109,6 +148,7 @@ export function MessageChecker() {
                     href={BANK_PHONE_HREF}
                     variant="filled"
                     size="lg"
+                    mih={44}
                     color="harbor-navy"
                   >
                     Call us
@@ -118,6 +158,7 @@ export function MessageChecker() {
                       variant="outline"
                       color="red"
                       size="lg"
+                      mih={44}
                       loading={checker.cancelling}
                       onClick={checker.cancel}
                     >

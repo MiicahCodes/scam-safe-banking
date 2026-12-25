@@ -1,13 +1,19 @@
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { DEFAULT_THEME, mergeMantineTheme } from "@mantine/core";
 import { ALERT_SCREENS } from "./alertScreens";
 import { theme } from "../app/theme";
+import * as api from "../lib/api";
+import { answerCheck } from "./apiFixtures";
 
 // UP-01 and UP-02: the amber alert styles are set once, in the theme.
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock("@/lib/api");
+beforeEach(() => {
+  vi.mocked(api.checkMessage).mockImplementation(async (code, message) => answerCheck(code, message));
+});
 
 const effectiveTheme = mergeMantineTheme(DEFAULT_THEME, theme);
 
