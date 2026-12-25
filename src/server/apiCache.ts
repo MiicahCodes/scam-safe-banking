@@ -31,3 +31,13 @@ export async function put(key: string, kind: CacheKind, verdict: string): Promis
     update: { verdict, checkedAt },
   });
 }
+
+// The service's verdict is final; a failed write must never change it or fail the check.
+export async function putBestEffort(key: string, kind: CacheKind, verdict: string): Promise<void> {
+  try {
+    await put(key, kind, verdict);
+  } catch (error) {
+    // Only a fixed label and the error name: the error text could carry a link, number or key.
+    console.warn("Cache write failed", error instanceof Error ? error.name : "UnknownError");
+  }
+}

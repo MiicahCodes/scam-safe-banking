@@ -1,5 +1,5 @@
 import type { LinkOutcome } from "../types/messageCheck";
-import { cacheKey, getAny, getFresh, put } from "./apiCache";
+import { cacheKey, getAny, getFresh, putBestEffort } from "./apiCache";
 import { env } from "./env";
 import { EXTERNAL_CALL_TIMEOUT_MS, fetchWithTimeout } from "./http";
 
@@ -64,17 +64,19 @@ export async function checkLinks(links: string[]): Promise<Map<string, LinkOutco
     return outcomes;
   }
 
+  let flagged: Set<string>;
   try {
-    const flagged = await fetchFlaggedLinks(uncached, apiKey);
-    for (const link of uncached) {
-      const outcome: LinkOutcome = flagged.has(link) ? "flagged" : "not-flagged";
-      await put(cacheKey("link", link), "link", outcome);
-      outcomes.set(link, outcome);
-    }
+    flagged = await fetchFlaggedLinks(uncached, apiKey);
   } catch (error) {
     // Only a fixed label and the error name: the error text could carry a link or the key.
     console.warn("Safe Browsing check failed", error instanceof Error ? error.name : "UnknownError");
     for (const link of uncached) outcomes.set(link, await fallbackOutcome(link));
+    return outcomes;
+  }
+  for (const link of uncached) {
+    const outcome: LinkOutcome = flagged.has(link) ? "flagged" : "not-flagged";
+    outcomes.set(link, outcome);
+    await putBestEffort(cacheKey("link", link), "link", outcome);
   }
   return outcomes;
 }

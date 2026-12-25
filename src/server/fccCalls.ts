@@ -1,5 +1,5 @@
 import type { PhoneOutcome } from "../types/messageCheck";
-import { cacheKey, getAny, getFresh, put } from "./apiCache";
+import { cacheKey, getAny, getFresh, putBestEffort } from "./apiCache";
 import { EXTERNAL_CALL_TIMEOUT_MS, fetchWithTimeout } from "./http";
 export type { PhoneOutcome };
 
@@ -43,7 +43,7 @@ async function lookUpNumber(digits: string): Promise<PhoneOutcome> {
     const cached = await getAny(cacheKey("phone", digits));
     return isOutcome(cached) ? cached : "could-not-check";
   }
-  await put(cacheKey("phone", digits), "phone", outcome);
+  await putBestEffort(cacheKey("phone", digits), "phone", outcome);
   return outcome;
 }
 
