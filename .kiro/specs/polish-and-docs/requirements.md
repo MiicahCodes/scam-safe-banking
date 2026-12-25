@@ -19,7 +19,7 @@ The specs win in each of these. The mockup's look is kept and its words or flow 
 | 04: one question at a time, "Question 2 of 4", "Next question" | All questions stay on one screen with the Continue button. The progress bar shows how many are answered. | UP-09 and UP-10 define one screen with Continue. |
 | 06, 07, 11: "That's how most scams start", "looked like a scam", "This looks like a scam" | The existing calm wording: the hold reason text, the finding text, and "This message shows warning signs". | `product.md`: calm and direct, no alarm language. |
 | 06: "Send it anyway" | "Release anyway", as a quiet link. | UP-15 names the three options. |
-| 07: two buttons, "Go back" and "Yes, send" | Those two buttons, plus Cancel payment and Call us first as quieter options. | UP-18 requires send anyway, cancel, and call. |
+| 07: two buttons, "Go back" and "Yes, send" | Those two buttons only. The dialog opens over the Held_Screen, where Cancel payment and Call us first are still visible, so the three options UP-15 and UP-18 require stay one tap away. | UP-18 needs all three options, and four buttons is too much for someone already worried. |
 | 11, 12, 13: rows "Not a Harborlight number", "No links found", "This is our number", "No numbers found" | Not shown. | CM-3.5 skips the bank's own number, and CM-11.4 and CM-11.5 show nothing for no links or no numbers. |
 | 12: a check mark on "We found this code" | A file icon with no check mark. | CM-11.11: no check marks in check results. |
 | 11: "We never say a message is safe. When in doubt, call." | The existing line "If something still doesn't feel right, call us on 1-800-555-0199." | CM-11.6 limits where the word "safe" can appear. |
@@ -42,7 +42,8 @@ The specs win in each of these. The mockup's look is kept and its words or flow 
 - **App_Header**: The navy bar at the top of every screen, with the logo, the bank name, and the initials.
 - **Logo_Mark**: The Tabler bank icon in teal, used in the App_Header and in the favicon.
 - **Initials**: The first letters of the first and last name in the account owner's name.
-- **Dashboard**, **Send_Form**, **Questions_Screen**, **Held_Screen**, **Confirm_Dialog**, **Sent_Screen**, **Cancelled_Screen**, **Check_Screen**, **Not_Found_Screen**: The screens at `/`, `/send`, `/questions`, `/held`, `/confirm-release`, `/sent`, `/cancelled`, `/check`, and any unknown address.
+- **Dashboard**, **Send_Form**, **Questions_Screen**, **Held_Screen**, **Sent_Screen**, **Cancelled_Screen**, **Check_Screen**, **Not_Found_Screen**: The screens at `/`, `/send`, `/questions`, `/held`, `/sent`, `/cancelled`, `/check`, and any unknown address.
+- **Confirm_Dialog**: The dialog that opens over the Held_Screen before a payment held for a suspicious message is released.
 - **Mockup**: A PNG in `docs/design/mockups`.
 - **Seed_Data**: The fictional account, payees, payments, and sent messages restored by Reset demo.
 - **README**: `README.md` at the repository root.
@@ -78,7 +79,7 @@ The specs win in each of these. The mockup's look is kept and its words or flow 
 4. WHILE the owner name has not loaded, or IF the account summary cannot be loaded, THE App_Header SHALL show no Initials and no placeholder letters.
 5. THE Initials circle SHALL have the accessible name of the owner's full name.
 6. THE app SHALL show the Logo_Mark as the favicon, as a navy rounded square with the teal Logo_Mark, replacing the default favicon.
-7. THE Dashboard page title SHALL be "Harborlight Bank". EVERY other screen's page title SHALL be its name followed by " · Harborlight Bank", with these names: Send money, Before you send, Payment on hold, Are you sure?, Payment sent, Payment cancelled, Check a message, Page not found, and Health check.
+7. THE Dashboard page title SHALL be "Harborlight Bank". EVERY other screen's page title SHALL be its name followed by " · Harborlight Bank", with these names: Send money, Before you send, Payment on hold, Payment sent, Payment cancelled, Check a message, Page not found, and Health check.
 
 ### Requirement 3: Dashboard (mockup 01)
 
@@ -145,16 +146,17 @@ The specs win in each of these. The mockup's look is kept and its words or flow 
 
 ### Requirement 8: Confirm dialog before releasing (mockup 07)
 
-**User Story:** As Margaret, I want one clear last chance before sending a payment I was warned about, so that I choose on purpose.
+**User Story:** As Margaret, I want one clear last chance before sending a payment I was warned about, with only two choices, so that I decide calmly.
 
 #### Acceptance Criteria
 
-1. WHEN Margaret chooses "Release anyway" on a payment held for a suspicious message, THE Confirm_Dialog SHALL open over the dimmed page, as a white card with a red-tinted circle and an alert icon, the title "Are you sure?", and the finding text from UP-18.
-2. THE Confirm_Dialog SHALL show "Go back" as an outline button that returns to the Held_Screen, and "Yes, send <amount>" as a filled red button.
-3. THE Confirm_Dialog SHALL also show "Cancel payment" and "Call us first" as quieter options, as UP-18 requires.
-4. THE Confirm_Dialog SHALL move focus into the dialog when it opens, keep focus inside it, and return to the Held_Screen when Escape is pressed.
+1. WHEN Margaret chooses "Release anyway" on a payment held for a suspicious message, THE Confirm_Dialog SHALL open over the Held_Screen, with the page dimmed behind it, as a white card with a red-tinted circle and an alert icon, the title "Are you sure?", and the finding text from UP-18.
+2. THE Confirm_Dialog SHALL show exactly two buttons: "Go back" as an outline button that closes the dialog, and "Yes, send <amount>" as a filled red button.
+3. THE Held_Screen behind the dialog SHALL still show "Cancel payment" and "Call us first", so that send, cancel, and call are all available as UP-18 requires.
+4. THE Confirm_Dialog SHALL move focus into the dialog when it opens, keep focus inside it, and close when Escape is pressed, returning focus to "Release anyway".
 5. THE Confirm_Dialog SHALL have the accessible name "Are you sure?".
 6. THE "Yes, send" button SHALL be the only filled red button in the app.
+7. THE address `/confirm-release` SHALL no longer be a screen, and the Not_Found_Screen SHALL answer it.
 
 ### Requirement 9: Sent and Cancelled screens (mockups 08 and 09) and the double heading
 
