@@ -66,3 +66,9 @@ export async function withErrorHandling(handler: () => Promise<Response>): Promi
 function isZodError(error: unknown): error is ZodError {
   return typeof error === "object" && error !== null && "issues" in error && Array.isArray((error as ZodError).issues);
 }
+
+// Stub: the real timeout is added in the next task.
+export function fetchWithTimeout(url: string, init: RequestInit, ms: number): Promise<Response> {
+  void ms;
+  return fetch(url, init);
+}
