@@ -260,7 +260,7 @@ Tests are written first, run to confirm they fail, and committed on their own. N
 
 | Layer | Approach | Covers |
 |---|---|---|
-| Finders and verdicts | Vitest examples and fast-check properties | Requirements 2.1, 3, 4.7, 5.6 |
+| Finders, verdicts, and code lookup | Vitest examples, including letter case and spacing variants and exhaustive tables | Requirements 2.1, 3, 4.7, 5.6 |
 | Suspicious rule | One exhaustive table test over every verdict combination (3 x 4 x 4) | Requirement 7.2, 7.3 |
 | Safe Browsing and FCC clients | `vi.stubGlobal("fetch", ...)` with stubbed responses, plus fake timers for slow calls. Real test database for the cache. | Requirements 4, 5, 6 |
 | Service and route | Real Postgres test database, stubbed `fetch` | Requirements 1, 2, 7, 8, 9, 10 |
@@ -275,33 +275,9 @@ Stubbed cases for each external client: success with a match, success with no ma
 
 ## Correctness Properties
 
-Each property is tested with fast-check, at least 100 iterations, and tagged `Feature: check-message, Property N`. The rest of the criteria use the example, edge-case, and integration tests above.
+It is tested with fast-check, at least 100 iterations, and tagged `Feature: check-message, Property 1`. Only the privacy rule gets a property test. The finders, the verdict combiner, and the code lookup are covered by example and exhaustive-table tests. The rest of the criteria use the example, edge-case, and integration tests above.
 
-### Property 1: Every link returned comes from the text, and the list is clean
-
-*For any* text with links embedded among random words, `findLinks` returns only strings that appear in the text, with no duplicates, none ending in trailing punctuation, and at most 10, and it returns every distinct embedded link up to that limit.
-
-**Validates: Requirements 3.1, 3.3**
-
-### Property 2: Every phone number returned is 10 digits and comes from the text
-
-*For any* text with phone numbers embedded in the five formats, `findPhoneNumbers` returns only 10-digit strings, with no duplicates and at most 3, and each one matches the digits of a number in the text.
-
-**Validates: Requirements 3.2, 3.3**
-
-### Property 3: Combining verdicts does not depend on order
-
-*For any* list of outcomes in any order, `combineLinkVerdicts` and `combinePhoneVerdicts` return the same verdict: the most severe one (`flagged` over `could-not-check` over `not-flagged`, and `reported` over `could-not-check` over `not-found`), and `no-links` or `no-numbers` only for an empty list.
-
-**Validates: Requirements 4.7, 5.6**
-
-### Property 4: The code lookup ignores letter case and surrounding spaces
-
-*For any* logged code, written in any letter case and padded with any spaces, the lookup returns `sent` with that message's subject and sent time, and *for any* blank string it returns `no-code`.
-
-**Validates: Requirements 2.1, 2.3**
-
-### Property 5: Nothing from the message leaves the server except the links and the phone numbers
+### Property 1: Nothing from the message leaves the server except the links and the phone numbers
 
 *For any* message text with embedded links and numbers, any code, and any stubbed service outcome (success, error, or timeout), every request sent to Safe Browsing contains only the links and fixed parameters, every request sent to the FCC contains only a formatted 10-digit number and fixed parameters, and neither the surrounding text nor the code appears in any request, any log call, the response body, or any stored row.
 

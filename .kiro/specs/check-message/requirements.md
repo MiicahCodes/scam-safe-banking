@@ -202,6 +202,7 @@ Assumptions made where the request was silent. All of them were agreed in review
 3. THE README SHALL say that the key is optional, that the Safe Browsing free tier is for non-commercial use and a real bank would use Web Risk, that the FCC complaints data is unverified, is updated daily, needs no key, and is looked up by number, and what the Check_Screen shows without a Safe Browsing key.
 4. THE README SHALL say that the live demo cannot show a Phone_Verdict of `reported`, because the sample numbers use the fictional 555-01xx range, and that the Link_Verdict `flagged` appears only when a Safe Browsing key is set.
 5. THE product steering, architecture steering, and `docs/plan.md` SHALL name the FCC complaints data as the phone check source in place of the FTC data.
+6. THE README SHALL have a Deploy section that says that, after merging, the Neon database needs `prisma db push` and the seed run again because of the new tables, and that `GOOGLE_SAFE_BROWSING_API_KEY` has to be added in Vercel's environment variables.
 
 ### Requirement 14: Remove the fakes
 

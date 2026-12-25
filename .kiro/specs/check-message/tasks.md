@@ -4,7 +4,7 @@
 
 This plan builds the server-side Check a message test-first. Each piece has a test step followed by a code step. The test step writes tests, runs them, confirms they fail for the right reason, and is committed on its own. It may add a minimal stub so `npm run build` and `npm run lint` still pass. The code step makes the tests pass and is committed separately. Work happens on the branch `feat/check-message`.
 
-Test names start with the criterion ID, for example `CM-4.2:`. Commit messages use the task number as the ID, for example `test(check-message): CM-T3.1 finder examples` and `feat(check-message): CM-T3.5 add finders and verdicts`. Do not use `sed -i`; edit files with normal file edits.
+Test names start with the criterion ID, for example `CM-4.2:`. Commit messages use the task number as the ID, for example `test(check-message): CM-T3.1 finder examples` and `feat(check-message): CM-T3.2 add finders and verdicts`. Do not use `sed -i`; edit files with normal file edits.
 
 ## Tasks
 
@@ -34,28 +34,16 @@ Test names start with the criterion ID, for example `CM-4.2:`. Commit messages u
     - `src/test/verdicts.test.ts`: `CM-4.7` and `CM-5.6` the combined verdicts, `no-links` and `no-numbers` for empty lists. `CM-7.2` and `CM-7.3` one exhaustive table over every code, link, and phone verdict (3 x 4 x 4) against `isSuspiciousResult`.
     - Confirm they fail for the right reason.
     - _Requirements: 3.1, 3.2, 3.3, 4.7, 5.6, 7.2, 7.3_
-  - [ ] 3.2 Write the property test for links
-    - **Property 1: Every link returned comes from the text, and the list is clean**
-    - **Validates: Requirements 3.1, 3.3**
-  - [ ] 3.3 Write the property test for phone numbers
-    - **Property 2: Every phone number returned is 10 digits and comes from the text**
-    - **Validates: Requirements 3.2, 3.3**
-  - [ ] 3.4 Write the property test for combining verdicts
-    - **Property 3: Combining verdicts does not depend on order**
-    - **Validates: Requirements 4.7, 5.6**
-  - [ ] 3.5 Implement the finders and verdicts
-    - Make tasks 3.1 to 3.4 pass.
+  - [ ] 3.2 Implement the finders and verdicts
+    - Make task 3.1 pass.
     - _Requirements: 3.1, 3.2, 3.3, 4.7, 5.6, 7.2, 7.3_
 
 - [ ] 4. Reference code lookup
   - [ ] 4.1 Write the lookup tests and a stub
-    - Add `src/server/codeLookup.ts` with a `lookupCode(code)` stub returning `no-code`. `src/test/codeLookup.test.ts` against the seeded test database: `CM-2.1` a logged code in different letter case and with spaces returns `sent` with the subject and sent time. `CM-2.2` an unknown code returns `no-record`. `CM-2.3` missing, empty, and spaces-only codes return `no-code`. Confirm they fail.
+    - Add `src/server/codeLookup.ts` with a `lookupCode(code)` stub returning `no-code`. `src/test/codeLookup.test.ts` against the seeded test database: `CM-2.1` a logged code in several letter cases and with leading, trailing, and inner-edge spaces returns `sent` with the subject and sent time. `CM-2.2` an unknown code returns `no-record`. `CM-2.3` missing, empty, and spaces-only codes return `no-code`. Confirm they fail.
     - _Requirements: 2.1, 2.2, 2.3_
-  - [ ] 4.2 Write the property test for the code lookup
-    - **Property 4: The code lookup ignores letter case and surrounding spaces**
-    - **Validates: Requirements 2.1, 2.3**
-  - [ ] 4.3 Implement `lookupCode`
-    - Use `normalizeCode` and one database query. Make tasks 4.1 and 4.2 pass.
+  - [ ] 4.2 Implement `lookupCode`
+    - Use `normalizeCode` and one database query. Make task 4.1 pass.
     - _Requirements: 2.1, 2.2, 2.3_
 
 - [ ] 5. Hash-keyed cache
@@ -89,7 +77,7 @@ Test names start with the criterion ID, for example `CM-4.2:`. Commit messages u
     - `src/test/message-check-route.test.ts`: `CM-8.1` the 200 body has exactly the documented keys, with `sentAt` and `subject` only for `sent`. `CM-8.2` message of 5,000 and 5,001 characters, code of 40 and 41. `CM-8.3` the empty-message text. `CM-8.4` invalid JSON and wrong types. `CM-8.5` the response never contains the text, a link, a number, or the code. `CM-8.6` with no key and both services down, the answer is 200 with `could-not-check`. `CM-8.7` a thrown error gives the generic 500. Confirm they fail.
     - _Requirements: 7.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 9.1, 9.2, 9.3_
   - [ ] 8.2 Write the property test for privacy
-    - **Property 5: Nothing from the message leaves the server except the links and the phone numbers**
+    - **Property 1: Nothing from the message leaves the server except the links and the phone numbers**
     - **Validates: Requirements 3.4, 5.4, 8.5, 9.1, 9.2, 9.3**
   - [ ] 8.3 Implement the service, schema, and route
     - `checkMessage` runs the code lookup, the finders, and both clients in parallel, combines the outcomes, and saves the check. Add `checkMessageSchema` and `emptyMessage` to `MESSAGES`, and the route. Make tasks 8.1 and 8.2 pass.
@@ -129,12 +117,11 @@ Test names start with the criterion ID, for example `CM-4.2:`. Commit messages u
     - _Requirements: 14.1, 14.2, 14.3_
 
 - [ ] 13. Documentation
-  - [ ] 13.1 Write the documentation tests
-    - `CM-13.3` the README says the key is optional, Safe Browsing's free tier is non-commercial and a real bank would use Web Risk, the FCC data is unverified, updated daily, needs no key, and is looked up by number, and what the screen shows without a key. `CM-13.4` the README says the live demo cannot show "reported" because the sample numbers use 555-01xx, and that "flagged" needs a Safe Browsing key. `CM-13.5` `product.md`, `architecture.md`, and `docs/plan.md` name the FCC data and no longer name the FTC as the phone source. Confirm they fail.
-    - _Requirements: 13.3, 13.4, 13.5_
-  - [ ] 13.2 Write the documentation
-    - Update the README, the three steering and plan files, and keep the "Demo mode" and "With more time" sections. Make task 13.1 pass.
-    - _Requirements: 13.3, 13.4, 13.5_
+  - [ ] 13.1 Write the documentation
+    - No tests: this is a docs task. Update the README with: the key is optional, Safe Browsing's free tier is non-commercial and a real bank would use Web Risk, the FCC data is unverified, updated daily, needs no key, and is looked up by number, and what the Check screen shows without a key. Say the live demo cannot show "reported" because the sample numbers use 555-01xx, and that "flagged" needs a Safe Browsing key.
+    - Add a "Deploy" section to the README with the steps in task 14: after merging, run `prisma db push` and the seed against the Neon database, and add the Google key in Vercel's environment variables.
+    - Update `product.md`, `architecture.md`, and `docs/plan.md` to name the FCC complaints data, not the FTC data, as the phone check source. Keep the "Demo mode" and "With more time" README sections.
+    - _Requirements: 13.3, 13.4, 13.5, 13.6_
 
 - [ ] 14. Final checkpoint
   - Run `npm run build`, `npm run lint`, and `npm test`; all must pass.
@@ -142,10 +129,11 @@ Test names start with the criterion ID, for example `CM-4.2:`. Commit messages u
   - Check Safe Browsing with a real key in `.env` (never committed): start the app, choose the dangerous-link sample, and confirm "flagged" shows. Then remove the key and confirm "could not check" shows and the result is still suspicious from the unknown code. If there is no key, record that this step was not done.
   - Walk the demo: the three samples, then a payment with a "Yes" to the first question and a suspicious sample, which must hold even with every other answer No.
   - Open the pull request for `feat/check-message`.
+  - After merging, deploy by hand: the Neon database needs `prisma db push` and the seed run again, because of the new tables and the dropped `messageCheck` column. The Google Safe Browsing key must be added in Vercel's environment variables (`GOOGLE_SAFE_BROWSING_API_KEY`), and the app redeployed. Neither can be done from the repo. The same steps are in the README's Deploy section.
 
 ## Notes
 
-- Estimated time is about two hours if the tests stay small. If time runs short, cut in this order: the five property tests (3.2, 3.3, 3.4, 4.2, 8.2), then the sample buttons (task 11), then the phone check (task 7, leaving `could-not-check` for numbers). Do not cut the saved check in the payment, the privacy tests, or the fallbacks.
+- Estimated time is about two hours if the tests stay small. If time runs short, cut in this order: the property test (8.2), then the sample buttons (task 11), then the phone check (task 7, leaving `could-not-check` for numbers). Do not cut the saved check in the payment, the privacy tests, or the fallbacks.
 - The failing-test commit for each pair must still pass `npm run lint` and `npm run build`. Add a stub in the same commit when a test needs a function that does not exist yet.
 - Tests never call the real Google or FCC service. They stub `fetch`.
 - The pending Security review item that makes `withErrorHandling` log only the error name and code is separate from this spec.
@@ -158,25 +146,23 @@ Test names start with the criterion ID, for example `CM-4.2:`. Commit messages u
   "waves": [
     { "id": 0, "tasks": ["1.1"] },
     { "id": 1, "tasks": ["1.2", "3.1"] },
-    { "id": 2, "tasks": ["2.1", "3.2", "3.3", "3.4", "5.1"] },
-    { "id": 3, "tasks": ["2.2", "3.5", "5.2"] },
+    { "id": 2, "tasks": ["2.1", "5.1"] },
+    { "id": 3, "tasks": ["2.2", "3.2", "5.2"] },
     { "id": 4, "tasks": ["4.1", "6.1", "7.1"] },
     { "id": 5, "tasks": ["4.2", "6.2", "7.2"] },
-    { "id": 6, "tasks": ["4.3"] },
-    { "id": 7, "tasks": ["8.1"] },
-    { "id": 8, "tasks": ["8.2"] },
-    { "id": 9, "tasks": ["8.3"] },
-    { "id": 10, "tasks": ["9.1"] },
-    { "id": 11, "tasks": ["9.2"] },
-    { "id": 12, "tasks": ["10.1"] },
-    { "id": 13, "tasks": ["10.2"] },
-    { "id": 14, "tasks": ["11.1"] },
-    { "id": 15, "tasks": ["11.2"] },
-    { "id": 16, "tasks": ["12.1"] },
-    { "id": 17, "tasks": ["12.2"] },
-    { "id": 18, "tasks": ["13.1"] },
-    { "id": 19, "tasks": ["13.2"] },
-    { "id": 20, "tasks": ["14"] }
+    { "id": 6, "tasks": ["8.1"] },
+    { "id": 7, "tasks": ["8.2"] },
+    { "id": 8, "tasks": ["8.3"] },
+    { "id": 9, "tasks": ["9.1"] },
+    { "id": 10, "tasks": ["9.2"] },
+    { "id": 11, "tasks": ["10.1"] },
+    { "id": 12, "tasks": ["10.2"] },
+    { "id": 13, "tasks": ["11.1"] },
+    { "id": 14, "tasks": ["11.2"] },
+    { "id": 15, "tasks": ["12.1"] },
+    { "id": 16, "tasks": ["12.2"] },
+    { "id": 17, "tasks": ["13.1"] },
+    { "id": 18, "tasks": ["14"] }
   ]
 }
 ```
