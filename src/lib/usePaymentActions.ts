@@ -50,5 +50,20 @@ export function usePaymentActions() {
     router.push("/cancelled");
   }
 
-  return { release, sendAnyway, cancel, error, busy: busyAction !== null, busyAction };
+  // Stubs for PD-T8.1: not wired to the dialog until PD-T8.2.
+  const confirmOpen = false;
+  const openConfirm = () => {};
+  const closeConfirm = () => {};
+
+  return {
+    release,
+    sendAnyway,
+    cancel,
+    error,
+    busy: busyAction !== null,
+    busyAction,
+    confirmOpen,
+    openConfirm,
+    closeConfirm,
+  };
 }

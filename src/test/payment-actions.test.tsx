@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import HeldPage from "../app/held/page";
-import ConfirmReleasePage from "../app/confirm-release/page";
+import QuestionsPage from "../app/questions/page";
 import * as api from "../lib/api";
 import { ok, paymentView } from "./apiFixtures";
 
-// UP-15 to UP-18: what the buttons on the held and confirm-release screens do.
+// UP-15 to UP-18: what the buttons on the held screen and its confirm dialog do.
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -27,7 +27,9 @@ describe("Payment held screen", () => {
   it("UP-15: shows the payee and amount, the three options, and the bank number", () => {
     renderScreen(<HeldPage />, NEW_PAYEE_PAYMENT, { holdReason: "questions" });
 
-    expect(screen.getByText(/Your payment to Alex Rivera for \$600\.00 has been paused\./)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "We're holding this payment" })).toBeInTheDocument();
+    expect(screen.getByText("Alex Rivera")).toBeInTheDocument();
+    expect(screen.getByText("$600.00")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Release anyway" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cancel payment" })).toBeInTheDocument();
     expect(screen.getByText("1-800-555-0199")).toBeInTheDocument();
@@ -41,12 +43,11 @@ describe("Payment held screen", () => {
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/sent"));
   });
 
-  it("UP-16: Release anyway after a suspicious message goes to /confirm-release first", async () => {
+  it("UP-16: Release anyway after a suspicious message opens the confirm dialog and goes nowhere", async () => {
     renderScreen(<HeldPage />, NEW_PAYEE_PAYMENT, { holdReason: "suspicious-message" });
-
     await user.click(screen.getByRole("button", { name: "Release anyway" }));
-
-    expect(router.push).toHaveBeenCalledWith("/confirm-release");
+    expect(await screen.findByRole("dialog", { name: "Are you sure?" })).toBeInTheDocument();
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it("UP-16: a suspicious message hold says we have no record of sending it", () => {
@@ -71,34 +72,35 @@ describe("Payment held screen", () => {
     await user.click(screen.getByRole("button", { name: "Cancel payment" }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/cancelled"));
     router.replace.mockClear();
-    showScreen(<ConfirmReleasePage />);
+    showScreen(<QuestionsPage />);
 
     expect(router.replace).toHaveBeenCalledWith("/send");
   });
 });
 
-describe("Confirm release screen", () => {
-  it("UP-18: says we have no record of that message and offers the call us option", () => {
-    renderScreen(<ConfirmReleasePage />, NEW_PAYEE_PAYMENT, { holdReason: "suspicious-message" });
+describe("Confirm dialog", () => {
+  async function openDialog() {
+    renderScreen(<HeldPage />, NEW_PAYEE_PAYMENT, { holdReason: "suspicious-message" });
+    await user.click(screen.getByRole("button", { name: "Release anyway" }));
+    return screen.findByRole("dialog", { name: "Are you sure?" });
+  }
 
-    expect(screen.getByText("We have no record of that message")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Call us first" })).toBeInTheDocument();
+  it("UP-18: says we have no record of that message and the call us option is still on the page", async () => {
+    const dialog = await openDialog();
+    expect(within(dialog).getByText(/does not match anything we sent you/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Call us first/ })).toBeInTheDocument();
     expect(screen.getByText("1-800-555-0199")).toBeInTheDocument();
   });
 
-  it("UP-18: Send the payment anyway goes to /sent", async () => {
-    renderScreen(<ConfirmReleasePage />, NEW_PAYEE_PAYMENT, { holdReason: "suspicious-message" });
-
-    await user.click(screen.getByRole("button", { name: "Send the payment anyway" }));
-
+  it("UP-18: Yes, send goes to /sent", async () => {
+    const dialog = await openDialog();
+    await user.click(within(dialog).getByRole("button", { name: "Yes, send $600.00" }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/sent"));
   });
 
   it("UP-18: Cancel payment goes to /cancelled", async () => {
-    renderScreen(<ConfirmReleasePage />, NEW_PAYEE_PAYMENT, { holdReason: "suspicious-message" });
-
+    await openDialog();
     await user.click(screen.getByRole("button", { name: "Cancel payment" }));
-
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/cancelled"));
   });
 });

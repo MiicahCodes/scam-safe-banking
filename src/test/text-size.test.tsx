@@ -7,7 +7,6 @@ import DashboardPage from "../app/page";
 import SendPage from "../app/send/page";
 import QuestionsPage from "../app/questions/page";
 import HeldPage from "../app/held/page";
-import ConfirmReleasePage from "../app/confirm-release/page";
 import SentPage from "../app/sent/page";
 import CancelledPage from "../app/cancelled/page";
 import CheckPage from "../app/check/page";
@@ -30,8 +29,7 @@ const SCREENS: { name: string; screen: ReactElement; withPayment: boolean }[] = 
   { name: "Send money", screen: <SendPage />, withPayment: false },
   { name: "Scam questions", screen: <QuestionsPage />, withPayment: true },
   { name: "Payment held", screen: <HeldPage />, withPayment: true },
-  { name: "Confirm release", screen: <ConfirmReleasePage />, withPayment: true },
-  { name: "Payment sent", screen: <SentPage />, withPayment: true },
+{ name: "Payment sent", screen: <SentPage />, withPayment: true },
   { name: "Payment cancelled", screen: <CancelledPage />, withPayment: false },
   { name: "Check a message", screen: <CheckPage />, withPayment: false },
 ];

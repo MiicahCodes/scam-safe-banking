@@ -1,10 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import { answerQuestion } from "./answerQuestion";
 import HeldPage from "../app/held/page";
-import ConfirmReleasePage from "../app/confirm-release/page";
 import QuestionsPage from "../app/questions/page";
 import * as api from "../lib/api";
 import { ok, paymentView } from "./apiFixtures";
@@ -40,8 +39,10 @@ describe("Where each button goes", () => {
     await waitFor(() => expect(calls).toEqual(["push /cancelled"]));
   });
 
-  it("UP-18: Cancel payment on the confirm-release screen goes only to /cancelled", async () => {
-    renderScreen(<ConfirmReleasePage />, NEW_PAYEE_PAYMENT, { holdReason: "suspicious-message" });
+  it("UP-18: Cancel payment with the confirm dialog open goes only to /cancelled", async () => {
+    renderScreen(<HeldPage />, NEW_PAYEE_PAYMENT, { holdReason: "suspicious-message" });
+    await user.click(screen.getByRole("button", { name: "Release anyway" }));
+    await screen.findByRole("dialog", { name: "Are you sure?" });
 
     await user.click(screen.getByRole("button", { name: "Cancel payment" }));
 
@@ -56,10 +57,11 @@ describe("Where each button goes", () => {
     await waitFor(() => expect(calls).toEqual(["push /sent"]));
   });
 
-  it("UP-18: Send the payment anyway goes only to /sent", async () => {
-    renderScreen(<ConfirmReleasePage />, NEW_PAYEE_PAYMENT, { holdReason: "suspicious-message" });
-
-    await user.click(screen.getByRole("button", { name: "Send the payment anyway" }));
+  it("UP-18: Yes, send in the confirm dialog goes only to /sent", async () => {
+    renderScreen(<HeldPage />, NEW_PAYEE_PAYMENT, { holdReason: "suspicious-message" });
+    await user.click(screen.getByRole("button", { name: "Release anyway" }));
+    const dialog = await screen.findByRole("dialog", { name: "Are you sure?" });
+    await user.click(within(dialog).getByRole("button", { name: "Yes, send $600.00" }));
 
     await waitFor(() => expect(calls).toEqual(["push /sent"]));
   });
