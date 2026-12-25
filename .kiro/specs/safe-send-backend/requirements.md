@@ -15,7 +15,7 @@ Assumptions made where the request was silent:
 - The server decides whether a payee is new. The form sends a payee id when Margaret picks a saved payee, and a payee name when she picks "Someone new". A payee sent as "Someone new" always counts as new, even when the name matches a saved payee, because a scammer can use a name she knows.
 - A payment to a new payee becomes a known payee once the payment is sent, so the next payment to them is not new.
 - Temporary: until the Check a message spec is built, the browser sends its fake message check result with the answers, and the server uses it in the hold decision. The browser could claim a message was clean, so this is not safe for production. The Check a message spec replaces it with a result the server stores and looks up itself.
-- Demo only: Reset demo is open to any caller, because the demo has one fictional account and no sign-in. A real bank would never expose it.
+- Demo only: Reset demo is open to any caller while demo mode is on, because the demo has one fictional account and no sign-in. A real bank would never expose it. Demo mode is the `DEMO_MODE` environment variable: on in Vercel, off by default.
 
 ## Glossary
 
@@ -40,6 +40,8 @@ Assumptions made where the request was silent:
 - **Held_Screen**: The Payment held page at `/held`.
 - **Confirm_Release_Screen**: The page at `/confirm-release`.
 - **Reset_Demo_Button**: The Dashboard button that restores the Seed_Data.
+- **Demo_Mode**: The state of the `DEMO_MODE` environment variable. It is on only when the value is `true`.
+- **Answer_Note**: A short note with an icon shown under a scam question after Margaret answers Yes.
 
 ## Requirements
 
@@ -197,7 +199,7 @@ Assumptions made where the request was silent:
 
 #### Acceptance Criteria
 
-1. THE Dashboard SHALL show a Reset_Demo_Button with the text "Reset demo", at least 44px tall, in the low-emphasis button style.
+1. WHILE demo mode is on, THE Dashboard SHALL show a Reset_Demo_Button with the text "Reset demo", at least 44px tall, in the low-emphasis button style.
 2. WHEN Margaret chooses the Reset_Demo_Button, THE Payment_API SHALL delete every Payment and restore the Seed_Data.
 3. WHEN the reset succeeds, THE Dashboard SHALL show the seeded balance, payees, and Recent_Payments.
 4. WHEN the reset succeeds, THE Prototype_State SHALL clear the current payment, answers, and Message_Check_Result.
@@ -213,3 +215,41 @@ Assumptions made where the request was silent:
 2. WHEN Margaret changes the first scam question from Yes to No, THE Scam questions screen SHALL clear the stored Message_Check_Result and hide the check result.
 3. WHEN the Held_Screen or the Confirm_Release_Screen shows the bank phone number, THE screen SHALL show it as a `tel:` link that dials the number from `src/lib/bank.ts`.
 4. THE phone number link SHALL be at least 44px tall.
+
+### Requirement 14: Review a held payment from the Dashboard
+
+**User Story:** As Margaret, I want to come back to a payment that is on hold, so that I can release or cancel it later.
+
+#### Acceptance Criteria
+
+1. WHEN a payment request for an existing payment id arrives, THE Payment_API SHALL return that payment with its status, Hold_Reason, and stored Message_Check_Result.
+2. IF the payment id is malformed or does not exist, THEN THE Payment_API SHALL answer with HTTP status 400 or 404 and an Error_Response.
+3. WHEN the Hold_Decision holds a payment, THE Safe_Send_Server SHALL store the Message_Check_Result that was sent with the answers, or none, with the Payment.
+4. WHEN a Payment is `held`, THE Dashboard SHALL show a "Review payment" button in its row, at least 44px tall.
+5. WHEN Margaret chooses "Review payment", THE Dashboard SHALL load the payment through the API_Client, restore it in the Prototype_State with its Hold_Reason and Message_Check_Result, and go to the Held_Screen.
+6. IF the payment is no longer `held` or cannot be loaded, THEN THE Dashboard SHALL show an error message and stay on the Dashboard.
+
+### Requirement 15: Demo mode
+
+**User Story:** As a reviewer, I want Reset demo available on the deployed demo but off everywhere else by default, so that a copy of this app does not expose a wipe button by accident.
+
+#### Acceptance Criteria
+
+1. THE Safe_Send_Server SHALL read `DEMO_MODE` only through `src/server/env.ts` and treat any value other than `true` as off.
+2. WHILE Demo_Mode is off, THE Payment_API SHALL answer a reset request with HTTP status 403 and the message "Reset isn't available here.", and change no data.
+3. WHILE Demo_Mode is on, THE Payment_API SHALL reset the data as described in Requirement 12.
+4. THE Payment_API SHALL include whether Demo_Mode is on in the Account_Summary, and THE Dashboard SHALL show the Reset_Demo_Button only while it is on.
+5. THE README SHALL say that `DEMO_MODE=true` is set in Vercel and is off by default.
+
+### Requirement 16: Notes under the other scam questions
+
+**User Story:** As Margaret, I want a short calm explanation when I answer Yes to a question, so that I understand why it matters.
+
+#### Acceptance Criteria
+
+1. WHEN Margaret answers Yes to "Is someone pressuring you to pay quickly?", THE Scam questions screen SHALL show the Answer_Note "Being rushed is a good reason to slow down. A real request can wait while you check it." under that question.
+2. WHEN Margaret answers Yes to "Did someone ask you to keep this payment secret?", THE Scam questions screen SHALL show the Answer_Note "Being asked to keep a payment secret is a good reason to pause. You can talk it over with someone you trust, or call us." under that question.
+3. WHEN Margaret answers Yes to "Were you asked to buy gift cards or crypto?", THE Scam questions screen SHALL show the Answer_Note "No real bank, government office, or company asks to be paid with gift cards or crypto." under that question.
+4. THE Answer_Note SHALL show an icon beside text of at least 18px, and SHALL NOT say or imply that Margaret is being scammed.
+5. WHEN Margaret changes the answer to No, THE Scam questions screen SHALL remove that question's Answer_Note.
+6. THE first question SHALL keep its inline message check offer and SHALL NOT show an Answer_Note.

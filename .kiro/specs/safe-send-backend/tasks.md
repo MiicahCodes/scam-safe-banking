@@ -180,6 +180,39 @@ Findings from the code review of this branch against `main`. Nothing here is sta
     - Implement the two functions and use them in `toView` and `submitAnswers`. Existing lifecycle tests stay green.
     - _Requirements: 5.3_
 
+- [ ] 17. Let Margaret review a held payment from the Dashboard
+  - Decision from the review: a held row on the Dashboard links back to the held screen, with a route to fetch a payment. The check result is stored with the payment so the held wording stays true after a reload.
+  - [ ] 17.1 Write the server tests
+    - Add `messageCheck Json?` to the `Payment` model and push it to the test database, with a `getPayment(id)` stub returning `not-found`. Tests: `SS-14.3` the check sent with the answers is stored on a held payment (and none when none was sent). `SS-14.1` `getPayment` returns status, hold reason, and the stored check. `SS-14.2` an unknown id gives `not-found`. Route tests: `SS-14.1` GET `/api/payments/[id]` returns `{ payment }`, `SS-14.2` malformed id gives 400 and unknown id 404. Update the response-key test (`SS-9.9`) for the new `messageCheck` key. Confirm they fail.
+    - _Requirements: 14.1, 14.2, 14.3_
+  - [ ] 17.2 Implement the server side
+    - Store `messageCheck` in `submitAnswers`, return it in `toView`, implement `getPayment`, and add `GET` to `src/app/api/payments/[id]/route.ts`. Add `getPayment` to the API client with a test.
+    - _Requirements: 14.1, 14.2, 14.3_
+  - [ ] 17.3 Write the Dashboard tests
+    - With the API mocked: `SS-14.4` a held row shows a "Review payment" button at least 44px tall and a sent row does not. `SS-14.5` choosing it loads the payment, restores it in state with its hold reason and check, and goes to `/held`. `SS-14.6` a payment that is no longer held, or a failed load, shows the message and stays on the Dashboard. Confirm they fail.
+    - _Requirements: 14.4, 14.5, 14.6_
+  - [ ] 17.4 Implement the Dashboard review button
+    - Add `useReviewHeldPayment` in `src/lib/` and the button in `src/app/page.tsx`, with `ApiErrorNote` for failures.
+    - _Requirements: 14.4, 14.5, 14.6_
+
+- [ ] 18. Put Reset demo behind DEMO_MODE
+  - Decision from the review: Reset demo stays on for the deployed demo, behind an environment flag that is on in Vercel and off by default.
+  - [ ] 18.1 Write the tests
+    - `SS-15.1` `DEMO_MODE` is on only for the value `true`. `SS-15.2` with it off, the reset route answers 403 "Reset isn't available here." and the data is unchanged. `SS-15.3` with it on, reset works as before. `SS-15.4` the account summary has `demoMode`, and the Dashboard shows Reset demo only when it is true. Confirm they fail.
+    - _Requirements: 15.1, 15.2, 15.3, 15.4_
+  - [ ] 18.2 Implement the flag
+    - Add `DEMO_MODE` to `src/server/env.ts`, `.env.example` (`true` for local use), the reset route, `getAccountSummary`, and the Dashboard. Add a README section saying `DEMO_MODE=true` is set in Vercel and is off by default (`SS-15.5`). Tell the user to set the variable in the Vercel dashboard, since it cannot be done from the repo.
+    - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5_
+
+- [ ] 19. Add a calm note under the other scam questions
+  - Review finding (checklist 2). Only the first question responds to Yes. The other three say nothing about why they matter.
+  - [ ] 19.1 Write the tests
+    - Render tests with `renderScreen`: `SS-16.1` to `SS-16.3` each of the three questions shows its exact note after Yes, with an icon. `SS-16.4` the note text is at least 18px (follow `text-size.test.tsx`) and no note contains "scam". `SS-16.5` changing the answer to No removes the note. `SS-16.6` the first question shows no note. A render test for the new `AnswerNote` component. Confirm they fail.
+    - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6_
+  - [ ] 19.2 Implement the notes
+    - Add `yesNote` to the three questions in `src/lib/questions.ts`, an `AnswerNote` component in `src/components/`, and render it in `src/app/questions/page.tsx`.
+    - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6_
+
 ## Notes
 
 - Estimated time is about two hours if the tests are kept small. If time runs short, cut in this order: the two property tests (tasks 3.2 and 8.2) fall back to the example tests, then the Reset demo UI (task 11 reset parts), while keeping the seed. Nothing else is safe to cut: the pure rules, the transaction guards, and the safe-error handling are the point of the spec.
@@ -215,7 +248,11 @@ Findings from the code review of this branch against `main`. Nothing here is sta
     { "id": 19, "tasks": ["11.2", "12.2"] },
     { "id": 20, "tasks": ["13"] },
     { "id": 21, "tasks": ["14.1", "15.1", "16.1"] },
-    { "id": 22, "tasks": ["14.2", "15.2", "16.2"] }
+    { "id": 22, "tasks": ["14.2", "15.2", "16.2"] },
+    { "id": 23, "tasks": ["17.1", "18.1", "19.1"] },
+    { "id": 24, "tasks": ["17.2", "18.2", "19.2"] },
+    { "id": 25, "tasks": ["17.3"] },
+    { "id": 26, "tasks": ["17.4"] }
   ]
 }
 ```

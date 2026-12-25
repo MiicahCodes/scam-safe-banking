@@ -25,7 +25,8 @@ This design replaces the browser-only fakes in Safe send with a real backend, wh
 ### Temporary and demo-only choices
 
 - **Temporary:** the browser sends its `fakeMessageCheck` result with the answers (`messageCheck` field). The browser could claim a message was clean, so this is not safe for production. The Check a message spec replaces it with a result the server stores and looks up itself, and removes the `messageCheck` field.
-- **Demo only:** `POST /api/demo/reset` has no protection. A real bank would never expose it.
+- **Demo only:** `POST /api/demo/reset` has no protection beyond `DEMO_MODE`, which is on in Vercel and off by default. A real bank would never expose it.
+- **Not built:** held payments do not reserve money. Two held payments can add up to more than the balance, and the second release then fails with the "not enough" message. This is recorded in `docs/decisions.md` and the README.
 - A `paused` payment that Margaret walks away from stays `paused` forever. It is hidden from the Dashboard, and hold expiry is deferred.
 
 ## Architecture
@@ -158,9 +159,9 @@ Next 16 passes `params` as a promise, so routes `await` it.
 ### API types (`src/types/api.ts`)
 
 ```ts
-interface PaymentView { id: string; payee: string; amountCents: number; memo: string; isNewPayee: boolean;
+interface PaymentView { id: string; payee: string; amountCents: number; memo: string; isNewPayee: boolean; messageCheck: MessageCheckResult | null;
                         status: "paused" | "held" | "sent" | "cancelled"; holdReason: HoldKind | null }
-interface AccountSummary { balanceCents: number; payees: { id: string; name: string }[];
+interface AccountSummary { demoMode: boolean; balanceCents: number; payees: { id: string; name: string }[];
                            recentPayments: { id: string; payee: string; amountCents: number; createdAt: string; status: "sent" | "held" }[] }
 interface ErrorResponse { error: { code: string; message: string } }
 ```
@@ -173,10 +174,11 @@ interface ErrorResponse { error: { code: string; message: string } }
 |---|---|---|---|
 | `GET /api/account` | none | 200 `AccountSummary` | 500 |
 | `POST /api/payments` | `{ payeeId } or { newPayeeName }`, `amountCents`, `memo` | 201 `{ payment, pauseReasons }` | 400 `invalid-request`, `invalid-amount`, `unknown-payee`; 409 `insufficient-funds`; 500 |
+| `GET /api/payments/[id]` | none | 200 `{ payment }` | 400; 404 `not-found`; 500 |
 | `POST /api/payments/[id]/answers` | `{ answers, messageCheck? }` | 200 `{ payment }` | 400 `invalid-answers`; 404 `not-found`; 409 `wrong-status`, `insufficient-funds`; 500 |
 | `POST /api/payments/[id]/release` | none | 200 `{ payment }` | 400; 404; 409; 500 |
 | `POST /api/payments/[id]/cancel` | none | 200 `{ payment }` | 400; 404; 409; 500 |
-| `POST /api/demo/reset` | none | 200 `{ reset: true }` | 500 |
+| `POST /api/demo/reset` | none | 200 `{ reset: true }` | 403 `demo-mode-off` when `DEMO_MODE` is not `true`; 500 |
 
 Messages shown to Margaret:
 
@@ -189,6 +191,7 @@ Messages shown to Margaret:
 | `not-found` | We couldn't find that payment. |
 | `wrong-status` | This payment has already been dealt with. |
 | other validation failures | Something in that request wasn't right. Please check it and try again. |
+| `demo-mode-off` | Reset isn't available here. |
 | unexpected error | Something went wrong. Please try again. |
 
 ### Frontend
@@ -205,6 +208,9 @@ Messages shown to Margaret:
 - **Send form**: the `min={0.01}` on the amount `NumberInput` is removed so zero reaches `validatePayment`, which already returns "Please enter an amount greater than zero."
 - **`CallUsCard`**: the number in the `card` variant becomes an `Anchor href={BANK_PHONE_HREF}` with a minimum height of 44px, used by the held and confirm-release screens. The `plain` variant keeps its separate Call button.
 - **`fakeDecisions.ts`**: `fakePauseRule` and `fakeHoldDecision` are deleted. `fakeMessageCheck` stays, and its header comment is updated.
+- **Review a held payment**: `getPayment(id)` in the service and `GET /api/payments/[id]` return the payment with its stored `messageCheck`. The Dashboard row of a held payment gets a "Review payment" button. `useReviewHeldPayment` (in `src/lib/`) calls `getPayment`, then `startPayment`, `holdPayment` and `setMessageCheckResult`, and goes to `/held`. Storing the result matters because the held and confirm-release wording depends on it, and without it a restored payment could say "we have no record" when the real finding was a flagged link.
+- **Demo mode**: `env.ts` exports `DEMO_MODE` (true only for the value `true`). The reset route returns 403 `demo-mode-off` when it is off. `getAccountSummary` returns `demoMode`, and the Dashboard shows Reset demo only when it is true. `.env.example` sets `DEMO_MODE=true` for local use, and the README says to set it in Vercel.
+- **Answer notes**: `Question` in `src/lib/questions.ts` gains an optional `yesNote`. A new `AnswerNote` component (icon plus 18px text, no alarm words) renders it as a child of `YesNoQuestion` when the answer is yes. The first question has no `yesNote`.
 - **`format.ts`**: gains `formatDate(iso)` for the Dashboard, giving a US date such as "Dec 10, 2026". It is the only place dates are formatted.
 
 ## Data Models
@@ -239,6 +245,7 @@ model Payment {
   isNewPayee  Boolean
   status      PaymentStatus
   holdReason  HoldReason?
+  messageCheck Json?     // the fake check result sent with the answers; temporary, see above
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   account     Account       @relation(fields: [accountId], references: [id])
