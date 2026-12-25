@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { formatCents, formatWholeDollars } from "../lib/format";
+import { formatCents, formatDate, formatWholeDollars } from "../lib/format";
+
+describe("formatDate", () => {
+  it("SS-T11.2: formats an ISO timestamp as a short US date", () => {
+    expect(formatDate("2026-12-10T12:00:00.000Z")).toBe("Dec 10, 2026");
+  });
+});
 
 // Money is stored as integer cents and shown in US dollars (UP-24, UP-15, UP-18b).
 
