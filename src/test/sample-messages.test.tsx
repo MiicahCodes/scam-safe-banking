@@ -13,9 +13,9 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: 
 vi.mock("@/lib/api");
 const user = userEvent.setup();
 const GOOGLE_TEST_PAGE = "http://testsafebrowsing.appspot.com/s/malware.html";
-const REAL = "Try a real Harborlight message";
-const DANGEROUS = "Try a fake message with a dangerous link";
-const GIFT_CARDS = "Try a fake message asking for gift cards";
+const REAL = "Real statement";
+const DANGEROUS = "Dangerous link";
+const GIFT_CARDS = "Gift card ask";
 beforeEach(() => {
   vi.mocked(api.checkMessage).mockReset();
   vi.mocked(api.checkMessage).mockImplementation(async (code, message) => answerCheck(code, message));
@@ -37,9 +37,9 @@ describe("CM-12.1: the three samples", () => {
     expect(noCode).toHaveLength(1);
     expect(noCode[0].text.toLowerCase()).toContain("gift card");
   });
-  it("CM-12.1: the screen shows the three labelled buttons in a group titled 'Try a sample message'", () => {
+  it("CM-12.1: the screen shows the three labelled buttons in a group titled 'Try a sample'", () => {
     renderScreen(<CheckPage />);
-    const group = screen.getByRole("group", { name: "Try a sample message" });
+    const group = screen.getByRole("group", { name: "Try a sample" });
     for (const label of [REAL, DANGEROUS, GIFT_CARDS]) {
       expect(within(group).getByRole("button", { name: label })).toBeInTheDocument();
     }
