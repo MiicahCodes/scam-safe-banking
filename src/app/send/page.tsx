@@ -66,7 +66,6 @@ export default function SendPage() {
                 placeholder="0.00"
                 prefix="$"
                 decimalScale={2}
-                min={0.01}
                 value={form.amount}
                 onChange={form.setAmount}
                 error={form.amountError}

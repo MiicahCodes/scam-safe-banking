@@ -169,21 +169,25 @@
 **Decision:** A zero or negative amount shows "Please enter an amount greater than zero." This is built in the safe-send spec. The prototype keeps its `min={0.01}` clamp.
 **Reason:** UP-08 requires the error. The prototype is a throwaway, and `validatePayment` already has the rule and its tests.
 **Alternatives:** Fix the prototype's amount field now.
+Built in the safe-send-backend spec.
 ---
 **Date:** 2026-12-24
 **Decision:** Changing the first answer back to No clears the stored message check result. This is built in the safe-send spec. The prototype keeps the result.
 **Reason:** A result for a message the customer no longer says contacted her should not keep deciding whether the payment is held.
 **Alternatives:** Keep the result until a new payment starts, which is what the prototype does.
+Built in the safe-send-backend spec.
 ---
 **Date:** 2026-12-24
 **Decision:** The balance and recent payments stay fixed in the prototype. In the safe-send spec they come from the database.
 **Reason:** UP-23 and UP-24 say the prototype data is fixed, and real balances belong with the database.
 **Alternatives:** Update the fixed balance and payments in the prototype after a send.
+Built in the safe-send-backend spec.
 ---
 **Date:** 2026-12-24
 **Decision:** The bank number in the held and confirm-release cards is a `tel:` link. This is built in the safe-send spec. The prototype keeps plain text there.
 **Reason:** A customer on a phone can tap to call. The "Call us" button in the check result is already a `tel:` link.
 **Alternatives:** Leave the number as plain text.
+Built in the safe-send-backend spec.
 ---
 **Date:** 2026-12-24  
 **Decision:** In the safe-send backend, the form sends a payee id for a saved payee or a name for "Someone new". The server sets the new-payee flag, and "Someone new" always counts as new even when the name matches a saved payee.  
