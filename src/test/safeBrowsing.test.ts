@@ -185,6 +185,46 @@ describe("Safe Browsing client", () => {
     expect(await prisma.apiCache.count()).toBe(0);
   });
 
+  describe("CM-6.6: when the cache write fails after the service answered", () => {
+    function failWrites() {
+      const failure = new Error(`write failed for ${BAD} with key ${KEY}`);
+      failure.name = "CacheWriteError";
+      vi.spyOn(prisma.apiCache, "upsert").mockRejectedValue(failure);
+      return {
+        warn: vi.spyOn(console, "warn").mockImplementation(() => {}),
+        error: vi.spyOn(console, "error").mockImplementation(() => {}),
+        log: vi.spyOn(console, "log").mockImplementation(() => {}),
+      };
+    }
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+    it("CM-6.6: a flagged link is still flagged and a not-flagged link is still not-flagged", async () => {
+      failWrites();
+      fetchMock.mockResolvedValue(
+        jsonResponse({ matches: [{ threatType: "MALWARE", threat: { url: BAD } }] }),
+      );
+      const result = await checkLinks([BAD, GOOD]);
+      expect(result.get(BAD)).toBe("flagged");
+      expect(result.get(GOOD)).toBe("not-flagged");
+    });
+    it("CM-6.6: the only log is a fixed label and the error name", async () => {
+      const spies = failWrites();
+      fetchMock.mockResolvedValue(
+        jsonResponse({ matches: [{ threatType: "MALWARE", threat: { url: BAD } }] }),
+      );
+      await checkLinks([BAD, GOOD]);
+      const calls = [...spies.warn.mock.calls, ...spies.error.mock.calls, ...spies.log.mock.calls];
+      expect(calls.length).toBeGreaterThan(0);
+      for (const args of calls) {
+        expect(args).toHaveLength(2);
+        expect(typeof args[0]).toBe("string");
+        expect(args[1]).toBe("CacheWriteError");
+        expect(JSON.stringify(args)).not.toContain(BAD);
+        expect(JSON.stringify(args)).not.toContain(KEY);
+      }
+    });
+  });
   it("CM-6.1: a successful request stores one verdict per link, hashed, with no link in any column", async () => {
     fetchMock.mockResolvedValue(
       jsonResponse({ matches: [{ threatType: "MALWARE", threat: { url: BAD } }] }),

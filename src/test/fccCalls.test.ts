@@ -190,6 +190,25 @@ describe("FCC client", () => {
     expect(await prisma.apiCache.count()).toBe(0);
   });
 
+  describe("CM-6.6: when the cache write fails after the service answered", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+    it("CM-6.6: a count above 0 is still reported and nothing throws", async () => {
+      const failure = new Error(`write failed for ${NUMBER_A}`);
+      failure.name = "CacheWriteError";
+      vi.spyOn(prisma.apiCache, "upsert").mockRejectedValue(failure);
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      fetchMock.mockResolvedValue(jsonResponse([{ count: "3" }]));
+      const result = await checkNumbers([NUMBER_A]);
+      expect(result.get(NUMBER_A)).toBe("reported");
+      for (const args of warn.mock.calls) {
+        expect(args).toHaveLength(2);
+        expect(args[1]).toBe("CacheWriteError");
+        expect(JSON.stringify(args)).not.toContain(NUMBER_A);
+      }
+    });
+  });
   it("CM-6.1: a successful lookup stores one verdict per number, hashed, with no number in any column", async () => {
     fetchMock.mockImplementation(async (input: string) =>
       jsonResponse([{ count: new URL(input).searchParams.get("$where")?.includes("225-525-2587") ? "2" : "0" }]),
