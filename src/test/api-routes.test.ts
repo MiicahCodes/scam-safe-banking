@@ -55,9 +55,16 @@ const newPayment = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-async function create(body: unknown): Promise<{ status: number; json: Record<string, any> }> { // eslint-disable-line @typescript-eslint/no-explicit-any -- test helper reads an untyped JSON body
+interface CreateBody {
+  payment: { id: string };
+  pauseReasons: unknown;
+  error: unknown;
+}
+
+async function create(body: unknown): Promise<{ status: number; json: CreateBody }> {
   const res = await paymentsRoute.POST(post(body));
-  return { status: res.status, json: await res.json() };
+  // The body is read as the union of the success and error shapes; tests assert which fields exist.
+  return { status: res.status, json: (await res.json()) as CreateBody };
 }
 
 async function expectInvalid(body: unknown, raw?: string) {
