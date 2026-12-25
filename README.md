@@ -63,7 +63,7 @@ Environment variables go in `.env`, which mirrors `.env.example`. Never commit `
 The demo starts with Margaret's balance at $12,450 and three saved payees: Water Board, Dr. Patel, and Corner Deli. The amounts below are the ones the seed data uses, so you can repeat each step after a reset.
 
 1. A payment that goes straight through. Choose Send money, pick Water Board, enter $89, and press Continue. The payment goes straight through to the Sent screen, and the balance drops by $89. There are no questions, because Water Board is a saved payee and the amount is under $500.
-2. A payment to someone new that is paused. Choose Send money, pick someone new, type any name, enter $600, and press Continue. The payment is paused, and the app asks four yes/no questions. The rule is a new payee with $500 or more. Answer No to all four and press Continue: the payment is sent. Answer Yes to any question and it is held.
+2. A payment to someone new that is paused. Choose Send money, pick Someone new, type their name (it is required), enter $600, and press Continue. The payment is paused, and the app asks four yes/no questions. The rule is a new payee with $500 or more. Answer No to all four and press Continue: the payment is sent. Answer Yes to any question and it is held.
 3. Holding it with a message check. Start the same payment to someone new for $600. Answer Yes to the first question, "Did someone contact you first?". A box offers to check the message. Press Try a sample, choose Gift card ask, and press Check this message. The result says the message has no reference code, which makes it suspicious. Answer the rest and press Continue. The payment is held, and the Held screen offers Release anyway, Cancel payment, and Call us first. Release anyway shows one confirmation first, which says what the check found. The held payment also appears on the account page with a Review payment button.
 4. A memo with a scam word. Send money to Dr. Patel for $150 and type gift card in the memo. The payment is paused even though Dr. Patel is a saved payee and the amount is small.
 5. The three samples. On Check a message, press Try a sample and choose each one:
@@ -124,6 +124,13 @@ The main decisions are below. Each one, with its reasons and the alternatives, i
 - Add sign-in and checks that a payment belongs to the person making it.
 - Add rate limiting.
 - Load the FCC daily files into the database, instead of asking the FCC for each number.
+- Pay someone new by email or phone, and show the name the bank has on file for it ("This goes to A. Rivera. Is that who you meant?"). A name that does not match is a strong warning sign, and it is safer than typing any name.
+- Let Margaret choose a trusted contact, such as a family member, who gets a text when a payment is held.
+- Name the exact hold reason on the Held screen, such as "You said someone contacted you first", instead of the general note.
+- Make large first payments wait, for example 24 hours for $2,000 or more to someone new.
+- Show the check result where the form was, or scroll to it. Today it appears below the form.
+- Ask the four questions one at a time on small screens, as in the mockups.
+- Make the "Sent" chips green, as in the mockups.
 
 ### Known gaps
 
@@ -133,6 +140,8 @@ The main decisions are below. Each one, with its reasons and the alternatives, i
 - The Safe Browsing check needs a key. Without one, links are not checked.
 - The FCC data is partial and unverified, and a number that is not found proves nothing.
 - Message checks are never deleted, except by Reset demo.
+- The test helpers sit beside the tests instead of in a helpers folder, and `cm-3-4-5-7.test.ts` should have a name that says what it tests.
+- The Yes/No questions bold the chosen option by changing the page directly. A styled radio would be cleaner.
 - Mobile at 375 px is the design target. Larger screens were not designed separately.
 - The AI log has some prompts that were added by hand, because the hook did not always run.
 
