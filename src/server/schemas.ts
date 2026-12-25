@@ -65,5 +65,13 @@ export const paymentIdSchema = z.object({
 
 export const MAX_MESSAGE_LENGTH = 5000;
 export const MAX_CODE_LENGTH = 40;
-// STUB (task 8.1): accepts anything. Task 8.3 adds the real rules.
-export const checkMessageSchema = z.any() as z.ZodType<{ code?: string; message: string }>;
+export const checkMessageSchema = z
+  .object({
+    code: z.string(MESSAGES.invalidRequest).max(MAX_CODE_LENGTH, MESSAGES.invalidRequest).optional(),
+    message: z
+      .string(MESSAGES.invalidRequest)
+      .trim()
+      .min(1, MESSAGES.emptyMessage)
+      .max(MAX_MESSAGE_LENGTH, MESSAGES.invalidRequest),
+  })
+  .strict();

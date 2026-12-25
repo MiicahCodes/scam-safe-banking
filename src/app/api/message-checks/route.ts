@@ -1,6 +1,12 @@
-import { errorResponse } from "@/server/http";
-// STUB (task 8.1): task 8.3 validates the body, calls checkMessage, and returns the check.
+import { NextResponse } from "next/server";
+import { readJson, withErrorHandling } from "@/server/http";
+import { checkMessage } from "@/server/messageCheck";
+import { checkMessageSchema } from "@/server/schemas";
+
 export async function POST(request: Request) {
-  void request;
-  return errorResponse(501, "not-implemented", "Not implemented yet.");
+  return withErrorHandling(async () => {
+    const input = checkMessageSchema.parse(await readJson(request));
+    const check = await checkMessage(input);
+    return NextResponse.json({ check });
+  });
 }
