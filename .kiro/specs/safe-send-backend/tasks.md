@@ -144,7 +144,7 @@ Test names start with the criterion ID, for example `SS-4.2:`. Commit messages u
     - Mark the three entries in `docs/decisions.md` as built.
     - _Requirements: 13.1, 13.3, 13.4_
 
-- [-] 13. Final checkpoint
+- [x] 13. Final checkpoint
   - Run `npm run build`, `npm run lint`, and `npm test`; all must pass.
   - Walk the demo by hand: send a small payment, then reset. Send $600 to someone new and answer No to every question. Send $600 to someone new and answer Yes, then release and cancel. Check the balance after each. Stop the database and confirm the Dashboard shows the error and no stack trace appears.
   - Write the AI log entry and open the pull request for `feat/safe-send-backend`.
