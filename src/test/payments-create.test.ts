@@ -93,9 +93,7 @@ describe("createPayment", () => {
   it.each([0, -100])("SS-4.7: rejects an amount of %i and saves nothing", async (amountCents) => {
     const result = await createPayment({ payeeId: "water-board", amountCents, memo: "" });
 
-    expect(result.ok).toBe(false);
-    // The amount is the problem, not a missing payment or payee.
-    if (!result.ok) expect(result.error).not.toBe("not-found");
+    expect(result).toEqual({ ok: false, error: "invalid-amount" });
     expect(await savedPaymentCount()).toBe(SEEDED_PAYMENT_COUNT);
     expect(await balance()).toBe(SEEDED_BALANCE);
   });
