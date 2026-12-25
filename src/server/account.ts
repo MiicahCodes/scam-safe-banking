@@ -9,6 +9,7 @@ export async function getAccountSummary(): Promise<AccountSummary> {
   const account = await prisma.account.findUniqueOrThrow({
     where: { id: MARGARET_ACCOUNT_ID },
     select: {
+      ownerName: true,
       balanceCents: true,
       payees: { select: { id: true, name: true }, orderBy: { name: "asc" } },
       payments: {
@@ -22,6 +23,7 @@ export async function getAccountSummary(): Promise<AccountSummary> {
   });
 
   return {
+    ownerName: account.ownerName,
     demoMode: env.DEMO_MODE,
     balanceCents: account.balanceCents,
     payees: account.payees,

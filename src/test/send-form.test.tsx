@@ -114,4 +114,17 @@ describe("Send money form — where it goes", () => {
 
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/sent"));
   });
+
+  it("a new payee with no name shows Please enter their name on the name field, not the payee box", async () => {
+    renderScreen(<SendPage />);
+    await choosePayee("Someone new");
+    await typeAmount("600");
+
+    await submit();
+
+    const name = await screen.findByLabelText("Their name");
+    expect(name).toHaveAccessibleDescription("Please enter their name.");
+    expect(screen.queryByText("Please choose who you're paying.")).not.toBeInTheDocument();
+    expect(api.createPayment).not.toHaveBeenCalled();
+  });
 });

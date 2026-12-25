@@ -14,6 +14,7 @@ export function failed(message: string = UNREACHABLE): { ok: false; message: str
 }
 
 export const ACCOUNT: AccountSummary = {
+  ownerName: "Margaret Chen",
   balanceCents: 1_245_000,
   payees: [
     { id: "water-board", name: "Water Board" },

@@ -5,6 +5,7 @@ import { DEFAULT_THEME, mergeMantineTheme } from "@mantine/core";
 import { renderScreen } from "./renderScreen";
 import { AA_NORMAL_TEXT, contrastRatio } from "./contrast";
 import { cssVariablesResolver, theme } from "../app/theme";
+import { BRAND_NAVY, REVIEW_LINK_COLOR, TONES } from "../lib/colors";
 import { ACCOUNT, BAD_URL, answerCheck, ok } from "./apiFixtures";
 import * as api from "../lib/api";
 import CheckPage from "../app/check/page";
@@ -51,12 +52,52 @@ describe("Contrast — colors set in the theme", () => {
   });
 });
 
+describe("Contrast — polish Tones", () => {
+  it("PD-1.2: every Tone pair passes 4.5:1", () => {
+    for (const [name, { color, backgroundColor }] of Object.entries(TONES)) {
+      const ratio = contrastRatio(color, backgroundColor);
+
+      expect(ratio, ratioText(`tone ${name}`, ratio)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+    }
+  });
+
+  it("PD-1.2: Tone text also passes on white", () => {
+    for (const [name, { color }] of Object.entries(TONES)) {
+      const ratio = contrastRatio(color, WHITE);
+
+      expect(ratio, ratioText(`tone ${name} text on white`, ratio)).toBeGreaterThanOrEqual(
+        AA_NORMAL_TEXT,
+      );
+    }
+  });
+
+  it("PD-1.2: white text on the navy header passes 4.5:1", () => {
+    const ratio = contrastRatio(WHITE, BRAND_NAVY);
+
+    expect(ratio, ratioText("white on navy", ratio)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+  });
+
+  it("PD-1.4: the 'Review payment' color passes 4.5:1 on white", () => {
+    const ratio = contrastRatio(REVIEW_LINK_COLOR, WHITE);
+
+    expect(ratio, ratioText(`review link ${REVIEW_LINK_COLOR}`, ratio)).toBeGreaterThanOrEqual(
+      AA_NORMAL_TEXT,
+    );
+  });
+
+  it("PD-1.4: amber is never a text color on white", () => {
+    const amberText = [REVIEW_LINK_COLOR, ...Object.values(TONES).map((tone) => tone.color)];
+
+    expect(amberText.map((color) => color.toLowerCase())).not.toContain("#e8a838");
+  });
+});
+
 describe("Contrast — badges on screen", () => {
   const user = userEvent.setup();
 
   async function checkMessage(code: string, message: string) {
     if (code) await user.type(screen.getByLabelText("Reference code"), code);
-    await user.type(screen.getByLabelText("Paste the message here"), message);
+    await user.type(screen.getByLabelText("The message"), message);
     await user.click(screen.getByRole("button", { name: "Check this message" }));
     await screen.findByText("What we found");
   }

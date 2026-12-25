@@ -1,0 +1,17 @@
+.segmentedRoot {
+  border: 2px solid var(--mantine-color-gray-4);
+  background-color: #fff;
+}
+
+.segmentedLabel {
+  border: 2px solid transparent;
+  border-radius: var(--mantine-radius-md);
+}
+
+/* The chosen option: navy border, info fill, bold text. */
+.segmentedLabel[data-active] {
+  border-color: #042c53;
+  background-color: #e6f1fb;
+  color: #0c447c;
+  font-weight: 700;
+}

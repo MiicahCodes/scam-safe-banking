@@ -1,4 +1,6 @@
 import type { LinkVerdict, MessageCheckResult, PhoneVerdict } from "../types/messageCheck";
+import type { ToneName } from "./colors";
+import { isSuspiciousResult } from "./isSuspiciousResult";
 
 // Plain-language text for what a message check found. "We have no record" is only true when the
 // code is not in our log, so each finding has its own wording. Calm and direct, no alarm words.
@@ -22,7 +24,7 @@ export function describeHoldFindings(result: MessageCheckResult | null): string[
 
 const SCAM_WARNING = "If someone is asking you to make this payment, it may be a scam.";
 
-/** The title and text of the alert on the confirm-release screen. */
+/** The title and text of the confirm dialog on the held screen. */
 export function describeConfirmFinding(result: MessageCheckResult | null): {
   title: string;
   text: string;
@@ -59,11 +61,9 @@ export function describePhoneVerdict(verdict: PhoneVerdict): string | null {
   return PHONE_FINDINGS[verdict]?.sentence ?? null;
 }
 
-export type FindingIcon = "alert" | "info";
-
 export interface VerdictFinding {
   label: string;
-  icon: FindingIcon;
+  tone: ToneName;
   sentence: string;
 }
 
@@ -71,17 +71,17 @@ export interface VerdictFinding {
 export const LINK_FINDINGS: Record<LinkVerdict, VerdictFinding | null> = {
   flagged: {
     label: "Dangerous link found",
-    icon: "alert",
+    tone: "danger",
     sentence: "The message contains a link that has been flagged as dangerous.",
   },
   "not-flagged": {
     label: "No dangerous links detected",
-    icon: "info",
+    tone: "info",
     sentence: "No dangerous links were detected. This does not mean the message is safe.",
   },
   "could-not-check": {
     label: "Links not checked",
-    icon: "info",
+    tone: "info",
     sentence: "Links could not be checked right now.",
   },
   "no-links": null,
@@ -90,26 +90,26 @@ export const LINK_FINDINGS: Record<LinkVerdict, VerdictFinding | null> = {
 export const PHONE_FINDINGS: Record<PhoneVerdict, VerdictFinding | null> = {
   reported: {
     label: "Number reported by others",
-    icon: "info",
+    tone: "neutral",
     sentence:
       "A phone number in this message has been reported by other people. The reports are not verified.",
   },
   "not-found": {
     label: "Number not found in reports",
-    icon: "info",
+    tone: "info",
     sentence:
       "A phone number in this message was not found in the FCC’s unwanted call reports. This does not mean it is safe.",
   },
   "could-not-check": {
     label: "Numbers not checked",
-    icon: "info",
+    tone: "info",
     sentence: "Phone numbers could not be checked right now.",
   },
   "no-numbers": null,
 };
 
 export interface ScamKeywordNote {
-  icon: "info";
+  kind: "payment" | "rushing";
   text: string;
 }
 
@@ -121,12 +121,62 @@ const RUSHING_WORDS = /^(urgent|emergency)$/;
 export function describeScamKeywords(keywords: string[]): ScamKeywordNote[] {
   const notes: ScamKeywordNote[] = [];
   if (keywords.some((word) => PAYMENT_METHOD_WORDS.test(word))) {
-    notes.push({ icon: "info", text: "Harborlight will never ask you to pay with gift cards or crypto." });
+    notes.push({ kind: "payment", text: "Harborlight will never ask you to pay with gift cards or crypto." });
   }
   if (keywords.some((word) => RUSHING_WORDS.test(word))) {
-    notes.push({ icon: "info", text: "Harborlight will never rush you to act or to pay." });
+    notes.push({ kind: "rushing", text: "Harborlight will never rush you to act or to pay." });
   }
   return notes;
+}
+
+export interface CheckBanner {
+  tone: ToneName;
+  icon: "alert" | "cloud-off" | "file-search";
+  title: string;
+  text: string;
+}
+
+const BANNERS: Record<"danger" | "held" | "teal", CheckBanner> = {
+  danger: {
+    tone: "danger",
+    icon: "alert",
+    title: "This message shows warning signs",
+    text: "Don't click links or call numbers in it.",
+  },
+  held: {
+    tone: "held",
+    icon: "cloud-off",
+    title: "We couldn't finish every check",
+    text: "Treat this message with care until you've talked to us.",
+  },
+  teal: {
+    tone: "teal",
+    icon: "file-search",
+    title: "We found this code in our records",
+    text: "That doesn't make the message safe on its own.",
+  },
+};
+
+/** The banner at the top of a check result: suspicious first, then could-not-check, then sent. */
+export function checkBanner(result: MessageCheckResult): CheckBanner | null {
+  if (isSuspiciousResult(result)) return BANNERS.danger;
+  if (result.linkVerdict === "could-not-check" || result.phoneVerdict === "could-not-check") {
+    return BANNERS.held;
+  }
+  if (result.codeVerdict === "sent") return BANNERS.teal;
+  return null;
+}
+
+export type FindingKind = "code" | "link" | "phone" | "note";
+
+const CODE_TONES: Record<string, ToneName> = { sent: "sent", "no-record": "danger", "no-code": "danger" };
+
+/** The Chip tone for one finding. For "note", the verdict is a word from the scam word list. */
+export function findingTone(kind: FindingKind, verdict: string): ToneName {
+  if (kind === "note") return "held";
+  if (kind === "code") return CODE_TONES[verdict] ?? "neutral";
+  const table: Record<string, VerdictFinding | null> = kind === "link" ? LINK_FINDINGS : PHONE_FINDINGS;
+  return table[verdict]?.tone ?? "neutral";
 }
 
 /** The question and warning shown under "We sent this". A real code can be copied onto a fake message. */

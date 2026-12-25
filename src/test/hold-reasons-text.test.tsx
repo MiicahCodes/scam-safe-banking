@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import HeldPage from "../app/held/page";
-import ConfirmReleasePage from "../app/confirm-release/page";
 import type { MessageCheckResult } from "../types/messageCheck";
 
-// UP-16 and UP-18: the held and confirm-release screens say what was actually found.
+// UP-16 and UP-18: the held screen and its confirm dialog say what was actually found.
 // "We have no record" is only true when the code is not in our log.
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
@@ -22,11 +22,11 @@ function renderHeld(messageCheckResult: MessageCheckResult) {
   });
 }
 
-function renderConfirm(messageCheckResult: MessageCheckResult) {
-  return renderScreen(<ConfirmReleasePage />, NEW_PAYEE_PAYMENT, {
-    holdReason: "suspicious-message",
-    messageCheckResult,
-  });
+/** Opens the confirm dialog. Its title is "Are you sure?", so the finding is in its text. */
+async function openConfirm(messageCheckResult: MessageCheckResult) {
+  renderHeld(messageCheckResult);
+  await userEvent.setup().click(screen.getByRole("button", { name: "Release anyway" }));
+  return within(await screen.findByRole("dialog", { name: "Are you sure?" }));
 }
 
 describe("Payment held — what we found", () => {
@@ -60,25 +60,21 @@ describe("Payment held — what we found", () => {
   });
 });
 
-describe("Confirm release — what we found", () => {
-  it("UP-18: a real code with a flagged link names the link, not a missing record", () => {
-    renderConfirm(REAL_CODE_FLAGGED_LINK);
-
-    expect(screen.getByText("That message has a dangerous link")).toBeInTheDocument();
-    expect(screen.queryByText("We have no record of that message")).not.toBeInTheDocument();
-    expect(screen.queryByText(/does not match anything we sent you/)).not.toBeInTheDocument();
+describe("Confirm dialog — what we found", () => {
+  it("UP-18: a real code with a flagged link names the link, not a missing record", async () => {
+    const dialog = await openConfirm(REAL_CODE_FLAGGED_LINK);
+    expect(dialog.getByText(/has a link that was flagged as dangerous/)).toBeInTheDocument();
+    expect(dialog.queryByText(/does not match anything we sent you/)).not.toBeInTheDocument();
   });
 
-  it("UP-18: a message with no code says it has no reference code", () => {
-    renderConfirm(NO_CODE);
-
-    expect(screen.getByText("That message has no reference code")).toBeInTheDocument();
-    expect(screen.queryByText("We have no record of that message")).not.toBeInTheDocument();
+  it("UP-18: a message with no code says it has no reference code", async () => {
+    const dialog = await openConfirm(NO_CODE);
+    expect(dialog.getByText(/the message you checked has none/)).toBeInTheDocument();
+    expect(dialog.queryByText(/does not match anything we sent you/)).not.toBeInTheDocument();
   });
 
-  it("UP-18: a code with no record says we have no record of that message", () => {
-    renderConfirm(NO_RECORD);
-
-    expect(screen.getByText("We have no record of that message")).toBeInTheDocument();
+  it("UP-18: a code with no record says it does not match anything we sent", async () => {
+    const dialog = await openConfirm(NO_RECORD);
+    expect(dialog.getByText(/does not match anything we sent you/)).toBeInTheDocument();
   });
 });

@@ -31,6 +31,8 @@ interface PrototypeState {
   /** The scam question answers, by question id. Kept here so they survive a message check. */
   answers: Answers;
   messageCheckResult: MessageCheckResult | null;
+  /** Changes when a payment flow ends, so the Send form can remount empty. Bumped by finishPayment and clearPayment. */
+  flowVersion: number;
   setAnswers: (answers: Answers) => void;
   setMessageCheckResult: (result: MessageCheckResult | null) => void;
   /** Starts a new payment with a clean slate, so old answers and checks never carry over. */
@@ -69,6 +71,7 @@ export function PrototypeProvider({
   const [pauseReasons, setPauseReasons] = useState<PauseReason[]>(initialPauseReasons);
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>(initialPaymentStatus);
   const [holdReason, setHoldReason] = useState<HoldReason>(initialHoldReason);
+  const [flowVersion, setFlowVersion] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [messageCheckResult, setMessageCheckResult] = useState<MessageCheckResult | null>(
     initialMessageCheckResult,
@@ -83,6 +86,7 @@ export function PrototypeProvider({
   }
 
   function clearPayment() {
+    setFlowVersion((v) => v + 1);
     setCurrentPayment(null);
     setPauseReasons([]);
     resetPaymentFlow();
@@ -100,6 +104,7 @@ export function PrototypeProvider({
   }
 
   function finishPayment() {
+    setFlowVersion((v) => v + 1);
     setPaymentStatus("sent");
     setHoldReason(null);
   }
@@ -113,6 +118,7 @@ export function PrototypeProvider({
         holdReason,
         answers,
         messageCheckResult,
+        flowVersion,
         setAnswers,
         setMessageCheckResult,
         startPayment,

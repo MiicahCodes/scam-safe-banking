@@ -444,9 +444,10 @@ describe("response keys", () => {
     expect(Object.keys(cancelled.payment).sort()).toEqual(PAYMENT_KEYS);
   });
 
-  it("SS-9.9: the account summary returns only the documented keys", async () => {
+  it("SS-9.9 PD-2.3: the account summary returns only the documented keys, with ownerName", async () => {
     const json = await (await accountRoute.GET()).json();
-    expect(Object.keys(json).sort()).toEqual(["balanceCents", "demoMode", "payees", "recentPayments"]);
+    expect(Object.keys(json).sort()).toEqual(["balanceCents", "demoMode", "ownerName", "payees", "recentPayments"]);
+    expect(json.ownerName).toBe("Margaret Chen");
     expect(Object.keys(json.payees[0]).sort()).toEqual(["id", "name"]);
     expect(Object.keys(json.recentPayments[0]).sort()).toEqual([
       "amountCents",

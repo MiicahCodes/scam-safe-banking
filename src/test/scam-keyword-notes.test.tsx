@@ -17,15 +17,16 @@ async function showResult(scamKeywords: string[] | undefined) {
   vi.mocked(api.checkMessage).mockResolvedValue(ok({ check: checkResult({ scamKeywords }) }));
   const user = userEvent.setup();
   renderScreen(<CheckPage />);
-  await user.type(screen.getByLabelText("Paste the message here"), "Some message");
+  await user.type(screen.getByLabelText("The message"), "Some message");
   await user.click(screen.getByRole("button", { name: "Check this message" }));
   await screen.findByText("What we found");
 }
 
 function expectNote(text: string) {
   const note = screen.getByText(text);
-  expect(note.style.fontSize).toBe("var(--mantine-font-size-md)");
-  expect(note.parentElement?.querySelector(".tabler-icon-info-circle")).not.toBeNull();
+  expect(note.getAttribute("data-size")).toBe("md");
+  // PD-11.4: the note is a finding row, and its icon (a gift for gift cards) sits beside the chip.
+  expect(note.closest(".mantine-Group-root")?.querySelector("svg")).not.toBeNull();
 }
 
 describe("scam word notes on the Check screen", () => {
@@ -71,10 +72,10 @@ describe("scam word notes on the Check screen", () => {
     expect(describeScamKeywords([])).toEqual([]);
   });
 
-  it("CM-15.4 and CM-15.5: describeScamKeywords gives the two notes with an info icon", () => {
+  it("CM-15.4 and CM-15.5: describeScamKeywords gives the two notes with their kind", () => {
     expect(describeScamKeywords(["itunes", "emergency"])).toEqual([
-      { icon: "info", text: PAYMENT_NOTE },
-      { icon: "info", text: RUSH_NOTE },
+      { kind: "payment", text: PAYMENT_NOTE },
+      { kind: "rushing", text: RUSH_NOTE },
     ]);
   });
 

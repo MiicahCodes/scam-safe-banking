@@ -15,6 +15,7 @@ export function useSendMoneyForm() {
   const [amount, setAmount] = useState<number | string>("");
   const [memo, setMemo] = useState("");
   const [payeeError, setPayeeError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
   const [amountError, setAmountError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -26,6 +27,7 @@ export function useSendMoneyForm() {
     e.preventDefault();
     if (submitting) return;
     setPayeeError(null);
+    setNameError(null);
     setAmountError(null);
     setSubmitError(null);
 
@@ -41,7 +43,9 @@ export function useSendMoneyForm() {
       balanceCents: summary?.balanceCents ?? Number.MAX_SAFE_INTEGER,
     });
     if (error) {
-      if (error.field === "payee") setPayeeError(error.message);
+      // With "Someone new" picked, a missing payee means the name box is empty.
+      if (error.field === "payee" && isNewPayee) setNameError("Please enter their name.");
+      else if (error.field === "payee") setPayeeError(error.message);
       else setAmountError(error.message);
       return;
     }
@@ -89,6 +93,7 @@ export function useSendMoneyForm() {
     memo,
     setMemo,
     payeeError,
+    nameError,
     amountError,
     isNewPayee,
     payees,

@@ -36,7 +36,7 @@ describe("Question ids", () => {
 
     await userEvent.setup().click(within(group).getByText("Yes"));
 
-    expect(within(group.parentElement!).getByLabelText("Paste the message here")).toBeInTheDocument();
+    expect(within(group.parentElement!).getByLabelText("The message")).toBeInTheDocument();
   });
 
   it("UP-12: answering Yes to the question listed first does not show the inline check", async () => {
@@ -45,7 +45,7 @@ describe("Question ids", () => {
 
     await userEvent.setup().click(within(first).getByText("Yes"));
 
-    expect(screen.queryByLabelText("Paste the message here")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("The message")).not.toBeInTheDocument();
   });
 
   it("UP-13: answers are stored by question id, not as a list", () => {

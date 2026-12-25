@@ -7,42 +7,44 @@ import {
   rem,
 } from "@mantine/core";
 import {
-  BADGE_COLORS,
   ERROR_RED,
+  HELD_BORDER,
   ON_AMBER_COLOR,
+  PAGE_BACKGROUND,
   PLACEHOLDER_TEXT_COLOR,
   SECONDARY_TEXT_COLOR,
+  TONES,
 } from "../lib/colors";
+import classes from "./harbor.module.css";
 
-// Ten-shade ramp for harbor-navy (#1B3A5C).
-// Shade 6 is the base; shades 0–5 lighten toward white, 7–9 darken toward black.
+// Ten-shade ramp for harbor-navy. Shade 6 (#042C53) is the base;
+// shades 0-5 lighten toward white, 7-9 darken toward black.
 const harborNavy: MantineColorsTuple = [
-  "#e8edf3", // 0 — near white
-  "#c5d0de",
-  "#a2b4c9",
-  "#7f97b4",
-  "#5c7b9f",
-  "#3a5e8a",
-  "#1B3A5C", // 6 — base
-  "#16304e",
-  "#112640",
-  "#0c1c30", // 9 — near black
+  "#e7eef6",
+  "#c4d3e4",
+  "#9fb6d0",
+  "#7a99bc",
+  "#547ba5",
+  "#2f5d8e",
+  "#042C53", // 6 - base
+  "#032547",
+  "#021d38",
+  "#011529",
 ];
 
-// Ten-shade ramp for harbor-amber (#E8A838).
-// Amber is used as a background/border color only — not as text on white (#E8A838 fails WCAG AA).
-// Always use dark text (navy or black) on top of an amber surface.
-const harborAmber: MantineColorsTuple = [
-  "#fdf4e3", // 0
-  "#fae5b8",
-  "#f7d58d",
-  "#f4c462",
-  "#f1b447",
-  "#eea82e",
-  "#E8A838", // 6 — base
-  "#c48a2a",
-  "#a06c1d",
-  "#7c4e10", // 9
+// Ten-shade ramp for harbor-teal. Shade 6 (#1D9E75) is the base.
+// There is no amber ramp: amber now appears only as the held Tone.
+const harborTeal: MantineColorsTuple = [
+  "#e1f5ee",
+  "#bfe9da",
+  "#9bdcc5",
+  "#76ceb0",
+  "#52bf9b",
+  "#34b088",
+  "#1D9E75", // 6 - base
+  "#17805e",
+  "#116147",
+  "#0b4231",
 ];
 
 // Mantine's default dimmed grey (#868e96) is only 3.3:1 on white, so use a darker one.
@@ -51,6 +53,8 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
   light: {
     "--mantine-color-dimmed": SECONDARY_TEXT_COLOR,
     "--mantine-color-placeholder": PLACEHOLDER_TEXT_COLOR,
+    // Mantine paints the page with this variable. Cards and dialogs set white themselves below.
+    "--mantine-color-body": PAGE_BACKGROUND,
   },
   dark: {},
 });
@@ -64,9 +68,11 @@ export const theme = createTheme({
   primaryColor: "harbor-navy",
   colors: {
     "harbor-navy": harborNavy,
-    "harbor-amber": harborAmber,
+    "harbor-teal": harborTeal,
     red,
   },
+  defaultRadius: "12px",
+  radius: { lg: "16px" },
   fontFamily: "var(--font-geist-sans), sans-serif",
   fontSizes: {
     xs: "14px",
@@ -90,7 +96,7 @@ export const theme = createTheme({
       defaultProps: { size: "md" },
     },
     NumberInput: {
-      defaultProps: { size: "md" },
+      defaultProps: { size: "md", hideControls: true },
     },
     Select: {
       defaultProps: { size: "md" },
@@ -106,14 +112,32 @@ export const theme = createTheme({
         error: { fontSize: "var(--mantine-font-size-md)" },
       },
     },
-    // Badge colors are chosen by variant name (sent, noRecord, neutral, danger), so screens
-    // never write colors themselves. Each pair is dark text on a light or amber background.
+    // Badge variants are the Tone names (sent, held, danger, info, teal, neutral), so screens
+    // never write colors themselves. Each pair is dark text on a light background.
+    // A chip grows with its text: no fixed height, no ellipsis, no forced single line.
     Badge: Badge.extend({
       styles: {
-        root: { fontSize: "var(--mantine-font-size-md)" },
+        root: {
+          fontSize: "var(--mantine-font-size-md)",
+          height: "auto",
+          minHeight: "28px",
+          whiteSpace: "normal",
+          overflow: "visible",
+          textOverflow: "clip",
+          textTransform: "none",
+          lineHeight: 1.3,
+          paddingBlock: "4px",
+        },
+        label: {
+          whiteSpace: "normal",
+          overflow: "visible",
+          textOverflow: "clip",
+          textTransform: "none",
+          lineHeight: 1.3,
+        },
       },
       vars: (_theme, props) => {
-        const colors = BADGE_COLORS[props.variant as keyof typeof BADGE_COLORS];
+        const colors = TONES[props.variant as keyof typeof TONES];
         if (!colors) return { root: {} };
         return {
           root: {
@@ -133,21 +157,28 @@ export const theme = createTheme({
       },
     },
     // Mantine sets alert titles and text to 16px; body text must be 18px or larger (UP-01).
-    // Every alert in the app is an amber warning or hold, so set it up once here (ui.md).
-    // Amber is the background; the text and icon on top are dark.
+    // Every alert in the app is a warning or hold, so set it up once here (ui.md).
+    // The held Tone is the background; the text and icon on top are dark.
     Alert: {
-      defaultProps: { color: "harbor-amber", variant: "light" },
       styles: {
+        root: {
+          backgroundColor: TONES.held.backgroundColor,
+          border: `1px solid ${HELD_BORDER}`,
+        },
         title: { fontSize: "var(--mantine-font-size-md)", color: ON_AMBER_COLOR },
         message: { fontSize: "var(--mantine-font-size-md)", color: ON_AMBER_COLOR },
-        // Mantine colors the icon amber, which is only about 1.9:1 on the pale alert tint.
-        // Amber is a background, never a text or icon color (ui.md).
         icon: { color: ON_AMBER_COLOR },
       },
     },
+    // Page background is gray, so surfaces that sit on it are white.
+    Paper: { styles: { root: { backgroundColor: "#fff" } } },
+    Modal: { styles: { content: { backgroundColor: "#fff" } } },
     // The Yes/No answers are the main thing a customer taps on the questions screen.
-    // Mantine's default is about 30px tall with 16px text, so make each option 44px and 18px.
+    // Each option is 44px tall with 18px text. The chosen one gets a navy border, an info fill and
+    // bold text (harbor.module.css), so the choice never relies on color alone.
     SegmentedControl: {
+      defaultProps: { fullWidth: true, radius: "md" },
+      classNames: { root: classes.segmentedRoot, label: classes.segmentedLabel },
       styles: {
         label: {
           minHeight: rem(44),
@@ -156,6 +187,7 @@ export const theme = createTheme({
           alignItems: "center",
           justifyContent: "center",
         },
+        indicator: { display: "none" },
       },
     },
   },

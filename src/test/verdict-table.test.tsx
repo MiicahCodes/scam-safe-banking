@@ -34,9 +34,9 @@ describe("CM-11.12: one table for link and phone findings", () => {
         });
         continue;
       }
-      it(`CM-11.12: ${name} ${verdict} has a label, an alert or info icon and a sentence`, () => {
+      it(`CM-11.12: ${name} ${verdict} has a label, a tone and a sentence`, () => {
         expect(finding?.label).toBeTruthy();
-        expect(["alert", "info"]).toContain(finding?.icon);
+        expect(finding?.tone).toBeTruthy();
         expect(finding?.sentence).toBeTruthy();
       });
       it(`CM-11.12: ${name} ${verdict} sentence is what the describe function returns`, () => {
@@ -46,10 +46,17 @@ describe("CM-11.12: one table for link and phone findings", () => {
     }
   }
 
-  it("CM-11.12: a flagged link uses the alert icon", () => {
-    expect(LINK_FINDINGS.flagged?.icon).toBe("alert");
+  it("CM-11.12: a flagged link uses the danger tone", () => {
+    expect(LINK_FINDINGS.flagged?.tone).toBe("danger");
   });
 });
+
+/** The finding row (icon, chip, sentence) around a chip label. */
+function rowOf(label: string): HTMLElement {
+  const row = screen.getByText(label).closest<HTMLElement>(".mantine-Group-root");
+  if (!row) throw new Error(`No finding row around ${label}`);
+  return row;
+}
 
 describe("CM-11.11 and CM-11.9: icons in the rendered result", () => {
   const user = userEvent.setup();
@@ -62,7 +69,7 @@ describe("CM-11.11 and CM-11.9: icons in the rendered result", () => {
       ok({ check: checkResult({ codeVerdict, linkVerdict, phoneVerdict }) }),
     );
     renderScreen(<CheckPage />);
-    await user.type(screen.getByLabelText("Paste the message here"), "Some message");
+    await user.type(screen.getByLabelText("The message"), "Some message");
     await user.click(screen.getByRole("button", { name: "Check this message" }));
     const heading = await screen.findByText("What we found");
     // The panel is the closest ancestor that holds the whole result, not the sample/form panels.
@@ -81,37 +88,41 @@ describe("CM-11.11 and CM-11.9: icons in the rendered result", () => {
     }
   }
 
-  it("CM-11.11: a link with no dangerous links detected uses the info icon", async () => {
+  // PD-11.4 supersedes the info-icon clause of CM-11.11: the icon now belongs to the row and depends on
+  // the kind of finding (link, phone), and the chip carries no icon of its own.
+  it("CM-11.11 (superseded by PD-11.4): a link with no dangerous links detected has a link icon, not an info icon", async () => {
     const panel = await renderResult("sent", "not-flagged", "no-numbers");
-    const badge = screen.getByText("No dangerous links detected").closest(".mantine-Badge-root");
-    expect(badge?.querySelector(".tabler-icon-info-circle")).not.toBeNull();
+    const row = rowOf("No dangerous links detected");
+    expect(row.querySelector(".tabler-icon-link")).not.toBeNull();
+    expect(panel.querySelector(".tabler-icon-info-circle")).toBeNull();
     expect(panel.querySelector(".tabler-icon-circle-check")).toBeNull();
   });
 
-  it("CM-11.11: a number not found in reports uses the info icon", async () => {
-    await renderResult("sent", "no-links", "not-found");
-    const badge = screen.getByText("Number not found in reports").closest(".mantine-Badge-root");
-    expect(badge?.querySelector(".tabler-icon-info-circle")).not.toBeNull();
+  it("CM-11.11 (superseded by PD-11.4): a number not found in reports has a phone icon, not an info icon", async () => {
+    const panel = await renderResult("sent", "no-links", "not-found");
+    const row = rowOf("Number not found in reports");
+    expect(row.querySelector(".tabler-icon-phone")).not.toBeNull();
+    expect(panel.querySelector(".tabler-icon-info-circle")).toBeNull();
   });
 
   for (const link of LINKS.filter((l) => l !== "no-links")) {
     it(`CM-11.9: link ${link} shows an icon and a text label`, async () => {
       await renderResult("sent", link, "no-numbers");
-      const badge = document.querySelectorAll(".mantine-Badge-root");
-      // The code badge ("We sent this") has no icon; the link badge is the last one.
-      const linkBadge = badge[badge.length - 1];
+      // The icon sits in the finding row beside the chip (PD-11.2); the link chip is the last one.
+      const badges = document.querySelectorAll(".mantine-Badge-root");
+      const linkBadge = badges[badges.length - 1];
       expect(linkBadge.textContent?.trim()).toBeTruthy();
-      expect(linkBadge.querySelector("svg")).not.toBeNull();
+      expect(linkBadge.closest(".mantine-Group-root")?.querySelector("svg")).not.toBeNull();
     });
   }
 
   for (const phone of PHONES.filter((p) => p !== "no-numbers")) {
     it(`CM-11.9: phone ${phone} shows an icon and a text label`, async () => {
       await renderResult("sent", "no-links", phone);
-      const badge = document.querySelectorAll(".mantine-Badge-root");
-      const phoneBadge = badge[badge.length - 1];
+      const badges = document.querySelectorAll(".mantine-Badge-root");
+      const phoneBadge = badges[badges.length - 1];
       expect(phoneBadge.textContent?.trim()).toBeTruthy();
-      expect(phoneBadge.querySelector("svg")).not.toBeNull();
+      expect(phoneBadge.closest(".mantine-Group-root")?.querySelector("svg")).not.toBeNull();
     });
   }
 });

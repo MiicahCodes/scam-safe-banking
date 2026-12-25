@@ -5,8 +5,10 @@
 Harborlight Bank uses a custom Mantine theme defined in `src/app/theme.ts`. All UI is built with Mantine components. Do not add a second component library.
 
 **Colours:**
-- `harbor-navy` (`#1B3A5C`) — primary colour: buttons, nav, headings.
-- `harbor-amber` (`#E8A838`) — warnings and holds only. Never use amber as decoration. **Amber is used only as a background or border colour, never as text colour on a white or light background** — it fails WCAG AA contrast at that size. Always pair an amber background with dark (navy or black) text on top.
+- `harbor-navy` (`#042C53`) — primary colour: buttons, nav, headings.
+- `harbor-teal` (`#1D9E75`) — accent: safe or protective actions and notes.
+- Page background `#F4F6F9`; cards are white.
+- Amber is the `held` Tone (background `#FAEEDA`, text `#633806`, border `#EF9F27`) — warnings and holds only. Never use amber as decoration. **Amber is used only as a background or border colour, never as text colour on a white or light background** — it fails WCAG AA contrast at that size. Always pair an amber background with dark (navy or black) text on top.
 
 **Typography:**
 - Base body size: 18px (`md` in the theme).
@@ -66,11 +68,11 @@ All buttons use `size="lg"` by default (44px+ height). One primary button per sc
 
 | Need | Component |
 |---|---|
-| Warning / hold state | `Alert` color="harbor-amber" with a warning icon |
-| Success confirmation | `ThemeIcon` + `Text` (no Alert needed) |
+| Warning / hold state | `Banner` (`src/components/Banner.tsx`) with tone `held` for holds and tone `danger` for scam warnings, and an icon |
+| Success confirmation | `ThemeIcon` + `Text` (no Banner needed) |
 | Inline result badge | `Badge` with appropriate colour + text label |
 
-`Alert` is for situations that need action or attention. Do not use it for neutral information.
+`Banner` is for situations that need action or attention. Do not use it for neutral information.
 
 ### Navigation
 

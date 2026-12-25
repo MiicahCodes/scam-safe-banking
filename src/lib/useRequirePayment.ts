@@ -4,7 +4,7 @@ import { usePrototype } from "./prototypeState";
 import type { CurrentPayment } from "../types/payment";
 
 /**
- * For screens that only make sense mid-payment (questions, held, confirm-release).
+ * For screens that only make sense mid-payment (questions, held).
  * Sends the user back to /send when the screen opens with no payment in progress, and returns
  * the payment otherwise. A payment that was already sent is finished, so it is not in progress.
  * Callers should render nothing while it is null.

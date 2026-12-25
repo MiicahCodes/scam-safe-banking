@@ -6,7 +6,7 @@ Use conventional commits: `type(scope): summary`
 
 **Types:** `feat`, `fix`, `docs`, `chore`, `test`, `refactor`, `style`
 
-**Scopes:** `safe-send`, `check-message`, `web`, `api`, `hooks`, `steering`
+**Scopes:** `safe-send`, `check-message`, `web`, `api`, `hooks`, `steering`, `polish`
 
 **Summary:** lower case, no full stop, as short as possible
 

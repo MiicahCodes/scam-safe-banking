@@ -20,7 +20,7 @@ beforeEach(() => {
 
 async function checkMessage(code: string, message: string) {
   if (code) await user.type(screen.getByLabelText("Reference code"), code);
-  await user.type(screen.getByLabelText("Paste the message here"), message);
+  await user.type(screen.getByLabelText("The message"), message);
   await user.click(screen.getByRole("button", { name: "Check this message" }));
 }
 
@@ -82,7 +82,7 @@ describe("Check a message — empty and warning states", () => {
     await checkMessage("HBL-2026-9999", "Pay now");
 
     expect(await screen.findByText("This message shows warning signs")).toBeInTheDocument();
-    expect(screen.getByText(BANK_PHONE_NUMBER)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: `Call us: ${BANK_PHONE_NUMBER}` })).toBeInTheDocument();
   });
 
   it("UP-22: a clean result shows the call us note and no warning", async () => {
@@ -144,7 +144,7 @@ describe("Check a message — sending the check", () => {
     await checkMessage("HBL-2026-0892", "Your statement is ready");
     expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't reach Harborlight. Please try again.");
     expect(screen.getByLabelText("Reference code")).toHaveValue("HBL-2026-0892");
-    expect(screen.getByLabelText("Paste the message here")).toHaveValue("Your statement is ready");
+    expect(screen.getByLabelText("The message")).toHaveValue("Your statement is ready");
     expect(screen.queryByText("What we found")).not.toBeInTheDocument();
   });
 
@@ -168,7 +168,7 @@ const CODE_ROWS: { verdict: CodeVerdict; text: RegExp }[] = [
 const LINK_ROWS: { verdict: LinkVerdict; text: RegExp | null }[] = [
   { verdict: "flagged", text: /flagged as dangerous/ },
   { verdict: "not-flagged", text: /no dangerous links were detected.*does not mean the message is safe/i },
-  { verdict: "could-not-check", text: /links could not be checked right now/i },
+  { verdict: "could-not-check", text: /don't open them until you're sure/i },
   { verdict: "no-links", text: null },
 ];
 const PHONE_ROWS: { verdict: PhoneVerdict; text: RegExp | null }[] = [
@@ -177,7 +177,7 @@ const PHONE_ROWS: { verdict: PhoneVerdict; text: RegExp | null }[] = [
     verdict: "not-found",
     text: /not found in the FCC[’']s unwanted call reports.*does not mean it is safe/i,
   },
-  { verdict: "could-not-check", text: /numbers could not be checked right now/i },
+  { verdict: "could-not-check", text: /don't call them until you're sure/i },
   { verdict: "no-numbers", text: null },
 ];
 
@@ -208,7 +208,7 @@ describe("Check a message — wording for each verdict", () => {
       await checkMessage("HBL-2026-0892", "Hello");
       await screen.findByText("What we found");
       if (text) expect(document.body).toHaveTextContent(text);
-      // Only the result: the sample button "Try a fake message with a dangerous link" says "link".
+      // Only the result: the sample chip "Dangerous link" says "link".
       else expect(screen.getByText("What we found").closest(".mantine-Paper-root")).not.toHaveTextContent(/link/i);
     });
   }
@@ -220,7 +220,7 @@ describe("Check a message — wording for each verdict", () => {
       await checkMessage("HBL-2026-0892", "Hello");
       await screen.findByText("What we found");
       if (text) expect(document.body).toHaveTextContent(text);
-      else expect(document.body).not.toHaveTextContent(/unwanted call|reported|numbers could not/i);
+      else expect(document.body).not.toHaveTextContent(/unwanted call|reported|until you're sure/i);
     });
   }
 
@@ -230,10 +230,11 @@ describe("Check a message — wording for each verdict", () => {
         for (const phone of PHONE_ROWS) {
           mockCheck({ codeVerdict: code.verdict, linkVerdict: link.verdict, phoneVerdict: phone.verdict });
           const { unmount } = renderScreen(<CheckPage />);
-          fireEvent.change(screen.getByLabelText("Paste the message here"), { target: { value: "Hello" } });
+          fireEvent.change(screen.getByLabelText("The message"), { target: { value: "Hello" } });
           await user.click(screen.getByRole("button", { name: "Check this message" }));
           await screen.findByText("What we found");
-          const text = (document.body.textContent ?? "").replace(/does not mean [^.]*?\bsafe\b/gi, "");
+          const text = (document.body.textContent ?? "").replace(/does not mean [^.]*?\bsafe\b/gi, "")
+            .replace("doesn't make the message safe on its own", "");
           expect(text, `${code.verdict} / ${link.verdict} / ${phone.verdict}`).not.toMatch(/\bsafe\b/i);
           unmount();
         }
@@ -249,7 +250,7 @@ describe("Check a message — suspicious result", () => {
     renderScreen(<CheckPage />, NEW_PAYEE_PAYMENT, { paymentStatus: "held" });
     await checkMessage("HBL-2026-9999", "Pay now");
     expect(await screen.findByText("This message shows warning signs")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Call us" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: `Call us: ${BANK_PHONE_NUMBER}` })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cancel my held payment" })).toBeInTheDocument();
   });
 
@@ -258,7 +259,7 @@ describe("Check a message — suspicious result", () => {
     renderScreen(<CheckPage />);
     await checkMessage("HBL-2026-0892", "Hello");
     expect(await screen.findByText("This message shows warning signs")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Call us" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: `Call us: ${BANK_PHONE_NUMBER}` })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Cancel my held payment" })).not.toBeInTheDocument();
   });
 

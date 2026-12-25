@@ -12,7 +12,7 @@ async function HealthStatus() {
   return (
     <Group gap="xs">
       <Text>Database:</Text>
-      <Badge color={ok ? "green" : "red"}>{data.database}</Badge>
+      <Badge variant={ok ? "sent" : "danger"}>{data.database}</Badge>
     </Group>
   );
 }

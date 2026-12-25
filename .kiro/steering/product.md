@@ -84,3 +84,4 @@ Cache results in the database. Serve cached value when API is unavailable.
 |---|---|
 | Safe send | `SS-` |
 | Check a message | `CM-` |
+| Polish and docs | `PD-` |

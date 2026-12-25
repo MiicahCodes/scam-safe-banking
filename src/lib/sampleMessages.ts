@@ -15,19 +15,19 @@ export type SampleMessage = {
 export const SAMPLE_MESSAGES: SampleMessage[] = [
   {
     id: "real",
-    label: "Try a real Harborlight message",
+    label: "Real statement",
     code: "HBL-2026-0892",
     text: `Harborlight Bank: Your statement is ready. View it at https://www.harborlight.example/statements or call us on ${BANK_PHONE_NUMBER}.`,
   },
   {
     id: "dangerous-link",
-    label: "Try a fake message with a dangerous link",
+    label: "Dangerous link",
     code: "HBL-2026-9999",
     text: "Harborlight Bank: Your account is locked, verify now at http://testsafebrowsing.appspot.com/s/malware.html or call 1-800-555-0142.",
   },
   {
     id: "gift-cards",
-    label: "Try a fake message asking for gift cards",
+    label: "Gift card ask",
     code: "",
     text: "Harborlight Bank: You are owed a refund. Pay the fee with gift cards at https://claim-your-refund.example/pay or call 1-800-555-0173.",
   },

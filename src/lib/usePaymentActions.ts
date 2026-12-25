@@ -5,17 +5,20 @@ import { usePrototype } from "./prototypeState";
 
 export type PaymentAction = "release" | "cancel";
 
-/** What the buttons on the held and confirm-release screens do. */
+/** What the buttons on the held screen and its confirm dialog do. */
 export function usePaymentActions() {
   const router = useRouter();
   const { currentPayment, holdReason, finishPayment, clearPayment } = usePrototype();
   const [busyAction, setBusyAction] = useState<PaymentAction | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const openConfirm = () => setConfirmOpen(true);
+  const closeConfirm = () => setConfirmOpen(false);
 
   /** "Release anyway": a suspicious message gets one more confirmation first. */
   async function release() {
     if (holdReason === "suspicious-message") {
-      router.push("/confirm-release");
+      openConfirm();
       return;
     }
     await sendAnyway();
@@ -50,5 +53,15 @@ export function usePaymentActions() {
     router.push("/cancelled");
   }
 
-  return { release, sendAnyway, cancel, error, busy: busyAction !== null, busyAction };
+  return {
+    release,
+    sendAnyway,
+    cancel,
+    error,
+    busy: busyAction !== null,
+    busyAction,
+    confirmOpen,
+    openConfirm,
+    closeConfirm,
+  };
 }

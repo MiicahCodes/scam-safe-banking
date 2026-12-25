@@ -7,7 +7,6 @@ import DashboardPage from "../app/page";
 import SendPage from "../app/send/page";
 import QuestionsPage from "../app/questions/page";
 import HeldPage from "../app/held/page";
-import ConfirmReleasePage from "../app/confirm-release/page";
 import SentPage from "../app/sent/page";
 import CancelledPage from "../app/cancelled/page";
 import CheckPage from "../app/check/page";
@@ -30,8 +29,7 @@ const SCREENS: { name: string; screen: ReactElement; withPayment: boolean }[] = 
   { name: "Send money", screen: <SendPage />, withPayment: false },
   { name: "Scam questions", screen: <QuestionsPage />, withPayment: true },
   { name: "Payment held", screen: <HeldPage />, withPayment: true },
-  { name: "Confirm release", screen: <ConfirmReleasePage />, withPayment: true },
-  { name: "Payment sent", screen: <SentPage />, withPayment: true },
+{ name: "Payment sent", screen: <SentPage />, withPayment: true },
   { name: "Payment cancelled", screen: <CancelledPage />, withPayment: false },
   { name: "Check a message", screen: <CheckPage />, withPayment: false },
 ];
@@ -60,7 +58,7 @@ describe("Text size", () => {
     const user = userEvent.setup();
     const { container } = renderScreen(<CheckPage />);
 
-    await user.type(screen.getByLabelText("Paste the message here"), "Pay now");
+    await user.type(screen.getByLabelText("The message"), "Pay now");
     await user.click(screen.getByRole("button", { name: "Check this message" }));
     await screen.findByText("What we found");
 
@@ -78,7 +76,7 @@ describe("Text size", () => {
     );
     const user = userEvent.setup();
     const { container } = renderScreen(<CheckPage />);
-    await user.type(screen.getByLabelText("Paste the message here"), "Pay now");
+    await user.type(screen.getByLabelText("The message"), "Pay now");
     await user.click(screen.getByRole("button", { name: "Check this message" }));
     await screen.findByText("What we found");
     expect(container).toHaveTextContent(/flagged as dangerous/);
@@ -90,14 +88,14 @@ describe("Text size", () => {
     vi.mocked(api.checkMessage).mockResolvedValue({ ok: false, message: "Down." });
     const user = userEvent.setup();
     const { container } = renderScreen(<CheckPage />);
-    await user.type(screen.getByLabelText("Paste the message here"), "Pay now");
+    await user.type(screen.getByLabelText("The message"), "Pay now");
     await user.click(screen.getByRole("button", { name: "Check this message" }));
     const alert = await screen.findByRole("alert");
     expect(alert.querySelector("svg")).not.toBeNull();
     expect(smallElements(container)).toEqual([]);
   });
 
-  it("SS-8.4: the Dashboard's On hold badge and Reset demo help line are 18px", async () => {
+  it("SS-8.4: the Dashboard's Held badge and Reset demo help line are 18px", async () => {
     vi.mocked(api.getAccount).mockResolvedValue(
       ok({
         ...ACCOUNT,
@@ -107,9 +105,9 @@ describe("Text size", () => {
       }),
     );
     const { container } = renderScreen(<DashboardPage />);
-    await screen.findByText("On hold");
+    await screen.findByText("Held");
     expect(smallElements(container)).toEqual([]);
-    const badge = screen.getByText("On hold").closest<HTMLElement>(".mantine-Badge-root");
+    const badge = screen.getByText("Held").closest<HTMLElement>(".mantine-Badge-root");
     expect(badge?.style.fontSize).toBe("var(--mantine-font-size-md)");
     expect(screen.getByText("Puts the demo back the way it started.").getAttribute("data-size")).toBe("md");
   });
