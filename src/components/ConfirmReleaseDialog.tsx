@@ -1,4 +1,4 @@
-import { Button, Group, Modal, Stack, Text } from "@mantine/core";
+import { Button, Modal, Stack, Text } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { TONES } from "../lib/colors";
 import { formatCents } from "../lib/format";
@@ -52,14 +52,14 @@ export function ConfirmReleaseDialog({
         </span>
         <Text size="md">{finding}</Text>
         {error && <ApiErrorNote message={error} />}
-        <Group grow w="100%" gap="sm">
+        <Stack gap="sm" w="100%">
           <Button variant="outline" size="lg" disabled={busy} onClick={onClose}>
             Go back
           </Button>
           <Button variant="filled" color="red" size="lg" loading={busy} onClick={onConfirm}>
             Yes, send {formatCents(amountCents)}
           </Button>
-        </Group>
+        </Stack>
       </Stack>
     </Modal>
   );
