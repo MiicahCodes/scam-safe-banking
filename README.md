@@ -147,4 +147,15 @@ The main decisions are below. Each one, with its reasons and the alternatives, i
 
 ## AI tools
 
-(Placeholder: to be written by the author.)
+**Kiro** was the main tool. It wrote the steering files, the three specs, the hooks, and the code and tests, task by task. The AI log in [docs/ai-log](docs/ai-log) records those sessions.
+
+**Claude** (Anthropic) was used alongside Kiro:
+- Research before the specs, such as checking whether the FTC or FCC data could look up a phone number, and how Safe Browsing works.
+- Reviewing Kiro's work between steps, and helping word some of my prompts.
+- Debugging the logging hooks.
+- The visual mockups in [docs/design/mockups](docs/design/mockups), which Kiro used as its design target.
+- Comparing the final screens with the mockups, and testing the live demo.
+- Kiro ran out of credits during the last checkpoint. Claude then made three small fixes (the confirm button label, the 404 page title, and the error for a missing payee name) and added the ideas under "What I'd change with more time". These are listed in the description of pull request 7.
+- Drafting this section.
+
+Claude's work is not in the Kiro AI log, because the hook only records Kiro sessions.
