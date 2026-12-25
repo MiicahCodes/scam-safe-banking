@@ -31,6 +31,8 @@ interface PrototypeState {
   /** The scam question answers, by question id. Kept here so they survive a message check. */
   answers: Answers;
   messageCheckResult: MessageCheckResult | null;
+  /** Changes when a payment flow ends, so the Send form can remount empty. Not bumped yet. */
+  flowVersion: number;
   setAnswers: (answers: Answers) => void;
   setMessageCheckResult: (result: MessageCheckResult | null) => void;
   /** Starts a new payment with a clean slate, so old answers and checks never carry over. */
@@ -113,6 +115,7 @@ export function PrototypeProvider({
         holdReason,
         answers,
         messageCheckResult,
+        flowVersion: 0,
         setAnswers,
         setMessageCheckResult,
         startPayment,
