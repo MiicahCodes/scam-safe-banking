@@ -26,7 +26,7 @@ async function answerAllNoExceptFirst(first: "Yes" | "No") {
 
 async function checkMessage(code: string, message: string) {
   if (code) await user.type(screen.getByLabelText("Reference code"), code);
-  await user.type(screen.getByLabelText("Paste the message here"), message);
+  await user.type(screen.getByLabelText("The message"), message);
   await user.click(screen.getByRole("button", { name: "Check this message" }));
 }
 
@@ -45,7 +45,7 @@ describe("Scam questions screen — inline message check", () => {
 
     await answer(0, "Yes");
 
-    expect(screen.getByLabelText("Paste the message here")).toBeInTheDocument();
+    expect(screen.getByLabelText("The message")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Check this message" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /check the message/i })).not.toBeInTheDocument();
     expect(document.querySelector('a[href*="/check"]')).toBeNull();
@@ -56,7 +56,7 @@ describe("Scam questions screen — inline message check", () => {
 
     await answer(0, "No");
 
-    expect(screen.queryByLabelText("Paste the message here")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("The message")).not.toBeInTheDocument();
   });
 
   it("UP-12: the result appears below Q1 and the screen does not navigate", async () => {

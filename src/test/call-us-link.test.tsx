@@ -20,7 +20,7 @@ describe("Call us in the check result", () => {
     const user = userEvent.setup();
     renderScreen(<CheckPage />);
 
-    await user.type(screen.getByLabelText("Paste the message here"), "Pay now");
+    await user.type(screen.getByLabelText("The message"), "Pay now");
     await user.click(screen.getByRole("button", { name: "Check this message" }));
     await screen.findByText("This message shows warning signs");
 

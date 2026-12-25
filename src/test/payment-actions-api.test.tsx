@@ -30,7 +30,7 @@ async function openConfirmDialog() {
 }
 
 async function checkSuspiciousMessage() {
-  await user.type(screen.getByLabelText("Paste the message here"), "Pay now");
+  await user.type(screen.getByLabelText("The message"), "Pay now");
   await user.click(screen.getByRole("button", { name: "Check this message" }));
   return screen.findByRole("button", { name: "Cancel my held payment" });
 }

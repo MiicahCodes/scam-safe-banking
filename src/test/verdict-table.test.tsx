@@ -62,7 +62,7 @@ describe("CM-11.11 and CM-11.9: icons in the rendered result", () => {
       ok({ check: checkResult({ codeVerdict, linkVerdict, phoneVerdict }) }),
     );
     renderScreen(<CheckPage />);
-    await user.type(screen.getByLabelText("Paste the message here"), "Some message");
+    await user.type(screen.getByLabelText("The message"), "Some message");
     await user.click(screen.getByRole("button", { name: "Check this message" }));
     const heading = await screen.findByText("What we found");
     // The panel is the closest ancestor that holds the whole result, not the sample/form panels.

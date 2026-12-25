@@ -75,7 +75,7 @@ describe("Check a message", () => {
     renderScreen(<CheckPage />, NEW_PAYEE_PAYMENT, { paymentStatus: "held" });
     const check = screen.getByRole("button", { name: "Check this message" });
     expect(heightInPixels(check.style.minHeight), "Check this message min-height").toBeGreaterThanOrEqual(44);
-    await user.type(screen.getByLabelText("Paste the message here"), "Pay now");
+    await user.type(screen.getByLabelText("The message"), "Pay now");
     await user.click(check);
     const call = await screen.findByRole("link", { name: "Call us" });
     const cancel = screen.getByRole("button", { name: "Cancel my held payment" });

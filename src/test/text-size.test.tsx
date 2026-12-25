@@ -58,7 +58,7 @@ describe("Text size", () => {
     const user = userEvent.setup();
     const { container } = renderScreen(<CheckPage />);
 
-    await user.type(screen.getByLabelText("Paste the message here"), "Pay now");
+    await user.type(screen.getByLabelText("The message"), "Pay now");
     await user.click(screen.getByRole("button", { name: "Check this message" }));
     await screen.findByText("What we found");
 
@@ -76,7 +76,7 @@ describe("Text size", () => {
     );
     const user = userEvent.setup();
     const { container } = renderScreen(<CheckPage />);
-    await user.type(screen.getByLabelText("Paste the message here"), "Pay now");
+    await user.type(screen.getByLabelText("The message"), "Pay now");
     await user.click(screen.getByRole("button", { name: "Check this message" }));
     await screen.findByText("What we found");
     expect(container).toHaveTextContent(/flagged as dangerous/);
@@ -88,7 +88,7 @@ describe("Text size", () => {
     vi.mocked(api.checkMessage).mockResolvedValue({ ok: false, message: "Down." });
     const user = userEvent.setup();
     const { container } = renderScreen(<CheckPage />);
-    await user.type(screen.getByLabelText("Paste the message here"), "Pay now");
+    await user.type(screen.getByLabelText("The message"), "Pay now");
     await user.click(screen.getByRole("button", { name: "Check this message" }));
     const alert = await screen.findByRole("alert");
     expect(alert.querySelector("svg")).not.toBeNull();

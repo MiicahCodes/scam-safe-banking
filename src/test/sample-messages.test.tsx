@@ -69,7 +69,7 @@ describe("CM-12.2: choosing a sample", () => {
     renderScreen(<CheckPage />);
     await user.click(screen.getByRole("button", { name: DANGEROUS }));
     expect(screen.getByLabelText("Reference code")).toHaveValue("HBL-2026-9999");
-    expect((screen.getByLabelText("Paste the message here") as HTMLTextAreaElement).value).toContain(
+    expect((screen.getByLabelText("The message") as HTMLTextAreaElement).value).toContain(
       GOOGLE_TEST_PAGE,
     );
     await waitFor(() => expect(api.checkMessage).toHaveBeenCalledTimes(1));

@@ -14,10 +14,12 @@ import {
   Textarea,
   TextInput,
   Title,
+  UnstyledButton,
 } from "@mantine/core";
 import { IconAlertTriangle, IconInfoCircle } from "@tabler/icons-react";
 import { ApiErrorNote } from "./ApiErrorNote";
 import { CallUsCard } from "./CallUsCard";
+import { TONES } from "../lib/colors";
 import { useMessageChecker } from "../lib/useMessageChecker";
 import { BANK_PHONE_HREF, BANK_PHONE_NUMBER } from "../lib/bank";
 import { SAMPLE_MESSAGES } from "../lib/sampleMessages";
@@ -53,61 +55,58 @@ export function MessageChecker() {
 
   return (
     <Stack gap="lg">
-      <Paper p="lg" withBorder>
-        <Stack gap="sm" role="group" aria-label="Try a sample message">
-          <Text fw={600} size="md">Try a sample message</Text>
-          {SAMPLE_MESSAGES.map((sample) => (
-            <Button
-              key={sample.id}
-              variant="outline"
-              size="lg"
-              mih={44}
-              fullWidth
-              disabled={checker.checking}
-              onClick={() => checker.runSample(sample)}
-            >
-              {sample.label}
-            </Button>
-          ))}
+      <Paper p="lg" bg="white" withBorder>
+        <Stack gap="lg">
+          <form onSubmit={checker.submit} noValidate>
+            <Stack gap="md">
+              <Textarea
+                label="The message"
+                placeholder="Paste the whole message…"
+                minRows={5}
+                value={checker.body}
+                onChange={(e) => checker.setBody(e.currentTarget.value)}
+                error={checker.bodyError}
+                size="md"
+              />
+              <TextInput
+                label="Reference code"
+                description="(if it has one)"
+                placeholder="HBL-2026-…"
+                value={checker.code}
+                onChange={(e) => checker.setCode(e.currentTarget.value)}
+                size="md"
+              />
+              <Button type="submit" variant="filled" size="lg" mih={44} fullWidth loading={checker.checking}>
+                Check this message
+              </Button>
+              {checker.checkError && <ApiErrorNote message={checker.checkError} />}
+            </Stack>
+          </form>
+          <Stack gap="xs">
+            <Text fw={600} size="md">Try a sample</Text>
+            <Group gap="sm" wrap="wrap" role="group" aria-label="Try a sample">
+              {SAMPLE_MESSAGES.map((sample) => (
+                <UnstyledButton
+                  key={sample.id}
+                  mih={44}
+                  px="md"
+                  disabled={checker.checking}
+                  onClick={() => checker.runSample(sample)}
+                  style={{
+                    backgroundColor: TONES.info.backgroundColor,
+                    color: TONES.info.color,
+                    fontSize: "var(--mantine-font-size-md)",
+                    borderRadius: 999,
+                    opacity: checker.checking ? 0.6 : 1,
+                  }}
+                >
+                  {sample.label}
+                </UnstyledButton>
+              ))}
+            </Group>
+          </Stack>
         </Stack>
       </Paper>
-      <Paper p="lg" withBorder>
-        <form onSubmit={checker.submit} noValidate>
-          <Stack gap="md">
-            <TextInput
-              label="Reference code"
-              placeholder="HBL-2026-0892"
-              description="A code like HBL-YYYY-NNNN — shown at the top of real messages"
-              value={checker.code}
-              onChange={(e) => checker.setCode(e.currentTarget.value)}
-              size="md"
-            />
-
-            <Textarea
-              label="Paste the message here"
-              placeholder="Paste the full message text…"
-              minRows={5}
-              value={checker.body}
-              onChange={(e) => checker.setBody(e.currentTarget.value)}
-              error={checker.bodyError}
-              size="md"
-            />
-
-            <Button
-              type="submit"
-              variant="filled"
-              size="lg"
-              mih={44}
-              fullWidth
-              loading={checker.checking}
-            >
-              Check this message
-            </Button>
-            {checker.checkError && <ApiErrorNote message={checker.checkError} />}
-          </Stack>
-        </form>
-      </Paper>
-
       {result && (
         <Paper p="lg" withBorder>
           <Stack gap="md">

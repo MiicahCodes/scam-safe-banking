@@ -17,7 +17,7 @@ async function showResult(scamKeywords: string[] | undefined) {
   vi.mocked(api.checkMessage).mockResolvedValue(ok({ check: checkResult({ scamKeywords }) }));
   const user = userEvent.setup();
   renderScreen(<CheckPage />);
-  await user.type(screen.getByLabelText("Paste the message here"), "Some message");
+  await user.type(screen.getByLabelText("The message"), "Some message");
   await user.click(screen.getByRole("button", { name: "Check this message" }));
   await screen.findByText("What we found");
 }

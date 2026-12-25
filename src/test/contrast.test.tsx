@@ -97,7 +97,7 @@ describe("Contrast — badges on screen", () => {
 
   async function checkMessage(code: string, message: string) {
     if (code) await user.type(screen.getByLabelText("Reference code"), code);
-    await user.type(screen.getByLabelText("Paste the message here"), message);
+    await user.type(screen.getByLabelText("The message"), message);
     await user.click(screen.getByRole("button", { name: "Check this message" }));
     await screen.findByText("What we found");
   }

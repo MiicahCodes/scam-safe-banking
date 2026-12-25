@@ -20,7 +20,7 @@ beforeEach(() => {
 
 async function checkMessage(code: string, message: string) {
   if (code) await user.type(screen.getByLabelText("Reference code"), code);
-  await user.type(screen.getByLabelText("Paste the message here"), message);
+  await user.type(screen.getByLabelText("The message"), message);
   await user.click(screen.getByRole("button", { name: "Check this message" }));
 }
 
@@ -144,7 +144,7 @@ describe("Check a message — sending the check", () => {
     await checkMessage("HBL-2026-0892", "Your statement is ready");
     expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't reach Harborlight. Please try again.");
     expect(screen.getByLabelText("Reference code")).toHaveValue("HBL-2026-0892");
-    expect(screen.getByLabelText("Paste the message here")).toHaveValue("Your statement is ready");
+    expect(screen.getByLabelText("The message")).toHaveValue("Your statement is ready");
     expect(screen.queryByText("What we found")).not.toBeInTheDocument();
   });
 
@@ -230,7 +230,7 @@ describe("Check a message — wording for each verdict", () => {
         for (const phone of PHONE_ROWS) {
           mockCheck({ codeVerdict: code.verdict, linkVerdict: link.verdict, phoneVerdict: phone.verdict });
           const { unmount } = renderScreen(<CheckPage />);
-          fireEvent.change(screen.getByLabelText("Paste the message here"), { target: { value: "Hello" } });
+          fireEvent.change(screen.getByLabelText("The message"), { target: { value: "Hello" } });
           await user.click(screen.getByRole("button", { name: "Check this message" }));
           await screen.findByText("What we found");
           const text = (document.body.textContent ?? "").replace(/does not mean [^.]*?\bsafe\b/gi, "");
