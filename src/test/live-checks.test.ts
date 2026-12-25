@@ -31,7 +31,7 @@ describe.skipIf(process.env.RUN_LIVE_CHECKS !== "true")("CM-16.4: live check", (
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          text: `Zebra-quartz-77 is a made-up sentence. Please call ${formatted} today.`,
+          message: `Zebra-quartz-77 is a made-up sentence. Please call ${formatted} today.`,
         }),
       }),
     );
