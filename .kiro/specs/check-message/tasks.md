@@ -83,47 +83,47 @@ Test names start with the criterion ID, for example `CM-4.2:`. Commit messages u
     - `checkMessage` runs the code lookup, the finders, and both clients in parallel, combines the outcomes, and saves the check. Add `checkMessageSchema` and `emptyMessage` to `MESSAGES`, and the route. Make tasks 8.1 and 8.2 pass.
     - _Requirements: 3.4, 5.4, 7.1, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 9.1, 9.2, 9.3_
 
-- [ ] 9. Use the saved check in a payment
-  - [~] 9.1 Write the payment tests
+- [x] 9. Use the saved check in a payment
+  - [x] 9.1 Write the payment tests
     - Update the existing tests that pass a `messageCheck` object (`payments-lifecycle`, `payments-get`, `api-routes`, `api-client`, `questions-api`, `holdDecision` fixtures) to the id-based request. New tests: `CM-10.1` the answers route accepts `messageCheckId` and rejects a `messageCheck` object. `CM-10.2` an unknown id gives 400 and the message from the design. `CM-10.3` a saved suspicious check holds the payment with `suspicious-message` when every answer is no. `CM-10.4` a saved suspicious check is ignored when "contacted first" is No. `CM-10.5` a held payment links the check and the payment request returns it. `CM-11.8` the questions screen sends the stored check's id. Add stubs so the build passes. Confirm the new tests fail.
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 11.8_
-  - [~] 9.2 Implement the id-based flow
+  - [x] 9.2 Implement the id-based flow
     - `submitAnswers(id, answers, messageCheckId)` with `unknown-check`, the strict `answersSchema` with `messageCheckId`, `toView` through the `check` relation, `api.submitAnswers`, and `useScamQuestions`. Drop the old `messageCheck` Json column from the schema. Make task 9.1 pass.
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 11.8_
 
-- [ ] 10. Check screen
-  - [~] 10.1 Write the screen tests and stubs
+- [x] 10. Check screen
+  - [x] 10.1 Write the screen tests and stubs
     - Add `checkMessage` to `src/lib/api.ts` (stub), `describeLinkVerdict` and `describePhoneVerdict` to `messageFindingText.ts` (stubs returning `null`), and `formatLongDate` to `format.ts` (stub).
     - Tests: `CM-11.1` choosing "Check this message" sends the code and text, shows a loading state, and shows the result. `CM-11.2` a failed request shows the error, keeps both fields, and shows no result. `CM-11.3` to `CM-11.5` wording for every code, link, and phone verdict (table-driven). `CM-11.6` no combination of verdicts says a message, link, or number is "safe", except the phrase "does not mean ... is safe". `CM-11.7` a suspicious result shows the warning, Call us, and Cancel my held payment when a payment is held. `CM-11.9` text size, icons, and 44px targets, extending the existing tests. Confirm they fail.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.9_
-  - [~] 10.2 Implement the screen changes
+  - [x] 10.2 Implement the screen changes
     - `checkMessage` in the API client, async `useMessageChecker` with `checking` and `checkError`, the wording functions, `formatLongDate`, and the link and phone sections in `MessageChecker.tsx` with `ApiErrorNote`. Make task 10.1 pass.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.9_
 
-- [ ] 11. Sample messages
-  - [~] 11.1 Write the sample tests and a stub
+- [x] 11. Sample messages
+  - [x] 11.1 Write the sample tests and a stub
     - Add `src/lib/sampleMessages.ts` exporting an empty list. Tests: `CM-12.1` three samples with the codes and content described in the design. `CM-12.3` every link in every sample ends in `.example` except the Google malware test page, and every phone number is in the 555-01xx range. `CM-12.2` choosing a sample fills the code and text and runs the check once (API mocked). `CM-12.4` each sample is a labeled button at least 44px tall. Confirm they fail.
     - _Requirements: 12.1, 12.2, 12.3, 12.4_
-  - [~] 11.2 Implement the samples
+  - [x] 11.2 Implement the samples
     - The three samples, `runSample` in `useMessageChecker`, and the "Try a sample message" buttons. Make task 11.1 pass.
     - _Requirements: 12.1, 12.2, 12.3, 12.4_
 
-- [ ] 12. Remove the fakes
-  - [~] 12.1 Write the removal test
+- [x] 12. Remove the fakes
+  - [x] 12.1 Write the removal test
     - `CM-14.1` and `CM-14.2` a source scan test: `src/lib/fakeDecisions.ts` does not exist, nothing under `src` mentions `fakeMessageCheck`, `SENT_MESSAGES`, or `SEEDED_BAD_URL`, and `isSuspiciousResult` has exactly one definition (`CM-14.3`). Confirm it fails.
     - _Requirements: 14.1, 14.2, 14.3_
-  - [~] 12.2 Delete the fakes
+  - [x] 12.2 Delete the fakes
     - Delete `fakeDecisions.ts` and its tests, remove the fake data from `prototypeData.ts` along with anything in that file nothing imports, and update `structure.md` where it names the fakes. Make task 12.1 pass.
     - _Requirements: 14.1, 14.2, 14.3_
 
-- [ ] 13. Documentation
-  - [~] 13.1 Write the documentation
+- [x] 13. Documentation
+  - [x] 13.1 Write the documentation
     - No tests: this is a docs task. Update the README with: the key is optional, Safe Browsing's free tier is non-commercial and a real bank would use Web Risk, the FCC data is unverified, updated daily, needs no key, and is looked up by number, and what the Check screen shows without a key. Say the live demo cannot show "reported" because the sample numbers use 555-01xx, and that "flagged" needs a Safe Browsing key.
     - Add a "Deploy" section to the README with the steps in task 14: after merging, run `prisma db push` and the seed against the Neon database, and add the Google key in Vercel's environment variables.
     - Update `product.md`, `architecture.md`, and `docs/plan.md` to name the FCC complaints data, not the FTC data, as the phone check source. Keep the "Demo mode" and "With more time" README sections.
     - _Requirements: 13.3, 13.4, 13.5, 13.6_
 
-- [~] 14. Final checkpoint
+- [-] 14. Final checkpoint
   - Run `npm run build`, `npm run lint`, and `npm test`; all must pass.
   - Check the FCC lookup with curl: read one number from the newest records of dataset `3xyp-aqkj` and confirm that looking it up as an exact match returns a count above 0. Do not store the number.
   - Check Safe Browsing with a real key in `.env` (never committed): start the app, choose the dangerous-link sample, and confirm "flagged" shows. Then remove the key and confirm "could not check" shows and the result is still suspicious from the unknown code. If there is no key, record that this step was not done.
