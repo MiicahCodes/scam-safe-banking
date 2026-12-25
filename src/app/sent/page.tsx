@@ -1,24 +1,45 @@
 "use client";
 
-import { IconCheck } from "@tabler/icons-react";
+import Link from "next/link";
+import { Button, Container, Paper, Stack } from "@mantine/core";
+import { IconCircleCheck } from "@tabler/icons-react";
 import { usePrototype } from "../../lib/prototypeState";
-import { formatCents } from "../../lib/format";
-import { ResultScreen } from "../../components/ResultScreen";
+import { useSentDetails } from "../../lib/useSentDetails";
+import { formatCents, formatDate } from "../../lib/format";
+import { DetailRows } from "../../components/DetailRows";
+import { ScreenHero } from "../../components/ScreenHero";
 
 export default function SentPage() {
   const { currentPayment } = usePrototype();
+  const { balanceCents, date } = useSentDetails(currentPayment?.id ?? null);
 
-  const message = currentPayment
-    ? `Your payment of ${formatCents(currentPayment.amountCents)} to ${currentPayment.payee} has been sent.`
-    : "Your payment has been sent.";
+  const rows: { label: string; value: string }[] = [];
+  if (balanceCents !== null) rows.push({ label: "New balance", value: formatCents(balanceCents) });
+  if (date) rows.push({ label: "Date", value: formatDate(date) });
+  if (currentPayment?.memo) rows.push({ label: "Memo", value: currentPayment.memo });
 
   return (
-    <ResultScreen
-      icon={<IconCheck size={40} />}
-      iconColor="harbor-navy"
-      iconVariant="filled"
-      title="Payment sent"
-      message={message}
-    />
+    <Container size="xs" py="xl">
+      <Stack gap="lg">
+        <ScreenHero
+          tone="sent"
+          icon={<IconCircleCheck size={36} />}
+          title="Payment sent"
+          subtitle={
+            currentPayment
+              ? `${formatCents(currentPayment.amountCents)} to ${currentPayment.payee}`
+              : "Your payment has been sent."
+          }
+        />
+        {rows.length > 0 && (
+          <Paper p="lg" bg="white" withBorder>
+            <DetailRows rows={rows} />
+          </Paper>
+        )}
+        <Button component={Link} href="/" variant="filled" size="lg" fullWidth>
+          Back to account
+        </Button>
+      </Stack>
+    </Container>
   );
 }

@@ -1,3 +1,5 @@
+import { useAccountSummary } from "./useAccountSummary";
+
 export interface SentDetails {
   /** The balance after the payment, or null when the account summary is not available. */
   balanceCents: number | null;
@@ -5,8 +7,10 @@ export interface SentDetails {
   date: string | null;
 }
 
-/** Stub until the Sent screen is built: returns nothing without fetching. */
+/** The balance and date for the Sent screen, read from the account summary. Formats nothing. */
 export function useSentDetails(paymentId: string | null): SentDetails {
-  void paymentId;
-  return { balanceCents: null, date: null };
+  const { summary } = useAccountSummary();
+  if (!summary) return { balanceCents: null, date: null };
+  const entry = paymentId ? summary.recentPayments.find((p) => p.id === paymentId) : undefined;
+  return { balanceCents: summary.balanceCents, date: entry?.createdAt ?? null };
 }
