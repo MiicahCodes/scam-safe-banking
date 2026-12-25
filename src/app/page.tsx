@@ -12,17 +12,35 @@ import {
   Title,
 } from "@mantine/core";
 import Link from "next/link";
-import { AVAILABLE_BALANCE_CENTS, RECENT_PAYMENTS } from "../lib/prototypeData";
-import { formatCents } from "../lib/format";
+import { IconAlertTriangle } from "@tabler/icons-react";
+import { ApiErrorNote } from "../components/ApiErrorNote";
+import { formatCents, formatDate } from "../lib/format";
+import { useAccountSummary } from "../lib/useAccountSummary";
+import { useResetDemo } from "../lib/useResetDemo";
 
 export default function DashboardPage() {
-  const rows = RECENT_PAYMENTS.map((p) => (
-    <Table.Tr key={`${p.payee}-${p.date}`}>
+  const { summary, loading, error, reload } = useAccountSummary();
+  const reset = useResetDemo(reload);
+
+  const rows = (summary?.recentPayments ?? []).map((p) => (
+    <Table.Tr key={p.id}>
       <Table.Td>
-        <Text size="md">{p.date}</Text>
+        <Text size="md">{formatDate(p.createdAt)}</Text>
       </Table.Td>
       <Table.Td>
-        <Text size="md">{p.payee}</Text>
+        <Group gap="xs">
+          <Text size="md">{p.payee}</Text>
+          {p.status === "held" && (
+            <Badge
+              color="harbor-amber"
+              c="harbor-navy.9"
+              size="lg"
+              leftSection={<IconAlertTriangle size={16} aria-hidden="true" />}
+            >
+              On hold
+            </Badge>
+          )}
+        </Group>
       </Table.Td>
       <Table.Td ta="right">
         <Text size="md">{formatCents(p.amountCents)}</Text>
@@ -41,7 +59,18 @@ export default function DashboardPage() {
               <Badge variant="neutral">Demo</Badge>
             </Group>
             <Text size="md" c="dimmed">Harborlight Bank — demo account</Text>
-            <Title order={1} mt="sm">{formatCents(AVAILABLE_BALANCE_CENTS)}</Title>
+            {summary ? (
+              <Title order={1} mt="sm">{formatCents(summary.balanceCents)}</Title>
+            ) : loading ? (
+              <Text size="md" mt="sm">Loading your account…</Text>
+            ) : (
+              <Stack gap="sm" mt="sm">
+                <ApiErrorNote message={error ?? ""} />
+                <Button variant="outline" size="lg" mih={44} onClick={reload}>
+                  Try again
+                </Button>
+              </Stack>
+            )}
             <Text size="md" c="dimmed">Available balance</Text>
           </Stack>
         </Paper>
@@ -61,9 +90,11 @@ export default function DashboardPage() {
         <Paper p="lg" withBorder>
           <Stack gap="md">
             <Title order={3}>Recent payments</Title>
-            <Table>
-              <Table.Tbody>{rows}</Table.Tbody>
-            </Table>
+            {summary && (
+              <Table>
+                <Table.Tbody>{rows}</Table.Tbody>
+              </Table>
+            )}
           </Stack>
         </Paper>
 
@@ -77,6 +108,15 @@ export default function DashboardPage() {
             </Button>
           </Stack>
         </Paper>
+
+        {/* Demo control: low emphasis, kept away from the real actions. */}
+        <Stack gap="xs" align="flex-start">
+          <Button variant="subtle" size="lg" mih={44} onClick={reset.reset} loading={reset.busy}>
+            Reset demo
+          </Button>
+          <Text size="md" c="dimmed">Puts the demo back the way it started.</Text>
+          {reset.error && <ApiErrorNote message={reset.error} />}
+        </Stack>
       </Stack>
     </Container>
   );
