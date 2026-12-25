@@ -91,60 +91,60 @@ Test names start with the criterion ID, for example `SS-4.2:`. Commit messages u
 - [x] 7. Checkpoint: server logic
   - Run `npm run build`, `npm run lint`, and `npm test`. Ask the user if questions arise.
 
-- [ ] 8. HTTP layer and routes
-  - [ ] 8.1 Write the route tests and route stubs
+- [x] 8. HTTP layer and routes
+  - [x] 8.1 Write the route tests and route stubs
     - Add the six route files under `src/app/api/` returning 501, plus `src/types/api.ts`.
     - `src/test/api-routes.test.ts`: bad input without a database: `SS-9.2` invalid JSON and wrong types. `SS-9.3` payee name of 80 and 81 characters, empty and spaces-only, memo of 200 and 201 characters. `SS-9.5` an amount of 10.5. `SS-9.4` both `payeeId` and `newPayeeName`, and neither. `SS-9.1` a malformed payment id. `SS-5.4` missing and unknown question ids. `SS-4.7` the zero-amount message. `SS-9.6` a 409 for a wrong status and for insufficient funds, with the messages from the design. `SS-9.7` and `SS-9.8` a mocked service that throws gives the generic 500 and one logged error.
     - Happy paths against the test database: `SS-4.5`, `SS-4.6`, `SS-5.2`, `SS-7.1`, `SS-7.2`, `SS-8.1`, `SS-12.2` through the routes. `SS-9.9` responses contain exactly the documented keys. `SS-7.5` unknown id gives 404. Confirm they fail.
     - _Requirements: 4.5, 4.6, 4.7, 5.2, 5.4, 7.1, 7.2, 7.5, 8.1, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 12.2_
-  - [ ] 8.2 Write the property test for safe errors
+  - [x] 8.2 Write the property test for safe errors
     - **Property 2: Unexpected errors never leak**
     - **Validates: Requirements 9.7**
-  - [ ] 8.3 Implement the Zod schemas and HTTP helpers
+  - [x] 8.3 Implement the Zod schemas and HTTP helpers
     - `src/server/schemas.ts` and `src/server/http.ts` as in the design, with the plain-language messages.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9_
-  - [ ] 8.4 Implement the six routes
+  - [x] 8.4 Implement the six routes
     - Each route parses with Zod, calls one server function, and returns the mapped response. Make tasks 8.1 and 8.2 pass.
     - _Requirements: 4.5, 4.6, 5.2, 7.1, 7.2, 7.5, 8.1, 9.9, 12.2_
 
-- [ ] 9. API client
-  - [ ] 9.1 Write the API client tests and a stub
+- [x] 9. API client
+  - [x] 9.1 Write the API client tests and a stub
     - Add `src/lib/api.ts` with stubs that return an error.
     - `src/test/api-client.test.ts` with a stubbed `fetch`: `SS-10.1` each function calls the right URL and method, sends the right body, and returns data. An error body returns its message. `SS-10.2` a rejected `fetch` and a non-JSON body return "We couldn't reach Harborlight. Please try again." Confirm they fail.
     - _Requirements: 10.1, 10.2_
-  - [ ] 9.2 Implement the API client
+  - [x] 9.2 Implement the API client
     - Make task 9.1 pass.
     - _Requirements: 10.1, 10.2_
 
-- [ ] 10. Frontend state and hooks
-  - [ ] 10.1 Write the screen and hook tests
+- [x] 10. Frontend state and hooks
+  - [x] 10.1 Write the screen and hook tests
     - Add `id` to `CurrentPayment` and to the test fixtures. Update `renderScreen` and the existing tests that build payments so they compile.
     - New and updated tests with `vi.mock("@/lib/api")`: `SS-10.3` the send form calls `createPayment` with `payeeId` for a saved payee and `newPayeeName` for "Someone new", and goes to `/sent` or `/questions` by status. `SS-11.6` and `SS-11.7` payees and the balance check come from the summary. `SS-10.4` the questions screen sends answers and the stored message check, and goes to `/sent` or `/held`. `SS-10.8` the pause reasons shown come from state. `SS-10.5` and `SS-10.6` release and cancel call the API from the held, confirm-release, and check screens. `SS-10.7` every failing call shows the message, does not navigate, and keeps the entered data. `SS-13.2` changing the first answer from Yes to No clears the stored check result. `SS-10.10` the Check a message screen still uses `fakeMessageCheck`. Confirm they fail for the right reason.
     - _Requirements: 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.10, 11.6, 11.7, 13.2_
-  - [ ] 10.2 Implement the state, hooks, and error note
+  - [x] 10.2 Implement the state, hooks, and error note
     - Update `prototypeState.tsx`, `useSendMoneyForm`, `useScamQuestions`, and `usePaymentActions`. Add `useAccountSummary` and `ApiErrorNote` with a render test.
     - Delete `fakePauseRule` and `fakeHoldDecision` and their tests (`SS-10.9`), and update the header comment of `fakeDecisions.ts`.
     - Show `ApiErrorNote` and loading states on the send, questions, held, and confirm-release screens. Make task 10.1 pass.
     - _Requirements: 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 11.6, 11.7, 13.2_
 
-- [ ] 11. Dashboard and Reset demo
-  - [ ] 11.1 Write the Dashboard tests
+- [x] 11. Dashboard and Reset demo
+  - [x] 11.1 Write the Dashboard tests
     - `SS-11.1` balance and recent payments come from the summary. `SS-11.4` the loading text. `SS-11.5` the error and "Try again", and Try again reloads. `SS-8.4` a held row shows "On hold" with an icon. `SS-8.5` a sent row does not. `SS-11.2` and `SS-11.3` a refetch after a send shows the lower balance, and after a cancel shows the same one. `SS-12.1` the Reset demo button text, subtle style, and 44px height. `SS-12.3` and `SS-12.4` a successful reset reloads the summary and clears the payment state. `SS-12.5` a failed reset shows an error and keeps the view. Extend the touch-target and text-size tests. Confirm they fail.
     - _Requirements: 8.4, 8.5, 11.1, 11.2, 11.3, 11.4, 11.5, 12.1, 12.3, 12.4, 12.5_
-  - [ ] 11.2 Implement the Dashboard changes
+  - [x] 11.2 Implement the Dashboard changes
     - Add `formatDate` to `src/lib/format.ts` and `useResetDemo`. Rewrite the Dashboard page to use `useAccountSummary`, the "On hold" badge, and the Reset demo button. Make task 11.1 pass.
     - _Requirements: 8.4, 8.5, 11.1, 11.2, 11.3, 11.4, 11.5, 12.1, 12.3, 12.4, 12.5_
 
-- [ ] 12. Decisions from `decisions.md`
-  - [ ] 12.1 Write the tests
+- [x] 12. Decisions from `decisions.md`
+  - [x] 12.1 Write the tests
     - `SS-13.1` a zero or negative amount on the send form shows "Please enter an amount greater than zero." under the field. `SS-13.3` the number in the held and confirm-release cards is a link with the `tel:` href from `bank.ts`. `SS-13.4` the link is at least 44px tall. Confirm they fail.
     - _Requirements: 13.1, 13.3, 13.4_
-  - [ ] 12.2 Implement
+  - [x] 12.2 Implement
     - Remove `min={0.01}` from the amount field. Make the number in `CallUsCard` (card variant) an `Anchor` with `BANK_PHONE_HREF`. Make task 12.1 pass.
     - Mark the three entries in `docs/decisions.md` as built.
     - _Requirements: 13.1, 13.3, 13.4_
 
-- [ ] 13. Final checkpoint
+- [-] 13. Final checkpoint
   - Run `npm run build`, `npm run lint`, and `npm test`; all must pass.
   - Walk the demo by hand: send a small payment, then reset. Send $600 to someone new and answer No to every question. Send $600 to someone new and answer Yes, then release and cancel. Check the balance after each. Stop the database and confirm the Dashboard shows the error and no stack trace appears.
   - Write the AI log entry and open the pull request for `feat/safe-send-backend`.
