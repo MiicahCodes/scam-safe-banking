@@ -34,7 +34,7 @@ const caseArb = fc
 
 describe("answeredProgress property", () => {
   // Feature: polish-and-docs, Property 3: Progress counts the answered questions
-  it("PD-06.2: Feature: polish-and-docs, Property 3: Progress counts the answered questions", async () => {
+  it("PD-6.2: Feature: polish-and-docs, Property 3: Progress counts the answered questions", async () => {
     // Validates: Requirements 6.2
     await fc.assert(
       fc.property(caseArb, ({ ids, answers }) => {

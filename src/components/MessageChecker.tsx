@@ -32,7 +32,7 @@ import {
 
 function FindingBlock({ finding, danger = false }: { finding: VerdictFinding | null; danger?: boolean }) {
   if (!finding) return null;
-  const Icon = finding.icon === "alert" ? IconAlertTriangle : IconInfoCircle;
+  const Icon = finding.tone === "danger" ? IconAlertTriangle : IconInfoCircle;
   return (
     <Stack gap="xs">
       <Badge size="lg" variant={danger ? "danger" : "neutral"} leftSection={<Icon size={16} />}>

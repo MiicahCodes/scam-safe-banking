@@ -34,9 +34,9 @@ describe("CM-11.12: one table for link and phone findings", () => {
         });
         continue;
       }
-      it(`CM-11.12: ${name} ${verdict} has a label, an alert or info icon and a sentence`, () => {
+      it(`CM-11.12: ${name} ${verdict} has a label, a tone and a sentence`, () => {
         expect(finding?.label).toBeTruthy();
-        expect(["alert", "info"]).toContain(finding?.icon);
+        expect(finding?.tone).toBeTruthy();
         expect(finding?.sentence).toBeTruthy();
       });
       it(`CM-11.12: ${name} ${verdict} sentence is what the describe function returns`, () => {
@@ -46,8 +46,8 @@ describe("CM-11.12: one table for link and phone findings", () => {
     }
   }
 
-  it("CM-11.12: a flagged link uses the alert icon", () => {
-    expect(LINK_FINDINGS.flagged?.icon).toBe("alert");
+  it("CM-11.12: a flagged link uses the danger tone", () => {
+    expect(LINK_FINDINGS.flagged?.tone).toBe("danger");
   });
 });
 

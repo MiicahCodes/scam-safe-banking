@@ -1,16 +1,17 @@
 import type { Answers } from "../types/payment";
 
-// Stub for task PD-T3.1. The real helper arrives in task 3.5.
-
 export interface AnsweredProgress {
   answered: number;
   total: number;
   percent: number;
 }
 
-/** How many of the questions have a yes or no answer. */
+/** How many of the listed questions have a yes or no answer. */
 export function answeredProgress(answers: Answers, questionIds: string[]): AnsweredProgress {
-  void answers;
-  void questionIds;
-  return { answered: 0, total: 0, percent: 0 };
+  const total = questionIds.length;
+  const answered = questionIds.filter((id) => {
+    const answer = answers[id];
+    return answer === "yes" || answer === "no";
+  }).length;
+  return { answered, total, percent: total === 0 ? 0 : (answered / total) * 100 };
 }
