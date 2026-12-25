@@ -20,6 +20,7 @@ const PAYMENT: PaymentView = {
   isNewPayee: true,
   status: "held",
   holdReason: "questions",
+  messageCheck: null,
 };
 
 const SUMMARY: AccountSummary = { balanceCents: 1245000, payees: [], recentPayments: [] };

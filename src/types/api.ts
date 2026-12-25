@@ -1,3 +1,4 @@
+import type { MessageCheckResult } from "@/types/messageCheck";
 import type { HoldKind } from "@/types/payment";
 
 export interface PaymentView {
@@ -8,6 +9,7 @@ export interface PaymentView {
   isNewPayee: boolean;
   status: "paused" | "held" | "sent" | "cancelled";
   holdReason: HoldKind | null;
+  messageCheck: MessageCheckResult | null;
 }
 
 export interface RecentPayment {

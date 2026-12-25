@@ -6,6 +6,7 @@ import { useTestDatabase } from "./db";
 let prisma: PrismaClient;
 let accountRoute: typeof import("@/app/api/account/route");
 let paymentsRoute: typeof import("@/app/api/payments/route");
+let paymentRoute: typeof import("@/app/api/payments/[id]/route");
 let answersRoute: typeof import("@/app/api/payments/[id]/answers/route");
 let releaseRoute: typeof import("@/app/api/payments/[id]/release/route");
 let cancelRoute: typeof import("@/app/api/payments/[id]/cancel/route");
@@ -21,6 +22,7 @@ beforeAll(async () => {
   ({ prisma } = await import("@/server/db"));
   accountRoute = await import("@/app/api/account/route");
   paymentsRoute = await import("@/app/api/payments/route");
+  paymentRoute = await import("@/app/api/payments/[id]/route");
   answersRoute = await import("@/app/api/payments/[id]/answers/route");
   releaseRoute = await import("@/app/api/payments/[id]/release/route");
   cancelRoute = await import("@/app/api/payments/[id]/cancel/route");
@@ -310,8 +312,54 @@ describe("happy paths through the routes", () => {
   });
 });
 
+describe("reviewing a payment", () => {
+  const get = () => new Request("http://localhost/api/test");
+
+  it("SS-14.1: GET returns the payment with its hold reason and stored check", async () => {
+    const created = await create(newPayment());
+    const check = { codeVerdict: "no-record", linkVerdict: "flagged" };
+    await answersRoute.POST(
+      post({ answers: ALL_NO_EXCEPT_FIRST, messageCheck: check }),
+      withId(created.json.payment.id),
+    );
+    const res = await paymentRoute.GET(get(), withId(created.json.payment.id));
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(Object.keys(json)).toEqual(["payment"]);
+    expect(json.payment).toMatchObject({
+      id: created.json.payment.id,
+      status: "held",
+      holdReason: "suspicious-message",
+      messageCheck: check,
+    });
+  });
+
+  it("SS-14.2: answers a malformed id with 400", async () => {
+    const res = await paymentRoute.GET(get(), withId("not an id!"));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: { code: "invalid-request", message: GENERIC_INVALID } });
+  });
+
+  it("SS-14.2: answers an unknown id with 404", async () => {
+    const res = await paymentRoute.GET(get(), withId(UNKNOWN_ID));
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: { code: "not-found", message: "We couldn't find that payment." },
+    });
+  });
+});
+
 describe("response keys", () => {
-  const PAYMENT_KEYS = ["holdReason", "amountCents", "id", "isNewPayee", "memo", "payee", "status"].sort();
+  const PAYMENT_KEYS = [
+    "holdReason",
+    "amountCents",
+    "id",
+    "isNewPayee",
+    "memo",
+    "messageCheck",
+    "payee",
+    "status",
+  ].sort();
 
   it("SS-9.9: create, answers, release, and cancel return only the documented keys", async () => {
     const created = await create(newPayment());

@@ -31,6 +31,7 @@ export function paymentView(overrides: Partial<PaymentView> = {}): PaymentView {
     isNewPayee: true,
     status: "sent",
     holdReason: null,
+    messageCheck: null,
     ...overrides,
   };
 }

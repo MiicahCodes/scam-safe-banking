@@ -34,6 +34,7 @@ function toView(payment: Payment): PaymentView {
     isNewPayee: payment.isNewPayee,
     status: payment.status,
     holdReason: fromDbHoldReason(payment.holdReason),
+    messageCheck: null, // stub until task 17.2
   };
 }
 
@@ -172,6 +173,10 @@ export async function submitAnswers(
   return { ok: true, value: { payment: toView(payment) } };
 }
 
+export async function getPayment(id: string): Promise<Result<{ payment: PaymentView }>> {
+  void id; // stub until task 17.2
+  return { ok: false, error: "not-found" };
+}
 export async function releasePayment(id: string): Promise<Result<{ payment: PaymentView }>> {
   return sendInTransaction(id, ["held"]);
 }
