@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
@@ -11,11 +11,18 @@ import ConfirmReleasePage from "../app/confirm-release/page";
 import SentPage from "../app/sent/page";
 import CancelledPage from "../app/cancelled/page";
 import CheckPage from "../app/check/page";
+import { ACCOUNT, ok } from "./apiFixtures";
+import * as api from "../lib/api";
 
 // UP-01: all text, including secondary text, renders at 18px or larger.
 // Mantine's sm and xs sizes are 16px and 14px, so no text element may use them.
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock("@/lib/api");
+
+beforeEach(() => {
+  vi.mocked(api.getAccount).mockResolvedValue(ok(ACCOUNT));
+});
 
 const SCREENS: { name: string; screen: ReactElement; withPayment: boolean }[] = [
   { name: "Dashboard", screen: <DashboardPage />, withPayment: false },
@@ -62,6 +69,23 @@ describe("Text size", () => {
     for (const badge of badges) {
       expect(badge.style.fontSize).toBe("var(--mantine-font-size-md)");
     }
+  });
+
+  it("SS-8.4: the Dashboard's On hold badge and Reset demo help line are 18px", async () => {
+    vi.mocked(api.getAccount).mockResolvedValue(
+      ok({
+        ...ACCOUNT,
+        recentPayments: [
+          { id: "p-2", payee: "Alex Rivera", amountCents: 60_000, createdAt: "2026-12-23T12:00:00.000Z", status: "held" },
+        ],
+      }),
+    );
+    const { container } = renderScreen(<DashboardPage />);
+    await screen.findByText("On hold");
+    expect(smallElements(container)).toEqual([]);
+    const badge = screen.getByText("On hold").closest<HTMLElement>(".mantine-Badge-root");
+    expect(badge?.style.fontSize).toBe("var(--mantine-font-size-md)");
+    expect(screen.getByText("Puts the demo back the way it started.").getAttribute("data-size")).toBe("md");
   });
 
   it("UP-01: input helper text is 18px", () => {
