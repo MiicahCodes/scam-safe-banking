@@ -1,4 +1,5 @@
 import type { LinkVerdict, MessageCheckResult, PhoneVerdict } from "../types/messageCheck";
+import type { ToneName } from "./colors";
 
 // Plain-language text for what a message check found. "We have no record" is only true when the
 // code is not in our log, so each finding has its own wording. Calm and direct, no alarm words.
@@ -127,6 +128,29 @@ export function describeScamKeywords(keywords: string[]): ScamKeywordNote[] {
     notes.push({ icon: "info", text: "Harborlight will never rush you to act or to pay." });
   }
   return notes;
+}
+
+export interface CheckBanner {
+  tone: ToneName;
+  icon: "alert" | "cloud-off" | "file-search";
+  title: string;
+  text: string;
+}
+
+// Stub for task PD-T3.1. The real banner order arrives in task 3.5.
+export function checkBanner(result: MessageCheckResult): CheckBanner | null {
+  void result;
+  return null;
+}
+
+export type FindingKind = "code" | "link" | "phone" | "note";
+
+// Stub for task PD-T3.1. The real tones arrive in task 3.5.
+/** The Chip tone for one finding. For "note", the verdict is a word from the scam word list. */
+export function findingTone(kind: FindingKind, verdict: string): ToneName {
+  void kind;
+  void verdict;
+  return "neutral";
 }
 
 /** The question and warning shown under "We sent this". A real code can be copied onto a fake message. */
