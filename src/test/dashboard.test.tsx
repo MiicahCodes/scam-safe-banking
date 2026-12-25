@@ -87,7 +87,7 @@ const SUMMARY: AccountSummary = {
   ],
 };
 
-const SUSPICIOUS: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "not-flagged" };
+const SUSPICIOUS: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
 
 describe("Dashboard summary", () => {
   it("SS-11.1: the balance and recent payments come from getAccount", async () => {

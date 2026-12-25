@@ -1,4 +1,5 @@
 import { LARGE_NEW_PAYEE_AMOUNT_CENTS } from "@/lib/limits";
+import { SCAM_KEYWORDS } from "./scamKeywords";
 import type { PauseDecision, PauseReason } from "@/types/payment";
 
 export interface PauseRuleInput {
@@ -8,8 +9,6 @@ export interface PauseRuleInput {
   memo: string;
 }
 
-/** Scam keywords that trigger a pause when found in the payment memo. */
-const SCAM_KEYWORDS = ["gift card", "crypto", "bitcoin", "urgent", "emergency", "itunes"];
 
 /**
  * Pure pause rule: no database, no side effects.

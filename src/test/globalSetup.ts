@@ -32,7 +32,7 @@ export default async function setup(): Promise<void> {
     await admin.$disconnect();
   }
 
-  execFileSync("npx", ["prisma", "db", "push", "--skip-generate"], {
+  execFileSync("npx", ["prisma", "db", "push", "--skip-generate", "--accept-data-loss"], {
     env: { ...process.env, DATABASE_URL: testUrl },
     stdio: "pipe",
   });

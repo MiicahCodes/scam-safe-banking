@@ -1,16 +1,15 @@
-import { Prisma, type Payment } from "@prisma/client";
+import type { Payment, Prisma } from "@prisma/client";
 import { prisma } from "@/server/db";
 import { holdDecision } from "@/server/holdDecision";
 import { fromDbHoldReason, toDbHoldReason } from "@/server/holdReasonMapping";
 import { pauseRule } from "@/server/pauseRule";
-import { messageCheckSchema } from "@/server/schemas";
+import { getMessageCheck, toResult, type SavedCheck } from "@/server/messageCheck";
 import { MARGARET_ACCOUNT_ID } from "@/server/seed";
-import { QUESTIONS } from "@/lib/questions";
+import { CONTACTED_FIRST_QUESTION_ID, QUESTIONS } from "@/lib/questions";
 import type { PaymentView } from "@/types/api";
 import type { Answers, PauseReason } from "@/types/payment";
-import type { MessageCheckResult } from "@/types/messageCheck";
 
-export type ServiceError = "not-found" | "wrong-status" | "insufficient-funds" | "unknown-payee" | "invalid-amount" | "invalid-answers";
+export type ServiceError = "not-found" | "wrong-status" | "insufficient-funds" | "unknown-payee" | "invalid-amount" | "invalid-answers" | "unknown-check";
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: ServiceError };
 
@@ -26,7 +25,11 @@ export interface CreatePaymentInput {
 /** Thrown inside a transaction so the status change rolls back with the failed debit. */
 class InsufficientFunds extends Error {}
 
-function toView(payment: Payment): PaymentView {
+/** Every query that feeds toView loads the saved check with it. */
+const WITH_CHECK = { check: { include: { sentMessage: true } } } satisfies Prisma.PaymentInclude;
+type PaymentWithCheck = Prisma.PaymentGetPayload<{ include: typeof WITH_CHECK }>;
+
+function toView(payment: PaymentWithCheck): PaymentView {
   return {
     id: payment.id,
     payee: payment.payeeName,
@@ -35,13 +38,8 @@ function toView(payment: Payment): PaymentView {
     isNewPayee: payment.isNewPayee,
     status: payment.status,
     holdReason: fromDbHoldReason(payment.holdReason),
-    messageCheck: parseStoredCheck(payment.messageCheck),
+    messageCheck: payment.check ? toResult(payment.check as SavedCheck) : null,
   };
-}
-// The column is untyped Json, so a bad value must not break the payment view.
-function parseStoredCheck(value: Payment["messageCheck"]): MessageCheckResult | null {
-  const parsed = messageCheckSchema.safeParse(value);
-  return parsed.success ? parsed.data : null;
 }
 
 /**
@@ -61,7 +59,7 @@ export async function markSent(
     const existing = await tx.payment.findUnique({ where: { id } });
     return { ok: false, error: existing ? "wrong-status" : "not-found" };
   }
-  const payment = await tx.payment.findUniqueOrThrow({ where: { id } });
+  const payment = await tx.payment.findUniqueOrThrow({ where: { id }, include: WITH_CHECK });
   const debited = await tx.account.updateMany({
     where: { id: payment.accountId, balanceCents: { gte: payment.amountCents } },
     data: { balanceCents: { decrement: payment.amountCents } },
@@ -114,6 +112,7 @@ export async function createPayment(
           isNewPayee,
           status: "paused",
         },
+        include: WITH_CHECK,
       });
       if (decision.decision === "pause") {
         return { ok: true as const, value: { payment: toView(created), pauseReasons: decision.reasons } };
@@ -160,10 +159,17 @@ async function explainNoChange(id: string): Promise<Result<never>> {
 export async function submitAnswers(
   id: string,
   answers: Answers,
-  messageCheck: MessageCheckResult | null,
+  messageCheckId: string | null,
 ): Promise<Result<{ payment: PaymentView }>> {
   if (!hasValidAnswers(answers)) return { ok: false, error: "invalid-answers" };
 
+  let messageCheck = null;
+  if (messageCheckId) {
+    messageCheck = await getMessageCheck(messageCheckId);
+    if (!messageCheck) return { ok: false, error: "unknown-check" };
+    // The check only matters when she says someone contacted her first.
+    if (answers[CONTACTED_FIRST_QUESTION_ID] !== "yes") messageCheck = null;
+  }
   const decision = holdDecision(answers, messageCheck);
   if (decision.outcome === "proceed") return sendInTransaction(id, ["paused"]);
 
@@ -172,16 +178,16 @@ export async function submitAnswers(
     data: {
       status: "held",
       holdReason: toDbHoldReason(decision.reason),
-      messageCheck: messageCheck ? { ...messageCheck } : Prisma.DbNull,
+      messageCheckId: messageCheck ? messageCheck.id : null,
     },
   });
   if (moved.count === 0) return explainNoChange(id);
-  const payment = await prisma.payment.findUniqueOrThrow({ where: { id } });
+  const payment = await prisma.payment.findUniqueOrThrow({ where: { id }, include: WITH_CHECK });
   return { ok: true, value: { payment: toView(payment) } };
 }
 
 export async function getPayment(id: string): Promise<Result<{ payment: PaymentView }>> {
-  const payment = await prisma.payment.findUnique({ where: { id } });
+  const payment = await prisma.payment.findUnique({ where: { id }, include: WITH_CHECK });
   if (!payment) return { ok: false, error: "not-found" };
   return { ok: true, value: { payment: toView(payment) } };
 }
@@ -195,6 +201,6 @@ export async function cancelPayment(id: string): Promise<Result<{ payment: Payme
     data: { status: "cancelled", holdReason: null },
   });
   if (moved.count === 0) return explainNoChange(id);
-  const payment = await prisma.payment.findUniqueOrThrow({ where: { id } });
+  const payment = await prisma.payment.findUniqueOrThrow({ where: { id }, include: WITH_CHECK });
   return { ok: true, value: { payment: toView(payment) } };
 }

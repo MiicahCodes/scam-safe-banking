@@ -5,7 +5,7 @@ import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
 import CheckPage from "../app/check/page";
 import HeldPage from "../app/held/page";
 import * as api from "../lib/api";
-import { ok, paymentView } from "./apiFixtures";
+import { answerCheck, ok, paymentView } from "./apiFixtures";
 
 // UP-17 and UP-21: cancelling a held payment from the check result takes the customer to
 // the Payment cancelled screen and clears the payment, like Cancel payment on the held screen.
@@ -30,6 +30,7 @@ async function checkSuspiciousMessage() {
 
 beforeEach(() => {
   calls.length = 0;
+  vi.mocked(api.checkMessage).mockImplementation(async (code, message) => answerCheck(code, message));
   vi.mocked(api.cancelPayment).mockResolvedValue(ok({ payment: paymentView({ status: "cancelled" }) }));
 });
 

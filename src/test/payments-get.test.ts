@@ -10,7 +10,6 @@ let getPayment: typeof import("@/server/payments").getPayment;
 let submitAnswers: typeof import("@/server/payments").submitAnswers;
 
 const UNKNOWN_ID = "c000000000000000000000000";
-const SUSPICIOUS_CHECK: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "flagged" };
 const ALL_NO: Answers = {
   "contacted-first": "no",
   pressured: "no",
@@ -34,6 +33,22 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
+/** Saves a suspicious check for a sent code, as checkMessage would, and returns it as the API shows it. */
+async function saveSuspiciousCheck(): Promise<MessageCheckResult> {
+  const sentMessage = await prisma.sentMessage.findUniqueOrThrow({ where: { code: "HBL-2026-0892" } });
+  const check = await prisma.messageCheck.create({
+    data: { codeVerdict: "sent", linkVerdict: "flagged", phoneVerdict: "no-numbers", sentMessageId: sentMessage.id },
+  });
+  return {
+    id: check.id,
+    codeVerdict: "sent",
+    linkVerdict: "flagged",
+    phoneVerdict: "no-numbers",
+    sentAt: sentMessage.sentAt.toISOString(),
+    subject: sentMessage.subject,
+  };
+}
+
 async function insertPaused(): Promise<string> {
   const payment = await prisma.payment.create({
     data: {
@@ -49,13 +64,14 @@ async function insertPaused(): Promise<string> {
 }
 
 describe("storing the check with a held payment", () => {
-  it("SS-14.3: stores the check sent with the answers on a held payment", async () => {
+  it("CM-10.5: links the check used to a held payment", async () => {
     const id = await insertPaused();
-    const result = await submitAnswers(id, FIRST_YES, SUSPICIOUS_CHECK);
+    const check = await saveSuspiciousCheck();
+    const result = await submitAnswers(id, FIRST_YES, check.id);
     expect(result.ok).toBe(true);
     const row = await prisma.payment.findUniqueOrThrow({ where: { id } });
     expect(row.status).toBe("held");
-    expect(row.messageCheck).toEqual(SUSPICIOUS_CHECK);
+    expect(row.messageCheckId).toBe(check.id);
   });
 
   it("SS-14.3: stores nothing when no check was sent", async () => {
@@ -63,14 +79,15 @@ describe("storing the check with a held payment", () => {
     await submitAnswers(id, FIRST_YES, null);
     const row = await prisma.payment.findUniqueOrThrow({ where: { id } });
     expect(row.status).toBe("held");
-    expect(row.messageCheck).toBeNull();
+    expect(row.messageCheckId).toBeNull();
   });
 });
 
 describe("getPayment", () => {
-  it("SS-14.1: returns the status, hold reason, and stored check of a held payment", async () => {
+  it("CM-10.5: returns the status, hold reason, and linked check, with sentAt and subject, of a held payment", async () => {
     const id = await insertPaused();
-    await submitAnswers(id, ALL_NO, SUSPICIOUS_CHECK);
+    const check = await saveSuspiciousCheck();
+    await submitAnswers(id, FIRST_YES, check.id);
     const result = await getPayment(id);
     expect(result).toEqual({
       ok: true,
@@ -83,7 +100,7 @@ describe("getPayment", () => {
           isNewPayee: true,
           status: "held",
           holdReason: "suspicious-message",
-          messageCheck: SUSPICIOUS_CHECK,
+          messageCheck: check,
         },
       },
     });

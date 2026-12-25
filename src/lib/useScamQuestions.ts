@@ -40,7 +40,7 @@ export function useScamQuestions(payment: CurrentPayment | null) {
     }
     setSubmitError(null);
     setSubmitting(true);
-    const result = await submitAnswers(payment.id, answers, messageCheckResult);
+    const result = await submitAnswers(payment.id, answers, messageCheckResult?.id ?? null);
     setSubmitting(false);
     if (!result.ok) {
       setSubmitError(result.message);

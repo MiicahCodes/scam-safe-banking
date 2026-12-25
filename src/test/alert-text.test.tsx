@@ -1,13 +1,19 @@
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import { DEFAULT_THEME, mergeMantineTheme } from "@mantine/core";
 import { ALERT_SCREENS } from "./alertScreens";
 import { AA_NON_TEXT, contrastRatio } from "./contrast";
 import { theme } from "../app/theme";
+import * as api from "../lib/api";
+import { answerCheck } from "./apiFixtures";
 
 // UP-01 and UP-02: alert text is 18px or larger, and the icon in an amber alert is dark.
 // Mantine sets alert text to 16px and colors the icon amber, so the theme has to change both.
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock("@/lib/api");
+beforeEach(() => {
+  vi.mocked(api.checkMessage).mockImplementation(async (code, message) => answerCheck(code, message));
+});
 
 const BASE_SIZE = "var(--mantine-font-size-md)";
 const effectiveTheme = mergeMantineTheme(DEFAULT_THEME, theme);

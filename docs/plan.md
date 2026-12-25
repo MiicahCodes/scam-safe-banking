@@ -50,7 +50,7 @@ If Margaret checks the message and it is suspicious, the payment is kept on hold
 - A reference code is present but is not in Harborlight's sent-message log.
 - A URL in the message is flagged as dangerous by Safe Browsing.
 
-An unflagged URL or a phone number found in the FTC database does not on its own count as suspicious — these signals are reported but do not trigger a hold.
+An unflagged URL or a phone number found in the FCC complaints data does not on its own count as suspicious — these signals are reported but do not trigger a hold.
 
 **Outcomes:**
 
@@ -90,7 +90,7 @@ This is the only honest way to answer "did the bank send this?" — matching aga
 
 As supporting checks only (not the core verdict):
 - URLs in the message are checked against Google Safe Browsing. Result: flagged, not flagged (not the same as safe), or could not check.
-- Phone numbers are checked against FTC reported-call data. Result: reported suspicious, not in the database (not the same as safe), or could not check.
+- Phone numbers are looked up in the FCC consumer complaints data (unverified). Result: reported suspicious, not in the database (not the same as safe), or could not check.
 
 **What the app reports:**
 
@@ -151,7 +151,7 @@ Mantine's theme is configured with these constraints from the start.
 | API | Used for | Notes | Fallback |
 |---|---|---|---|
 | Google Safe Browsing | URL check in Check a message | Free tier is non-commercial use only. A real bank would use Google Web Risk (commercial). | Report "could not check" — never fail the request |
-| FTC Do Not Call reported calls | Phone number check in Check a message | Complaint data, not a verified scam registry. | Report "could not check" — never fail the request |
+| FCC consumer complaints data | Phone number check in Check a message | Complaint data looked up by number, unverified, not a scam registry. | Report "could not check" — never fail the request |
 
 API results are cached in the database after the first call. The cached value is served when the API is unavailable.
 
@@ -173,7 +173,7 @@ API results are cached in the database after the first call. The cached value is
 - **RiskAssessment** — which rule fired, questions asked, answers given.
 - **SentMessage** — log of messages Harborlight sent Margaret, each with a unique reference code. (Check a message only.)
 - **MessageCheck** — pasted text, reference code entered, findings, timestamps. (Check a message only.)
-- **ApiCache** — cached Safe Browsing and FTC results keyed by URL/phone.
+- **ApiCache** — cached Safe Browsing and FCC results keyed by URL/phone.
 
 ---
 

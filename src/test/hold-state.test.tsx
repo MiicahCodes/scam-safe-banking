@@ -112,7 +112,7 @@ describe("Status and hold reason together", () => {
   });
 });
 
-const SUSPICIOUS: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "not-flagged" };
+const SUSPICIOUS: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
 
 describe("What the server returns decides the state", () => {
   it("SS-10.8: a suspicious-message hold from the server is kept as the hold reason", async () => {
@@ -128,7 +128,7 @@ describe("What the server returns decides the state", () => {
     expect(result.current.state.holdReason).toBe("suspicious-message");
   });
 
-  it("SS-10.4: the questions send the payment id, the answers, and the stored message check", async () => {
+  it("CM-11.8: the questions send the payment id, the answers, and the id of the stored message check", async () => {
     const { result } = setup({ holdReason: null, paymentStatus: "none" });
     const answers = answerEvery("no");
     act(() => result.current.state.setAnswers(answers));
@@ -136,7 +136,7 @@ describe("What the server returns decides the state", () => {
     await act(async () => {
       result.current.questions.submit();
     });
-    expect(api.submitAnswers).toHaveBeenCalledWith("pay-1", answers, SUSPICIOUS);
+    expect(api.submitAnswers).toHaveBeenCalledWith("pay-1", answers, "check-1");
   });
 
   it("SS-10.4: with no message checked, the questions send null as the message check", async () => {

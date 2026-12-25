@@ -49,9 +49,9 @@ export function createPayment(
 export function submitAnswers(
   id: string,
   answers: Answers,
-  messageCheck: MessageCheckResult | null,
+  messageCheckId: string | null,
 ): Promise<ApiResult<{ payment: PaymentView }>> {
-  return post(`/api/payments/${encodeURIComponent(id)}/answers`, { answers, messageCheck });
+  return post(`/api/payments/${encodeURIComponent(id)}/answers`, { answers, messageCheckId });
 }
 
 export function getPayment(id: string): Promise<ApiResult<{ payment: PaymentView }>> {
@@ -65,6 +65,12 @@ export function cancelPayment(id: string): Promise<ApiResult<{ payment: PaymentV
   return post(`/api/payments/${encodeURIComponent(id)}/cancel`);
 }
 
+export function checkMessage(
+  code: string,
+  message: string,
+): Promise<ApiResult<{ check: MessageCheckResult }>> {
+  return post("/api/message-checks", { code, message });
+}
 export function resetDemo(): Promise<ApiResult<{ reset: true }>> {
   return post("/api/demo/reset");
 }

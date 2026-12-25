@@ -1,17 +1,23 @@
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DEFAULT_THEME, mergeMantineTheme } from "@mantine/core";
 import { renderScreen } from "./renderScreen";
 import { AA_NORMAL_TEXT, contrastRatio } from "./contrast";
 import { cssVariablesResolver, theme } from "../app/theme";
-import { SEEDED_BAD_URL } from "../lib/prototypeData";
+import { ACCOUNT, BAD_URL, answerCheck, ok } from "./apiFixtures";
+import * as api from "../lib/api";
 import CheckPage from "../app/check/page";
 import DashboardPage from "../app/page";
 
 // UP-02: secondary text, error text, and badge text each meet 4.5:1 against their background.
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock("@/lib/api");
+beforeEach(() => {
+  vi.mocked(api.getAccount).mockResolvedValue(ok(ACCOUNT));
+  vi.mocked(api.checkMessage).mockImplementation(async (code, message) => answerCheck(code, message));
+});
 
 const WHITE = "#ffffff";
 const effectiveTheme = mergeMantineTheme(DEFAULT_THEME, theme);
@@ -76,7 +82,7 @@ describe("Contrast — badges on screen", () => {
 
   it("UP-02: the 'We sent this' and 'Dangerous link' badges pass 4.5:1", async () => {
     const { container } = renderScreen(<CheckPage />);
-    await checkMessage("HBL-2026-0892", `Click ${SEEDED_BAD_URL}`);
+    await checkMessage("HBL-2026-0892", `Click ${BAD_URL}`);
 
     expectBadgesToPass(container);
   });

@@ -27,3 +27,15 @@ export function formatDate(iso: string): string {
 export function formatWholeDollars(cents: number): string {
   return USD_WHOLE.format(cents / 100);
 }
+
+const LONG_DATE = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** Formats an ISO timestamp as a long date, for example "November 1, 2026". */
+export function formatLongDate(iso: string): string {
+  return LONG_DATE.format(new Date(iso));
+}

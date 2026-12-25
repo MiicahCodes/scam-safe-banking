@@ -11,7 +11,7 @@ import ConfirmReleasePage from "../app/confirm-release/page";
 import SentPage from "../app/sent/page";
 import CancelledPage from "../app/cancelled/page";
 import CheckPage from "../app/check/page";
-import { ACCOUNT, ok } from "./apiFixtures";
+import { ACCOUNT, answerCheck, checkResult, ok } from "./apiFixtures";
 import * as api from "../lib/api";
 
 // UP-01: all text, including secondary text, renders at 18px or larger.
@@ -22,6 +22,7 @@ vi.mock("@/lib/api");
 
 beforeEach(() => {
   vi.mocked(api.getAccount).mockResolvedValue(ok(ACCOUNT));
+  vi.mocked(api.checkMessage).mockImplementation(async (code, message) => answerCheck(code, message));
 });
 
 const SCREENS: { name: string; screen: ReactElement; withPayment: boolean }[] = [
@@ -69,6 +70,31 @@ describe("Text size", () => {
     for (const badge of badges) {
       expect(badge.style.fontSize).toBe("var(--mantine-font-size-md)");
     }
+  });
+
+  it("CM-11.9: link and phone findings use 18px text and say what they found in words", async () => {
+    vi.mocked(api.checkMessage).mockResolvedValue(
+      ok({ check: checkResult({ linkVerdict: "flagged", phoneVerdict: "reported" }) }),
+    );
+    const user = userEvent.setup();
+    const { container } = renderScreen(<CheckPage />);
+    await user.type(screen.getByLabelText("Paste the message here"), "Pay now");
+    await user.click(screen.getByRole("button", { name: "Check this message" }));
+    await screen.findByText("What we found");
+    expect(container).toHaveTextContent(/flagged as dangerous/);
+    expect(container).toHaveTextContent(/reported by other people/);
+    expect(smallElements(container)).toEqual([]);
+  });
+
+  it("CM-11.9: a failed check shows its error with an icon and 18px text", async () => {
+    vi.mocked(api.checkMessage).mockResolvedValue({ ok: false, message: "Down." });
+    const user = userEvent.setup();
+    const { container } = renderScreen(<CheckPage />);
+    await user.type(screen.getByLabelText("Paste the message here"), "Pay now");
+    await user.click(screen.getByRole("button", { name: "Check this message" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.querySelector("svg")).not.toBeNull();
+    expect(smallElements(container)).toEqual([]);
   });
 
   it("SS-8.4: the Dashboard's On hold badge and Reset demo help line are 18px", async () => {

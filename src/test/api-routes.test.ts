@@ -316,16 +316,71 @@ describe("happy paths through the routes", () => {
   });
 });
 
+describe("the saved check in the answers route", () => {
+  it("CM-10.1: accepts a messageCheckId", async () => {
+    const created = await create(newPayment());
+    const saved = await prisma.messageCheck.create({
+      data: { codeVerdict: "no-record", linkVerdict: "no-links", phoneVerdict: "no-numbers" },
+    });
+    const res = await answersRoute.POST(
+      post({ answers: ALL_NO_EXCEPT_FIRST, messageCheckId: saved.id }),
+      withId(created.json.payment.id),
+    );
+    expect(res.status).toBe(200);
+    expect((await res.json()).payment).toMatchObject({ status: "held", holdReason: "suspicious-message" });
+  });
+
+  it("CM-10.1: accepts a null messageCheckId", async () => {
+    const created = await create(newPayment());
+    const res = await answersRoute.POST(
+      post({ answers: ALL_NO, messageCheckId: null }),
+      withId(created.json.payment.id),
+    );
+    expect(res.status).toBe(200);
+  });
+
+  it("CM-10.1: rejects a messageCheck object from the browser with 400", async () => {
+    const created = await create(newPayment());
+    const messageCheck = { id: "x", codeVerdict: "no-record", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
+    const res = await answersRoute.POST(
+      post({ answers: ALL_NO_EXCEPT_FIRST, messageCheck }),
+      withId(created.json.payment.id),
+    );
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: { code: "invalid-request", message: GENERIC_INVALID } });
+    const row = await prisma.payment.findUniqueOrThrow({ where: { id: created.json.payment.id } });
+    expect(row.status).toBe("paused");
+  });
+
+  it("CM-10.2: answers an unknown messageCheckId with 400 and unknown-check", async () => {
+    const created = await create(newPayment());
+    const res = await answersRoute.POST(
+      post({ answers: ALL_NO_EXCEPT_FIRST, messageCheckId: "no-such-check" }),
+      withId(created.json.payment.id),
+    );
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      error: {
+        code: "unknown-check",
+        message: "We couldn't find that message check. Please check the message again.",
+      },
+    });
+  });
+});
+
 describe("reviewing a payment", () => {
   const get = () => new Request("http://localhost/api/test");
 
-  it("SS-14.1: GET returns the payment with its hold reason and stored check", async () => {
+  it("CM-10.5: GET returns the payment with its hold reason and linked check", async () => {
     const created = await create(newPayment());
-    const check = { codeVerdict: "no-record", linkVerdict: "flagged" };
-    await answersRoute.POST(
-      post({ answers: ALL_NO_EXCEPT_FIRST, messageCheck: check }),
+    const saved = await prisma.messageCheck.create({
+      data: { codeVerdict: "no-record", linkVerdict: "flagged", phoneVerdict: "no-numbers" },
+    });
+    const answered = await answersRoute.POST(
+      post({ answers: ALL_NO_EXCEPT_FIRST, messageCheckId: saved.id }),
       withId(created.json.payment.id),
     );
+    expect(answered.status).toBe(200);
     const res = await paymentRoute.GET(get(), withId(created.json.payment.id));
     expect(res.status).toBe(200);
     const json = await res.json();
@@ -334,10 +389,14 @@ describe("reviewing a payment", () => {
       id: created.json.payment.id,
       status: "held",
       holdReason: "suspicious-message",
-      messageCheck: check,
+      messageCheck: {
+        id: saved.id,
+        codeVerdict: "no-record",
+        linkVerdict: "flagged",
+        phoneVerdict: "no-numbers",
+      },
     });
   });
-
   it("SS-14.2: answers a malformed id with 400", async () => {
     const res = await paymentRoute.GET(get(), withId("not an id!"));
     expect(res.status).toBe(400);

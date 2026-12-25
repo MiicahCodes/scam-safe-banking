@@ -10,10 +10,10 @@ import type { MessageCheckResult } from "../types/messageCheck";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 
-const REAL_CODE_FLAGGED_LINK: MessageCheckResult = { codeVerdict: "sent", linkVerdict: "flagged" };
-const NO_CODE: MessageCheckResult = { codeVerdict: "no-code", linkVerdict: "not-flagged" };
-const NO_RECORD: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "not-flagged" };
-const NO_RECORD_FLAGGED_LINK: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "flagged" };
+const REAL_CODE_FLAGGED_LINK: MessageCheckResult = { id: "check-1", codeVerdict: "sent", linkVerdict: "flagged", phoneVerdict: "no-numbers" };
+const NO_CODE: MessageCheckResult = { id: "check-1", codeVerdict: "no-code", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
+const NO_RECORD: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
+const NO_RECORD_FLAGGED_LINK: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "flagged", phoneVerdict: "no-numbers" };
 
 function renderHeld(messageCheckResult: MessageCheckResult) {
   return renderScreen(<HeldPage />, NEW_PAYEE_PAYMENT, {

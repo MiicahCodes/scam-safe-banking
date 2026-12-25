@@ -5,6 +5,7 @@ export const MESSAGES = {
   invalidAmount: "Please enter an amount greater than zero.",
   unknownPayee: "Please choose who you're paying.",
   invalidAnswers: "Please answer every question with Yes or No.",
+  emptyMessage: "Please paste the message you want to check.",
   invalidRequest: "Something in that request wasn't right. Please check it and try again.",
 } as const;
 
@@ -37,19 +38,10 @@ const answer = z.enum(["yes", "no"], { error: MESSAGES.invalidAnswers });
 
 const answerShape = Object.fromEntries(QUESTIONS.map((question) => [question.id, answer]));
 
-export const messageCheckSchema = z
-  .object({
-    codeVerdict: z.enum(["sent", "no-record", "no-code"]),
-    linkVerdict: z.enum(["flagged", "not-flagged"]),
-    date: z.string().optional(),
-    subject: z.string().optional(),
-  })
-  .strict();
-
 export const answersSchema = z
   .object({
     answers: z.strictObject(answerShape, { error: MESSAGES.invalidAnswers }),
-    messageCheck: messageCheckSchema.nullish(),
+    messageCheckId: z.string().nullish(),
   })
   .strict();
 
@@ -57,3 +49,16 @@ export const answersSchema = z
 export const paymentIdSchema = z.object({
   id: z.string().regex(/^[a-z0-9]{20,32}$/, MESSAGES.invalidRequest),
 });
+
+export const MAX_MESSAGE_LENGTH = 5000;
+export const MAX_CODE_LENGTH = 40;
+export const checkMessageSchema = z
+  .object({
+    code: z.string(MESSAGES.invalidRequest).max(MAX_CODE_LENGTH, MESSAGES.invalidRequest).optional(),
+    message: z
+      .string(MESSAGES.invalidRequest)
+      .trim()
+      .min(1, MESSAGES.emptyMessage)
+      .max(MAX_MESSAGE_LENGTH, MESSAGES.invalidRequest),
+  })
+  .strict();

@@ -10,7 +10,7 @@ import type { MessageCheckResult } from "../types/messageCheck";
 
 const FIRST: CurrentPayment = { id: "pay-1", payee: "Alex Rivera", amountCents: 60_000, memo: "", isNewPayee: true };
 const SECOND: CurrentPayment = { id: "pay-2", payee: "Dr. Patel", amountCents: 15_000, memo: "", isNewPayee: false };
-const SUSPICIOUS: MessageCheckResult = { codeVerdict: "no-record", linkVerdict: "not-flagged" };
+const SUSPICIOUS: MessageCheckResult = { id: "check-1", codeVerdict: "no-record", linkVerdict: "not-flagged", phoneVerdict: "no-numbers" };
 
 function Wrapper({ children }: { children: ReactNode }) {
   return <PrototypeProvider>{children}</PrototypeProvider>;

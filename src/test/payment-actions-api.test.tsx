@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderScreen, NEW_PAYEE_PAYMENT } from "./renderScreen";
-import { failed, ok, paymentView, UNREACHABLE } from "./apiFixtures";
+import { answerCheck, failed, ok, paymentView, UNREACHABLE } from "./apiFixtures";
 import HeldPage from "../app/held/page";
 import ConfirmReleasePage from "../app/confirm-release/page";
 import CheckPage from "../app/check/page";
@@ -19,6 +19,7 @@ const HELD = { paymentStatus: "held" as const };
 beforeEach(() => {
   router.push.mockClear();
   router.replace.mockClear();
+  vi.mocked(api.checkMessage).mockImplementation(async (code, message) => answerCheck(code, message));
   vi.mocked(api.releasePayment).mockResolvedValue(ok({ payment: paymentView({ status: "sent" }) }));
   vi.mocked(api.cancelPayment).mockResolvedValue(ok({ payment: paymentView({ status: "cancelled" }) }));
 });

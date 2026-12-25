@@ -44,19 +44,46 @@ model Payee {
 }
 
 model Payment {
-  id          String        @id @default(cuid())
-  accountId   String
-  payeeName   String
-  amountCents Int
-  memo        String        @default("")
-  isNewPayee  Boolean
-  status      PaymentStatus
-  holdReason  HoldReason?
-  // The prototype's check result sent with the answers; kept so a held payment can be reviewed later.
-  messageCheck Json?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  account     Account       @relation(fields: [accountId], references: [id])
+  id             String        @id @default(cuid())
+  accountId      String
+  payeeName      String
+  amountCents    Int
+  memo           String        @default("")
+  isNewPayee     Boolean
+  status         PaymentStatus
+  holdReason     HoldReason?
+  // The saved check that held this payment, kept so a held payment can be reviewed later.
+  messageCheckId String?
+  check          MessageCheck? @relation(fields: [messageCheckId], references: [id])
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  account        Account       @relation(fields: [accountId], references: [id])
 
   @@index([accountId, status, createdAt])
+}
+
+model SentMessage {
+  id      String         @id @default(cuid())
+  code    String         @unique // "HBL-2026-0892", upper case
+  subject String
+  sentAt  DateTime
+  checks  MessageCheck[]
+}
+
+model MessageCheck {
+  id            String       @id @default(cuid())
+  codeVerdict   String // "sent" | "no-record" | "no-code"
+  linkVerdict   String // "flagged" | "not-flagged" | "could-not-check" | "no-links"
+  phoneVerdict  String // "reported" | "not-found" | "could-not-check" | "no-numbers"
+  sentMessageId String?
+  sentMessage   SentMessage? @relation(fields: [sentMessageId], references: [id])
+  createdAt     DateTime     @default(now())
+  payments      Payment[]
+}
+
+model ApiCache {
+  key       String   @id // sha256 hex of "kind:value"
+  kind      String // "link" | "phone"
+  verdict   String
+  checkedAt DateTime @default(now())
 }

@@ -9,11 +9,20 @@ const SEED_PAYEES = [
   { id: "corner-deli", name: "Corner Deli", amountCents: 2_350, sentAt: "2026-12-01T12:00:00Z" },
 ];
 
+const SEED_SENT_MESSAGES = [
+  { code: "HBL-2026-0892", subject: "Your statement is ready", sentAt: new Date("2026-11-01T12:00:00Z") },
+  { code: "HBL-2026-0901", subject: "Your automatic payment was processed", sentAt: new Date("2026-11-15T12:00:00Z") },
+];
+
 // Resets the demo account to its starting state. One transaction, so a failure
 // part-way never leaves the demo half-reset.
 export async function resetDemoData(client: PrismaClient): Promise<void> {
   await client.$transaction(async (tx) => {
     await tx.payment.deleteMany();
+    // Payments reference MessageCheck, which references SentMessage, so delete in that order.
+    await tx.messageCheck.deleteMany();
+    await tx.apiCache.deleteMany();
+    await tx.sentMessage.deleteMany();
     await tx.payee.deleteMany();
     const account = {
       ownerName: "Margaret Chen",
@@ -32,6 +41,7 @@ export async function resetDemoData(client: PrismaClient): Promise<void> {
         createdAt: new Date(p.sentAt),
       })),
     });
+    await tx.sentMessage.createMany({ data: SEED_SENT_MESSAGES });
     await tx.payment.createMany({
       data: SEED_PAYEES.map((p) => ({
         accountId: MARGARET_ACCOUNT_ID,

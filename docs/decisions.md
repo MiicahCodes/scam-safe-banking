@@ -222,3 +222,14 @@ Built in the safe-send-backend spec.
 **Alternatives:** Reserve the amount when a payment is held and give it back on cancel, which is closer to a real bank.
 ---
 
+**Date:** 2026-12-25
+**Decision:** The phone check in Check a message uses the FCC consumer complaints open data (`opendata.fcc.gov`, dataset `3xyp-aqkj`), not the FTC Do Not Call reported calls API. The server sends only the phone number, looked up as an exact match on `caller_id_number` or `advertiser_business_phone_number`.
+**Reason:** The FTC API has no phone number filter. Its filters are the created and violation dates, state, city, area code, and the robocall flag, and the area code is most likely the filer's, not the caller's, so a number could only be found by scanning reports and most would be missed. We could not open the FTC's own documentation page. The Microsoft connector page that mirrors the endpoint and the search result for the FTC page list the same filters. The FCC data was tested with curl: both number fields exist and are stored as `NNN-NNN-NNNN`, an exact-match filter returned a known number's record and a count of 0 for a 555 number, lookups took 0.27 to 0.44 seconds, no key was needed, and the newest complaint was about a day old. It is unverified consumer complaints, so the wording says "reported by other people, not verified", and a miss "does not mean it is safe". Sample numbers use the fictional 555-01xx range, so the live demo can never show "reported".
+**Alternatives:** Keep the FTC API with an area-code search, which only sees numbers reported from the same area code. Load the FTC or FCC daily files into the database, which is more work than this spec allows. Drop the phone check.
+---
+**Date:** 2026-12-25
+**Decision:** The dangerous-link sample uses Google's Safe Browsing malware test page, `http://testsafebrowsing.appspot.com/s/malware.html`.
+**Reason:** It is the address Google's own API documentation shows as a matching example. The phishing test page is on Google's test site, but its API result is not documented, and we could not confirm it without a key. The last task of the check-message spec checks the sample with a real key.
+**Alternatives:** The phishing test page, which fits a fake bank message better but is unconfirmed.
+---
+
