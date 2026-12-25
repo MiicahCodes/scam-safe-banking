@@ -4,7 +4,13 @@
 export type CodeVerdict = "sent" | "no-record" | "no-code";
 
 /** What the link check says. Kept separate so a flagged link never hides the code result. */
-export type LinkVerdict = "flagged" | "not-flagged";
+export type LinkVerdict = "flagged" | "not-flagged" | "could-not-check" | "no-links";
+/** What the phone check says. Informational only; never makes a message suspicious. */
+export type PhoneVerdict = "reported" | "not-found" | "could-not-check" | "no-numbers";
+/** Outcome for one link from the Safe Browsing client. */
+export type LinkOutcome = "flagged" | "not-flagged" | "could-not-check";
+/** Outcome for one phone number from the FCC client. */
+export type PhoneOutcome = "reported" | "not-found" | "could-not-check";
 
 export interface MessageCheckResult {
   codeVerdict: CodeVerdict;
