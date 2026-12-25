@@ -19,6 +19,7 @@ import { ApiErrorNote } from "./ApiErrorNote";
 import { CallUsCard } from "./CallUsCard";
 import { useMessageChecker } from "../lib/useMessageChecker";
 import { BANK_PHONE_HREF, BANK_PHONE_NUMBER } from "../lib/bank";
+import { SAMPLE_MESSAGES } from "../lib/sampleMessages";
 import { formatLongDate } from "../lib/format";
 import { describeLinkVerdict, describePhoneVerdict } from "../lib/messageFindingText";
 
@@ -30,6 +31,24 @@ export function MessageChecker() {
 
   return (
     <Stack gap="lg">
+      <Paper p="lg" withBorder>
+        <Stack gap="sm" role="group" aria-label="Try a sample message">
+          <Text fw={600} size="md">Try a sample message</Text>
+          {SAMPLE_MESSAGES.map((sample) => (
+            <Button
+              key={sample.id}
+              variant="outline"
+              size="lg"
+              mih={44}
+              fullWidth
+              disabled={checker.checking}
+              onClick={() => checker.runSample(sample)}
+            >
+              {sample.label}
+            </Button>
+          ))}
+        </Stack>
+      </Paper>
       <Paper p="lg" withBorder>
         <form onSubmit={checker.submit} noValidate>
           <Stack gap="md">

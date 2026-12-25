@@ -208,7 +208,8 @@ describe("Check a message — wording for each verdict", () => {
       await checkMessage("HBL-2026-0892", "Hello");
       await screen.findByText("What we found");
       if (text) expect(document.body).toHaveTextContent(text);
-      else expect(document.body).not.toHaveTextContent(/link/i);
+      // Only the result: the sample button "Try a fake message with a dangerous link" says "link".
+      else expect(screen.getByText("What we found").closest(".mantine-Paper-root")).not.toHaveTextContent(/link/i);
     });
   }
 

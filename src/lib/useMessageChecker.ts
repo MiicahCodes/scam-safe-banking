@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { checkMessage } from "./api";
 import { isSuspiciousResult } from "./isSuspiciousResult";
+import type { SampleMessage } from "./sampleMessages";
 import { usePaymentActions } from "./usePaymentActions";
 import { usePrototype } from "./prototypeState";
 
@@ -14,20 +15,31 @@ export function useMessageChecker() {
   const [checking, setChecking] = useState(false);
   const [checkError, setCheckError] = useState<string | null>(null);
 
-  async function submit(event?: FormEvent) {
-    event?.preventDefault();
+  async function runCheck(checkCode: string, checkBody: string) {
     setBodyError(null);
     setCheckError(null);
-    if (!body.trim()) {
+    if (!checkBody.trim()) {
       setBodyError("Please paste the message you want to check.");
       return;
     }
     setChecking(true);
-    const response = await checkMessage(code, body);
+    const response = await checkMessage(checkCode, checkBody);
     setChecking(false);
     // On failure the fields stay as typed and any earlier result is left alone.
     if (response.ok) setMessageCheckResult(response.data.check);
     else setCheckError(response.message);
+  }
+
+  function submit(event?: FormEvent) {
+    event?.preventDefault();
+    return runCheck(code, body);
+  }
+
+  /** Fills both fields and checks with those values, because state has not updated yet. */
+  function runSample(sample: SampleMessage) {
+    setCode(sample.code);
+    setBody(sample.text);
+    return runCheck(sample.code, sample.text);
   }
 
   return {
@@ -43,6 +55,7 @@ export function useMessageChecker() {
     isSuspicious: messageCheckResult !== null && isSuspiciousResult(messageCheckResult),
     hasHeldPayment: paymentStatus === "held",
     submit,
+    runSample,
     cancel,
     cancelError,
     cancelling,

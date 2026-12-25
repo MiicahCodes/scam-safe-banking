@@ -6,6 +6,7 @@ import CheckPage from "../app/check/page";
 import * as api from "../lib/api";
 import { answerCheck } from "./apiFixtures";
 import { SAMPLE_MESSAGES } from "../lib/sampleMessages";
+import { heightInPixels } from "./css";
 import { findLinks, findPhoneNumbers } from "../server/messageText";
 // CM-12: the three one-click sample messages on the Check a message screen.
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
@@ -68,8 +69,8 @@ describe("CM-12.2: choosing a sample", () => {
     renderScreen(<CheckPage />);
     await user.click(screen.getByRole("button", { name: DANGEROUS }));
     expect(screen.getByLabelText("Reference code")).toHaveValue("HBL-2026-9999");
-    expect(screen.getByLabelText("Paste the message here")).toHaveValue(
-      expect.stringContaining(GOOGLE_TEST_PAGE),
+    expect((screen.getByLabelText("Paste the message here") as HTMLTextAreaElement).value).toContain(
+      GOOGLE_TEST_PAGE,
     );
     await waitFor(() => expect(api.checkMessage).toHaveBeenCalledTimes(1));
     expect(api.checkMessage).toHaveBeenCalledWith("HBL-2026-9999", expect.stringContaining(GOOGLE_TEST_PAGE));
@@ -86,6 +87,6 @@ describe("CM-12.4: sample buttons", () => {
   it.each([REAL, DANGEROUS, GIFT_CARDS])("CM-12.4: '%s' is a button at least 44px tall", (label) => {
     renderScreen(<CheckPage />);
     const button = screen.getByRole("button", { name: label });
-    expect(parseFloat(button.style.minHeight || getComputedStyle(button).minHeight)).toBeGreaterThanOrEqual(44);
+    expect(heightInPixels(button.style.minHeight)).toBeGreaterThanOrEqual(44);
   });
 });
