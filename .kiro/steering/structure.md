@@ -27,7 +27,7 @@ docs/           # Plan, decisions, AI log, designs
 - hooks that hold a screen's behavior (`useSendMoneyForm`, `useScamQuestions`, `usePaymentActions`, `useRequirePayment`)
 - shared prototype state (`prototypeState.tsx`)
 - small helpers (`format.ts`, `colors.ts`, `bank.ts`, `pauseReasonText.ts`, `validatePayment.ts`)
-- the prototype's fake data and fake decisions (`prototypeData.ts`, `fakeDecisions.ts`). These are temporary stand-ins and are replaced by the real modules in `server/` when the safe-send and check-message specs are built.
+- `sampleMessages.ts`, the demo messages that fill the Check a message form. The data and decisions behind the screens are real modules in `server/` (the pause rule, payments, message check) and the seed.
 
 **`types/`** holds types used in more than one folder, such as `CurrentPayment` and `MessageCheckResult`. Define a type here once and import it. Do not copy a type into a second file.
 
