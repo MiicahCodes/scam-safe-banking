@@ -5,20 +5,20 @@ import type {
   PhoneVerdict,
 } from "../types/messageCheck";
 
-// Stub: replaced in the code step (CM-T3.2).
 export function combineLinkVerdicts(items: LinkOutcome[]): LinkVerdict {
-  void items;
+  if (items.length === 0) return "no-links";
+  if (items.includes("flagged")) return "flagged";
+  if (items.includes("could-not-check")) return "could-not-check";
   return "not-flagged";
 }
 
-// Stub: replaced in the code step (CM-T3.2).
 export function combinePhoneVerdicts(items: PhoneOutcome[]): PhoneVerdict {
-  void items;
+  if (items.length === 0) return "no-numbers";
+  if (items.includes("reported")) return "reported";
+  if (items.includes("could-not-check")) return "could-not-check";
   return "not-found";
 }
 
-// Stub: replaced in the code step (CM-T3.2).
 export function normalizeCode(code: string | undefined): string {
-  void code;
-  return "";
+  return (code ?? "").trim().toUpperCase();
 }
