@@ -77,8 +77,9 @@ export function SendMoneyForm() {
                   placeholder="Enter their name"
                   value={form.newPayeeName}
                   onChange={(e) => form.setNewPayeeName(e.currentTarget.value)}
+                  error={form.nameError}
                   size="md"
-                styles={BOLD_LABEL}
+                  styles={BOLD_LABEL}
                 />
               )}
 
