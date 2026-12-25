@@ -29,7 +29,7 @@ const spacedName = fc
 
 describe("ownerInitials property", () => {
   // Feature: polish-and-docs, Property 1: Owner initials come from the first and last word
-  it("PD-02.2 Feature: polish-and-docs, Property 1: Owner initials come from the first and last word", async () => {
+  it("PD-2.2 Feature: polish-and-docs, Property 1: Owner initials come from the first and last word", async () => {
     await fc.assert(
       fc.asyncProperty(spacedName, async ({ name, words }) => {
         const first = words[0][0].toUpperCase();
