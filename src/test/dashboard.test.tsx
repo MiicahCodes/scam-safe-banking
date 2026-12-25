@@ -170,6 +170,34 @@ describe("Dashboard recent payment status", () => {
   });
 });
 
+describe("Dashboard recent payments empty state", () => {
+  it("SS-8.1: an empty recentPayments list shows 'No recent payments yet.'", async () => {
+    vi.mocked(api.getAccount).mockResolvedValue(ok({ ...SUMMARY, recentPayments: [] }));
+    renderScreen(<DashboardPage />);
+
+    expect(await screen.findByText("No recent payments yet.")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("SS-11.4: while loading, the Recent payments card shows no table and no empty text", () => {
+    vi.mocked(api.getAccount).mockReturnValue(new Promise(() => {}));
+    renderScreen(<DashboardPage />);
+
+    expect(screen.getByText("Loading your account…")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.queryByText("No recent payments yet.")).not.toBeInTheDocument();
+  });
+
+  it("SS-11.5: after a load error, the Recent payments card shows no table and no empty text", async () => {
+    vi.mocked(api.getAccount).mockResolvedValue(failed());
+    renderScreen(<DashboardPage />);
+
+    expect(await screen.findByText(UNREACHABLE)).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.queryByText("No recent payments yet.")).not.toBeInTheDocument();
+  });
+});
+
 function PaymentProbe() {
   const { currentPayment, answers, messageCheckResult, setAnswers } = usePrototype();
   return (
