@@ -16,6 +16,7 @@ import { useScamQuestions } from "../../lib/useScamQuestions";
 import { describePauseReason } from "../../lib/pauseReasonText";
 import { CONTACTED_FIRST_QUESTION_ID, QUESTIONS } from "../../lib/questions";
 import { ApiErrorNote } from "../../components/ApiErrorNote";
+import { AnswerNote } from "../../components/AnswerNote";
 import { MessageChecker } from "../../components/MessageChecker";
 import { YesNoQuestion } from "../../components/YesNoQuestion";
 
@@ -64,6 +65,9 @@ export default function QuestionsPage() {
                     </Alert>
                     <MessageChecker />
                   </Stack>
+                )}
+                {q.id !== CONTACTED_FIRST_QUESTION_ID && answers[q.id] === "yes" && q.yesNote && (
+                  <AnswerNote text={q.yesNote} />
                 )}
               </YesNoQuestion>
             ))}
