@@ -2,6 +2,8 @@
 export interface Question {
   id: string;
   text: string;
+  /** Calm note shown under the question when the answer is Yes. */
+  yesNote?: string;
 }
 
 /** The question whose Yes answer offers to check the message that contacted the customer. */
