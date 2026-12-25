@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The service is outside the routes, so it is the thing to mock here. The database is not touched.
-const BOOM = new Error("relation \"Payment\" does not exist at /secret/path.ts:12");
+// vi.mock factories are hoisted above imports, so BOOM must be hoisted too.
+const BOOM = vi.hoisted(() => new Error("relation \"Payment\" does not exist at /secret/path.ts:12"));
 
 vi.mock("@/server/payments", () => ({
   createPayment: vi.fn().mockRejectedValue(BOOM),

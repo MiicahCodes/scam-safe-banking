@@ -10,15 +10,16 @@ export const MESSAGES = {
 
 const MAX_AMOUNT_CENTS = 1_000_000_000;
 
+// Only a zero or negative whole number is an "invalid amount"; a fraction or oversize value is a malformed request.
 const amountCents = z
   .number({ error: MESSAGES.invalidAmount })
-  .int(MESSAGES.invalidAmount)
+  .int(MESSAGES.invalidRequest)
   .min(1, MESSAGES.invalidAmount)
   .max(MAX_AMOUNT_CENTS, MESSAGES.invalidRequest);
 
 const payeeFields = {
-  payeeId: z.string().min(1, MESSAGES.unknownPayee).optional(),
-  newPayeeName: z.string().trim().min(1, MESSAGES.unknownPayee).max(80, MESSAGES.invalidRequest).optional(),
+  payeeId: z.string().min(1, MESSAGES.invalidRequest).optional(),
+  newPayeeName: z.string().trim().min(1, MESSAGES.invalidRequest).max(80, MESSAGES.invalidRequest).optional(),
 };
 
 export const createPaymentSchema = z
@@ -29,7 +30,7 @@ export const createPaymentSchema = z
   })
   .strict()
   .refine((value) => (value.payeeId === undefined) !== (value.newPayeeName === undefined), {
-    message: MESSAGES.unknownPayee,
+    message: MESSAGES.invalidRequest,
   });
 
 const answer = z.enum(["yes", "no"], { error: MESSAGES.invalidAnswers });

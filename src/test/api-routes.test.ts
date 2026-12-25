@@ -315,7 +315,7 @@ describe("response keys", () => {
 
   it("SS-9.9: create, answers, release, and cancel return only the documented keys", async () => {
     const created = await create(newPayment());
-    expect(Object.keys(created.json).sort()).toEqual(["payment", "pauseReasons"]);
+    expect(Object.keys(created.json).sort()).toEqual(["pauseReasons", "payment"]);
     expect(Object.keys(created.json.payment).sort()).toEqual(PAYMENT_KEYS);
 
     const id = created.json.payment.id;

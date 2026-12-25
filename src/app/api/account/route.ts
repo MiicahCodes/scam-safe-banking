@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { getAccountSummary } from "@/server/account";
+import { withErrorHandling } from "@/server/http";
 
-// Stub: replaced by the real route in the code step (SS-T8.4).
+// No route segment config: with cacheComponents on, GET handlers are dynamic unless opted in to caching.
 export async function GET() {
-  return NextResponse.json({ error: { code: "not-implemented", message: "Not implemented." } }, { status: 501 });
+  return withErrorHandling(async () => NextResponse.json(await getAccountSummary()));
 }

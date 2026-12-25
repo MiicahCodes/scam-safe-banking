@@ -31,13 +31,17 @@ export function serviceErrorResponse(error: ServiceError): NextResponse<ErrorRes
   return errorResponse(status, error, message);
 }
 
+const CODE_BY_MESSAGE: Record<string, string> = {
+  [MESSAGES.invalidAmount]: "invalid-amount",
+  [MESSAGES.invalidAnswers]: "invalid-answers",
+};
 const KNOWN_MESSAGES: string[] = Object.values(MESSAGES);
 
 /** Only our own plain-language messages reach the browser, never Zod's wording. */
 export function zodErrorResponse(error: ZodError): NextResponse<ErrorResponse> {
   const first = error.issues[0]?.message;
   const message = first !== undefined && KNOWN_MESSAGES.includes(first) ? first : MESSAGES.invalidRequest;
-  return errorResponse(400, "invalid-request", message);
+  return errorResponse(400, CODE_BY_MESSAGE[message] ?? "invalid-request", message);
 }
 
 export async function readJson(request: Request): Promise<unknown> {

@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
+import { serviceErrorResponse, withErrorHandling } from "@/server/http";
+import { cancelPayment } from "@/server/payments";
+import { paymentIdSchema } from "@/server/schemas";
 
-// Stub: replaced by the real route in the code step (SS-T8.4).
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {
   void request;
-  void ctx;
-  return NextResponse.json({ error: { code: "not-implemented", message: "Not implemented." } }, { status: 501 });
+  return withErrorHandling(async () => {
+    const { id } = paymentIdSchema.parse(await ctx.params);
+    const result = await cancelPayment(id);
+    return result.ok ? NextResponse.json(result.value) : serviceErrorResponse(result.error);
+  });
 }

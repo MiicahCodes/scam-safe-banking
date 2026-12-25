@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
+import { prisma } from "@/server/db";
+import { withErrorHandling } from "@/server/http";
+import { resetDemoData } from "@/server/seed";
 
-// Stub: replaced by the real route in the code step (SS-T8.4).
+// Demo only: a real bank would never expose this.
 export async function POST() {
-  return NextResponse.json({ error: { code: "not-implemented", message: "Not implemented." } }, { status: 501 });
+  return withErrorHandling(async () => {
+    await resetDemoData(prisma);
+    return NextResponse.json({ reset: true });
+  });
 }
